@@ -47,6 +47,114 @@ function getInteriorTheme(bldg: TownBuilding): InteriorTheme {
   }
 }
 
+/** Gently rotating showroom display car (Micra or SUV) */
+function ShowroomDisplayCar({
+  position,
+  bodyColor,
+  roofColor,
+  isSuv = false
+}: {
+  position: [number, number, number];
+  bodyColor: string;
+  roofColor: string;
+  isSuv?: boolean;
+}) {
+  const ref = useRef<Group>(null);
+  useFrame((_, delta) => {
+    if (ref.current) ref.current.rotation.y += delta * 0.45;
+  });
+
+  return (
+    <group position={position}>
+      {/* Illuminated showroom turntable */}
+      <mesh position={[0, 0.08, 0]} receiveShadow>
+        <cylinderGeometry args={[1.55, 1.65, 0.16, 24]} />
+        <meshStandardMaterial color="#1e293b" metalness={0.4} roughness={0.3} />
+      </mesh>
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.17, 0]}>
+        <ringGeometry args={[1.42, 1.54, 24]} />
+        <meshBasicMaterial color="#38bdf8" />
+      </mesh>
+      <group ref={ref} position={[0, 0.16, 0]}>
+        <mesh position={[0, 0.36, 0]} castShadow>
+          <boxGeometry args={[1.05, isSuv ? 0.52 : 0.42, isSuv ? 2.0 : 1.75]} />
+          <meshStandardMaterial color={bodyColor} roughness={0.3} metalness={0.35} />
+        </mesh>
+        <mesh position={[0, isSuv ? 0.8 : 0.72, -0.08]} castShadow>
+          <boxGeometry args={[0.92, isSuv ? 0.42 : 0.32, isSuv ? 1.25 : 1.0]} />
+          <meshStandardMaterial color={roofColor} roughness={0.4} />
+        </mesh>
+        <mesh position={[0, isSuv ? 0.78 : 0.7, isSuv ? 0.56 : 0.44]}>
+          <boxGeometry args={[0.82, 0.28, 0.05]} />
+          <meshStandardMaterial color="#38bdf8" metalness={0.6} roughness={0.2} />
+        </mesh>
+        {[
+          [-0.54, 0.18, 0.58],
+          [0.54, 0.18, 0.58],
+          [-0.54, 0.18, -0.58],
+          [0.54, 0.18, -0.58]
+        ].map((w, i) => (
+          <mesh key={i} position={w as [number, number, number]} rotation={[0, 0, Math.PI / 2]}>
+            <cylinderGeometry args={[0.19, 0.19, 0.14, 10]} />
+            <meshStandardMaterial color="#0f172a" />
+          </mesh>
+        ))}
+      </group>
+    </group>
+  );
+}
+
+/** Rising steam puffs above Item7Go / Iya Basira hot food counter */
+function EaterySteam() {
+  const ref = useRef<Group>(null);
+  useFrame(({ clock }) => {
+    if (!ref.current) return;
+    const t = clock.getElapsedTime();
+    ref.current.children.forEach((c, i) => {
+      const cyc = (t * 0.8 + i * 0.3) % 1;
+      c.position.y = 1.2 + cyc * 0.85;
+      c.scale.setScalar(0.45 + cyc * 0.65);
+    });
+  });
+
+  return (
+    <group ref={ref} position={[0, 0, -2.5]}>
+      {[-1.2, 0, 1.2].map((x, i) => (
+        <mesh key={i} position={[x, 1.3, 0]}>
+          <sphereGeometry args={[0.1, 8, 8]} />
+          <meshBasicMaterial color="#ffffff" transparent opacity={0.45} />
+        </mesh>
+      ))}
+    </group>
+  );
+}
+
+/** Simple solid collision resolver so visitors walk around side displays & counter cleanly */
+function resolveVisitorPos(tx: number, tz: number): [number, number] {
+  let x = Math.max(-4.6, Math.min(4.6, tx));
+  let z = Math.max(-1.5, Math.min(3.4, tz));
+
+  const boxes = [
+    { x: -3.6, z: 0.3, hw: 1.25, hd: 1.75 }, // Left props/shelves/beds/cars
+    { x: 3.6, z: 0.3, hw: 1.25, hd: 1.75 } // Right props/shelves/beds/cars
+  ];
+  const r = 0.35;
+
+  for (const b of boxes) {
+    const px = b.hw + r;
+    const pz = b.hd + r;
+    const dx = x - b.x;
+    const dz = z - b.z;
+    if (Math.abs(dx) < px && Math.abs(dz) < pz) {
+      const ox = px - Math.abs(dx);
+      const oz = pz - Math.abs(dz);
+      if (ox < oz) x += dx >= 0 ? ox + 0.02 : -(ox + 0.02);
+      else z += dz >= 0 ? oz + 0.02 : -(oz + 0.02);
+    }
+  }
+  return [Math.max(-4.6, Math.min(4.6, x)), Math.max(-1.5, Math.min(3.4, z))];
+}
+
 function WalkableVisitor({
   avatar,
   playerName,
@@ -124,22 +232,25 @@ function WalkableVisitor({
       }
     }
 
-    const nowMoving = Math.abs(dx) > 0.0005 || Math.abs(dz) > 0.0005;
-    if (nowMoving) {
-      // Keep visitor cleanly inside room & in front of the main counter
-      g.position.x = Math.max(-4.5, Math.min(4.5, g.position.x + dx));
-      g.position.z = Math.max(-1.4, Math.min(3.4, g.position.z + dz));
-      g.rotation.y = Math.atan2(dx, dz);
-    }
-
-    if (movingRef.current !== nowMoving) {
-      movingRef.current = nowMoving;
-      setIsMoving(nowMoving);
+    if (Math.abs(dx) > 0.0005 || Math.abs(dz) > 0.0005) {
+      const [nx, nz] = resolveVisitorPos(g.position.x + dx, g.position.z + dz);
+      const moved = Math.hypot(nx - g.position.x, nz - g.position.z) > 0.0005;
+      g.position.x = nx;
+      g.position.z = nz;
+      if (moved) g.rotation.y = Math.atan2(dx, dz);
+      else localTargetRef.current = null;
+      if (movingRef.current !== moved) {
+        movingRef.current = moved;
+        setIsMoving(moved);
+      }
+    } else if (movingRef.current) {
+      movingRef.current = false;
+      setIsMoving(false);
     }
   });
 
   return (
-    <group ref={groupRef} position={[0, 0.05, 2.2]}>
+    <group ref={groupRef} position={[0, 0.05, 2.3]}>
       <Character3D
         appearance={avatar.appearance}
         label={playerName}
@@ -152,8 +263,7 @@ function WalkableVisitor({
 }
 
 /**
- * Walkable 3D Interior for EVERY Ibadan Building (Shoprite, FoodCo, Ventura, Heritage Mall,
- * Item7Go, Iya Basira, UCH Hospital, First Health, Cocoa House, Mapo Hall, UI, Polling Unit, Auto Mart, etc.)
+ * Rich, Detailed Walkable 3D Interiors for EVERY Ibadan Building!
  */
 export function BuildingInterior3D({
   building,
@@ -173,7 +283,7 @@ export function BuildingInterior3D({
     theme === 'hospital'
       ? '#e0f2fe'
       : theme === 'eatery'
-        ? '#fed7aa'
+        ? '#fde68a'
         : theme === 'mall'
           ? '#e2e8f0'
           : theme === 'showroom'
@@ -184,51 +294,57 @@ export function BuildingInterior3D({
 
   return (
     <div className="relative h-full w-full overflow-hidden bg-slate-950">
-      <Canvas shadows dpr={[1, 1.5]} camera={{ position: [0, 7.5, 9.2], fov: 43 }}>
+      <Canvas shadows dpr={[1, 1.5]} camera={{ position: [0, 7.6, 9.4], fov: 43 }}>
         <color attach="background" args={['#0f172a']} />
-        <ambientLight intensity={0.88} />
-        <pointLight position={[0, 4.8, 0]} intensity={16} distance={20} color="#fffbeb" castShadow />
+        <ambientLight intensity={0.9} />
+        <pointLight position={[0, 4.8, 0]} intensity={16} distance={22} color="#fffbeb" castShadow />
+        <pointLight position={[-3.5, 3.6, 0]} intensity={6} distance={12} color="#e0f2fe" />
+        <pointLight position={[3.5, 3.6, 0]} intensity={6} distance={12} color="#fef3c7" />
 
-        {/* Floor */}
+        {/* Floor & Tile Grid */}
         <mesh
           rotation={[-Math.PI / 2, 0, 0]}
           position={[0, 0, 0]}
           receiveShadow
           onClick={(e) => {
             e.stopPropagation();
-            setWalkTarget([
-              Math.max(-4.5, Math.min(4.5, e.point.x)),
-              Math.max(-1.4, Math.min(3.4, e.point.z))
-            ]);
+            setWalkTarget(resolveVisitorPos(e.point.x, e.point.z));
           }}
         >
-          <planeGeometry args={[11.2, 8.6]} />
-          <meshStandardMaterial color={floorColor} roughness={0.6} />
+          <planeGeometry args={[11.6, 8.8]} />
+          <meshStandardMaterial color={floorColor} roughness={0.55} />
         </mesh>
-        <gridHelper args={[11, 11, '#64748b', '#94a3b8']} position={[0, 0.01, 0]} />
+        <gridHelper args={[11.2, 12, '#64748b', '#94a3b8']} position={[0, 0.01, 0]} />
 
-        {/* Back & Side Walls */}
-        <mesh position={[0, 1.9, -4.2]} receiveShadow>
-          <boxGeometry args={[11.2, 3.8, 0.22]} />
-          <meshStandardMaterial color="#f8fafc" roughness={0.85} />
+        {/* Back & Side Architectural Walls + Baseboards */}
+        <mesh position={[0, 1.95, -4.3]} receiveShadow>
+          <boxGeometry args={[11.6, 3.9, 0.22]} />
+          <meshStandardMaterial color="#f8fafc" roughness={0.82} />
         </mesh>
-        {/* Branded accent stripe across back wall */}
-        <mesh position={[0, 3.25, -4.06]}>
-          <boxGeometry args={[10.8, 0.65, 0.06]} />
+        <mesh position={[0, 3.4, -4.16]}>
+          <boxGeometry args={[11.2, 0.72, 0.06]} />
           <meshStandardMaterial color={wallAccent} />
         </mesh>
-        <mesh position={[-5.6, 1.9, 0]} receiveShadow>
-          <boxGeometry args={[0.22, 3.8, 8.6]} />
-          <meshStandardMaterial color="#f1f5f9" roughness={0.85} />
+        <mesh position={[-5.8, 1.95, 0]} receiveShadow>
+          <boxGeometry args={[0.22, 3.9, 8.8]} />
+          <meshStandardMaterial color="#f1f5f9" roughness={0.82} />
         </mesh>
-        <mesh position={[5.6, 1.9, 0]} receiveShadow>
-          <boxGeometry args={[0.22, 3.8, 8.6]} />
-          <meshStandardMaterial color="#f1f5f9" roughness={0.85} />
+        <mesh position={[5.8, 1.95, 0]} receiveShadow>
+          <boxGeometry args={[0.22, 3.9, 8.8]} />
+          <meshStandardMaterial color="#f1f5f9" roughness={0.82} />
         </mesh>
 
-        {/* --- MAIN SERVICE COUNTER + INDOOR ATTENDANT NPC --- */}
+        {/* Overhead Glowing Ceiling Light Strips */}
+        {[-2.8, 0, 2.8].map((lx) => (
+          <mesh key={lx} position={[lx, 3.78, -0.5]}>
+            <boxGeometry args={[1.6, 0.08, 0.35]} />
+            <meshStandardMaterial color="#ffffff" emissive="#fef9c3" emissiveIntensity={1.2} />
+          </mesh>
+        ))}
+
+        {/* --- MAIN SERVICE COUNTER + POS / MONITOR + INDOOR ATTENDANT --- */}
         <group
-          position={[0, 0, -2.5]}
+          position={[0, 0, -2.55]}
           onClick={(e) => {
             e.stopPropagation();
             setWalkTarget([0, -1.1]);
@@ -236,16 +352,25 @@ export function BuildingInterior3D({
           }}
         >
           <mesh position={[0, 0.55, 0]} castShadow receiveShadow>
-            <boxGeometry args={[4.4, 1.05, 0.85]} />
-            <meshStandardMaterial color={wallAccent} roughness={0.5} />
+            <boxGeometry args={[4.6, 1.05, 0.88]} />
+            <meshStandardMaterial color={wallAccent} roughness={0.45} />
           </mesh>
           <mesh position={[0, 1.1, 0]}>
-            <boxGeometry args={[4.55, 0.1, 0.95]} />
+            <boxGeometry args={[4.75, 0.1, 0.98]} />
             <meshStandardMaterial color="#f8fafc" />
           </mesh>
+          {/* Counter POS / Computer Monitor */}
+          <mesh position={[1.25, 1.38, 0.1]} castShadow>
+            <boxGeometry args={[0.55, 0.42, 0.08]} />
+            <meshStandardMaterial color="#0f172a" />
+          </mesh>
+          <mesh position={[1.25, 1.38, 0.15]}>
+            <planeGeometry args={[0.46, 0.32]} />
+            <meshStandardMaterial color="#38bdf8" emissive="#0ea5e9" emissiveIntensity={0.8} />
+          </mesh>
 
-          {/* Indoor Attendant Character behind the counter */}
-          <group position={[0, 0.05, -0.85]}>
+          {/* Attendant NPC behind counter */}
+          <group position={[0, 0.05, -0.88]}>
             <Character3D
               appearance={{
                 skinColor: '#6f4026',
@@ -260,7 +385,7 @@ export function BuildingInterior3D({
           </group>
 
           {showLabels && (
-            <Html position={[0, 2.25, 0]} center distanceFactor={10} zIndexRange={[1, 10]}>
+            <Html position={[0, 2.35, 0]} center distanceFactor={10} zIndexRange={[1, 10]}>
               <button
                 type="button"
                 onClick={onUseCounter}
@@ -272,22 +397,108 @@ export function BuildingInterior3D({
           )}
         </group>
 
-        {/* --- THEME-SPECIFIC 3D INTERIOR PROPS --- */}
+        {/* --- 1. SHOPPING MALL / SUPERMARKET INTERIOR --- */}
         {theme === 'mall' && (
           <group>
-            {/* Stocked Supermarket / Mall Aisle Shelves on Left & Right */}
+            {/* Glowing Mall Promo Screen on Back Wall */}
+            <mesh position={[0, 2.25, -4.14]}>
+              <boxGeometry args={[4.4, 1.1, 0.08]} />
+              <meshStandardMaterial color="#0f172a" />
+            </mesh>
+            <mesh position={[0, 2.25, -4.08]}>
+              <planeGeometry args={[4.1, 0.88]} />
+              <meshStandardMaterial color={wallAccent} emissive={wallAccent} emissiveIntensity={0.65} />
+            </mesh>
+
+            {/* Stocked Supermarket Shelves (Left & Right) */}
             {[-3.8, 3.8].map((sx) => (
               <group key={sx} position={[sx, 0, 0.3]}>
-                <mesh position={[0, 0.95, 0]} castShadow>
-                  <boxGeometry args={[1.0, 1.85, 3.6]} />
+                <mesh position={[0, 1.0, 0]} castShadow>
+                  <boxGeometry args={[1.05, 1.95, 3.8]} />
                   <meshStandardMaterial color="#334155" />
                 </mesh>
-                {[0.5, 1.0, 1.5].map((sy, idx) => (
-                  <mesh key={sy} position={[sx < 0 ? 0.52 : -0.52, sy, 0]}>
-                    <boxGeometry args={[0.16, 0.28, 3.2]} />
+                {[0.45, 0.95, 1.45, 1.85].map((sy, idx) => (
+                  <mesh key={sy} position={[sx < 0 ? 0.54 : -0.54, sy, 0]}>
+                    <boxGeometry args={[0.2, 0.24, 3.4]} />
                     <meshStandardMaterial
-                      color={idx === 0 ? '#ef4444' : idx === 1 ? '#f59e0b' : '#10b981'}
+                      color={['#ef4444', '#f59e0b', '#10b981', '#38bdf8'][idx]}
                     />
+                  </mesh>
+                ))}
+              </group>
+            ))}
+
+            {/* Browsing Shopper NPC */}
+            <group position={[-2.1, 0.05, 0.6]} rotation={[0, -1.4, 0]}>
+              <Character3D
+                appearance={{
+                  skinColor: '#8d5534',
+                  outfitColor: '#a855f7',
+                  accentColor: '#fde047',
+                  pantsColor: '#1e293b',
+                  hairColor: '#171717',
+                  headgear: 'hijab'
+                }}
+                showLabel={false}
+              />
+            </group>
+          </group>
+        )}
+
+        {/* --- 2. EATERY INTERIOR (Item7Go / Iya Basira Amala Buka) --- */}
+        {theme === 'eatery' && (
+          <group>
+            <EaterySteam />
+            {/* Glowing Menu Board on Back Wall */}
+            <mesh position={[0, 2.25, -4.14]}>
+              <boxGeometry args={[4.8, 1.15, 0.08]} />
+              <meshStandardMaterial color="#1c1917" />
+            </mesh>
+            <mesh position={[0, 2.25, -4.08]}>
+              <planeGeometry args={[4.5, 0.92]} />
+              <meshStandardMaterial color="#f97316" emissive="#ea580c" emissiveIntensity={0.65} />
+            </mesh>
+
+            {/* Cold Drinks Fridge on Back Right */}
+            <mesh position={[4.5, 1.15, -3.55]} castShadow>
+              <boxGeometry args={[1.05, 2.2, 0.85]} />
+              <meshStandardMaterial color="#dc2626" />
+            </mesh>
+            <mesh position={[4.5, 1.25, -3.1]}>
+              <planeGeometry args={[0.8, 1.55]} />
+              <meshStandardMaterial color="#bae6fd" emissive="#38bdf8" emissiveIntensity={0.45} />
+            </mesh>
+
+            {/* 4 Dining Tables with Chairs & Food Plates */}
+            {[
+              [-3.6, 1.1],
+              [3.6, 1.1],
+              [-3.6, -0.7],
+              [3.6, -0.7]
+            ].map(([tx, tz], i) => (
+              <group key={i} position={[tx, 0, tz]}>
+                <mesh position={[0, 0.52, 0]} castShadow>
+                  <cylinderGeometry args={[0.66, 0.66, 0.08, 14]} />
+                  <meshStandardMaterial color="#92400e" />
+                </mesh>
+                <mesh position={[0, 0.26, 0]}>
+                  <cylinderGeometry args={[0.08, 0.14, 0.52, 8]} />
+                  <meshStandardMaterial color="#1e293b" />
+                </mesh>
+                {/* Plates on table */}
+                <mesh position={[-0.22, 0.58, 0]}>
+                  <cylinderGeometry args={[0.16, 0.14, 0.04, 10]} />
+                  <meshStandardMaterial color="#ffffff" />
+                </mesh>
+                <mesh position={[0.22, 0.58, 0]}>
+                  <cylinderGeometry args={[0.16, 0.14, 0.04, 10]} />
+                  <meshStandardMaterial color="#ffffff" />
+                </mesh>
+                {/* Chairs */}
+                {[-0.85, 0.85].map((cx) => (
+                  <mesh key={cx} position={[cx, 0.28, 0]} castShadow>
+                    <boxGeometry args={[0.36, 0.5, 0.36]} />
+                    <meshStandardMaterial color="#ea580c" />
                   </mesh>
                 ))}
               </group>
@@ -295,88 +506,136 @@ export function BuildingInterior3D({
           </group>
         )}
 
-        {theme === 'eatery' && (
-          <group>
-            {/* Dining Tables & Chairs */}
-            {[
-              [-3.4, 0.6],
-              [3.4, 0.6],
-              [-3.4, -0.9],
-              [3.4, -0.9]
-            ].map(([tx, tz], i) => (
-              <group key={i} position={[tx, 0, tz]}>
-                <mesh position={[0, 0.48, 0]} castShadow>
-                  <cylinderGeometry args={[0.62, 0.62, 0.08, 12]} />
-                  <meshStandardMaterial color="#92400e" />
-                </mesh>
-                <mesh position={[0, 0.24, 0]}>
-                  <cylinderGeometry args={[0.08, 0.14, 0.48, 8]} />
-                  <meshStandardMaterial color="#334155" />
-                </mesh>
-              </group>
-            ))}
-          </group>
-        )}
-
+        {/* --- 3. HOSPITAL & FIRST HEALTH WELLNESS INTERIOR --- */}
         {theme === 'hospital' && (
           <group>
-            {/* Clinic Examination Beds on Left & Right */}
+            {/* Glowing Medical Cross on Back Wall */}
+            <mesh position={[0, 2.25, -4.12]}>
+              <boxGeometry args={[1.15, 0.32, 0.06]} />
+              <meshStandardMaterial color={wallAccent} emissive={wallAccent} emissiveIntensity={0.8} />
+            </mesh>
+            <mesh position={[0, 2.25, -4.12]}>
+              <boxGeometry args={[0.32, 1.15, 0.06]} />
+              <meshStandardMaterial color={wallAccent} emissive={wallAccent} emissiveIntensity={0.8} />
+            </mesh>
+
+            {/* 2 Detailed Hospital Examination Beds + IV Stands */}
             {[-3.6, 3.6].map((bx) => (
               <group key={bx} position={[bx, 0, 0.2]}>
-                <mesh position={[0, 0.42, 0]} castShadow>
-                  <boxGeometry args={[1.4, 0.35, 2.2]} />
+                <mesh position={[0, 0.36, 0]} castShadow>
+                  <boxGeometry args={[1.45, 0.25, 2.3]} />
+                  <meshStandardMaterial color="#cbd5e1" />
+                </mesh>
+                <mesh position={[0, 0.55, 0]} castShadow>
+                  <boxGeometry args={[1.35, 0.18, 2.15]} />
                   <meshStandardMaterial color="#ffffff" />
                 </mesh>
-                <mesh position={[0, 0.62, -0.75]}>
-                  <boxGeometry args={[1.1, 0.16, 0.4]} />
+                <mesh position={[0, 0.65, 0.4]}>
+                  <boxGeometry args={[1.36, 0.08, 1.15]} />
                   <meshStandardMaterial color="#38bdf8" />
+                </mesh>
+                <mesh position={[0, 0.68, -0.78]}>
+                  <boxGeometry args={[0.95, 0.16, 0.38]} />
+                  <meshStandardMaterial color="#f8fafc" />
+                </mesh>
+                {/* IV Drip Stand */}
+                <mesh position={[bx < 0 ? 0.92 : -0.92, 1.0, -0.7]}>
+                  <cylinderGeometry args={[0.03, 0.04, 2.0, 6]} />
+                  <meshStandardMaterial color="#94a3b8" metalness={0.6} />
                 </mesh>
               </group>
             ))}
           </group>
         )}
 
+        {/* --- 4. CHALLENGE POLLING UNIT INTERIOR --- */}
         {theme === 'polling' && (
           <group>
-            {/* Private Voting Cubicle & Transparent Ballot Box */}
-            <mesh position={[-3.4, 0.95, 0.2]} castShadow>
-              <boxGeometry args={[1.4, 1.9, 1.4]} />
+            {/* Civic Banner on Back Wall */}
+            <mesh position={[-1.4, 2.25, -4.12]}>
+              <boxGeometry args={[1.4, 0.95, 0.05]} />
+              <meshStandardMaterial color="#059669" />
+            </mesh>
+            <mesh position={[0, 2.25, -4.12]}>
+              <boxGeometry args={[1.4, 0.95, 0.05]} />
+              <meshStandardMaterial color="#ffffff" />
+            </mesh>
+            <mesh position={[1.4, 2.25, -4.12]}>
+              <boxGeometry args={[1.4, 0.95, 0.05]} />
+              <meshStandardMaterial color="#059669" />
+            </mesh>
+
+            {/* Private Voting Cubicles */}
+            <mesh position={[-3.6, 0.98, 0.2]} castShadow>
+              <boxGeometry args={[1.5, 1.95, 1.5]} />
               <meshStandardMaterial color="#f8fafc" />
             </mesh>
-            <mesh position={[3.2, 0.55, 0.2]} castShadow>
-              <boxGeometry args={[0.85, 1.0, 0.85]} />
-              <meshStandardMaterial color="#38bdf8" transparent opacity={0.65} />
+            {/* Transparent Ballot Box on Pedestal */}
+            <mesh position={[3.5, 0.35, 0.2]} castShadow>
+              <boxGeometry args={[1.1, 0.7, 1.1]} />
+              <meshStandardMaterial color="#1e293b" />
+            </mesh>
+            <mesh position={[3.5, 1.15, 0.2]} castShadow>
+              <boxGeometry args={[0.85, 0.95, 0.85]} />
+              <meshStandardMaterial color="#38bdf8" transparent opacity={0.55} />
             </mesh>
           </group>
         )}
 
+        {/* --- 5. AUTO SHOWROOM & WORK HUB INTERIOR --- */}
         {theme === 'showroom' && (
           <group>
-            {/* Display Cars / Workstations inside Auto Mart or Oluyole Hub */}
-            <mesh position={[-3.4, 0.45, 0.4]} castShadow>
-              <boxGeometry args={[1.4, 0.65, 2.1]} />
-              <meshStandardMaterial color="#facc15" roughness={0.3} metalness={0.3} />
-            </mesh>
-            <mesh position={[3.4, 0.5, 0.4]} castShadow>
-              <boxGeometry args={[1.45, 0.72, 2.2]} />
-              <meshStandardMaterial color="#7c3aed" roughness={0.3} metalness={0.3} />
-            </mesh>
+            <ShowroomDisplayCar
+              position={[-3.6, 0, 0.3]}
+              bodyColor="#facc15"
+              roofColor="#881337"
+            />
+            <ShowroomDisplayCar
+              position={[3.6, 0, 0.3]}
+              bodyColor="#7c3aed"
+              roofColor="#4c1d95"
+              isSuv
+            />
           </group>
         )}
 
+        {/* --- 6. CIVIC HALL / ACADEMY / LANDMARK INTERIOR --- */}
         {theme === 'civic' && (
           <group>
-            {/* Auditorium Benches */}
-            {[-3.4, 3.4].map((bx) => (
+            {/* Nigerian Green-White-Green Civic Banner */}
+            <mesh position={[-1.4, 2.25, -4.12]}>
+              <boxGeometry args={[1.4, 1.0, 0.05]} />
+              <meshStandardMaterial color="#059669" />
+            </mesh>
+            <mesh position={[0, 2.25, -4.12]}>
+              <boxGeometry args={[1.4, 1.0, 0.05]} />
+              <meshStandardMaterial color="#ffffff" />
+            </mesh>
+            <mesh position={[1.4, 2.25, -4.12]}>
+              <boxGeometry args={[1.4, 1.0, 0.05]} />
+              <meshStandardMaterial color="#059669" />
+            </mesh>
+
+            {/* Auditorium Seating Rows + Decorative Palms */}
+            {[-3.5, 3.5].map((bx) => (
               <group key={bx}>
-                <mesh position={[bx, 0.35, -0.4]} castShadow>
-                  <boxGeometry args={[2.0, 0.5, 0.6]} />
-                  <meshStandardMaterial color="#78350f" />
-                </mesh>
-                <mesh position={[bx, 0.35, 1.1]} castShadow>
-                  <boxGeometry args={[2.0, 0.5, 0.6]} />
-                  <meshStandardMaterial color="#78350f" />
-                </mesh>
+                {[-0.6, 0.4, 1.4].map((bz) => (
+                  <mesh key={bz} position={[bx, 0.32, bz]} castShadow>
+                    <boxGeometry args={[2.1, 0.48, 0.55]} />
+                    <meshStandardMaterial color="#78350f" />
+                  </mesh>
+                ))}
+                {/* Potted indoor palm at back corner */}
+                <group position={[bx > 0 ? 4.8 : -4.8, 0, -3.4]}>
+                  <mesh position={[0, 0.28, 0]} castShadow>
+                    <cylinderGeometry args={[0.28, 0.22, 0.55, 10]} />
+                    <meshStandardMaterial color="#9a3412" />
+                  </mesh>
+                  <mesh position={[0, 0.95, 0]} castShadow>
+                    <dodecahedronGeometry args={[0.5, 1]} />
+                    <meshStandardMaterial color="#16a34a" />
+                  </mesh>
+                </group>
               </group>
             ))}
           </group>
@@ -384,14 +643,14 @@ export function BuildingInterior3D({
 
         {/* --- EXIT DOOR BACK TO 3D IBADAN --- */}
         <group
-          position={[0, 0, 3.85]}
+          position={[0, 0, 3.9]}
           onClick={(e) => {
             e.stopPropagation();
             onExit();
           }}
         >
           <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.03, 0]}>
-            <planeGeometry args={[2.2, 0.9]} />
+            <planeGeometry args={[2.3, 0.92]} />
             <meshStandardMaterial color="#059669" />
           </mesh>
           {showLabels && (
@@ -419,7 +678,7 @@ export function BuildingInterior3D({
           target={[0, 0.8, 0]}
           enablePan={false}
           minDistance={6.0}
-          maxDistance={13.5}
+          maxDistance={14.0}
           minPolarAngle={Math.PI / 6}
           maxPolarAngle={Math.PI / 2.4}
           minAzimuthAngle={-Math.PI / 3.4}
