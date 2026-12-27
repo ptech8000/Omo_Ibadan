@@ -84,6 +84,9 @@ const TownCanvas3D = lazy(() =>
 const HomeInterior3D = lazy(() =>
   import('./features/town/HomeInterior3D').then((m) => ({ default: m.HomeInterior3D }))
 );
+const BuildingInterior3D = lazy(() =>
+  import('./features/town/BuildingInterior3D').then((m) => ({ default: m.BuildingInterior3D }))
+);
 
 class WebGLErrorBoundary extends Component<
   { fallback: ReactNode; children: ReactNode },
@@ -184,6 +187,7 @@ export function App() {
   weatherRef.current = weather;
   const [activeModal, setActiveModal] = useState<ActiveModal>(null);
   const [isInsideHome, setIsInsideHome] = useState(false);
+  const [enteredBuilding, setEnteredBuilding] = useState<TownBuilding | null>(null);
   const [homeActivity, setHomeActivity] = useState<HomeActivity>('idle');
   const [liveScenario, setLiveScenario] = useState<RealLifeScenario | null>(null);
   const [liveScenarioPicked, setLiveScenarioPicked] = useState<ScenarioChoice | null>(null);
@@ -355,14 +359,8 @@ export function App() {
     setWalkTarget([npc.position[0] + offsetX, npc.position[2] + 0.65]);
   };
 
-  const openBuildingAction = (bldg: TownBuilding) => {
+  const openBuildingModal = (bldg: TownBuilding) => {
     if (!bldg.unlocked || !bldg.targetScreen) return;
-    if (bldg.landmarkType === 'player_home' && shouldUse3D) {
-      setIsInsideHome(true);
-      setActiveModal(null);
-      showToast('Welcome inside your Ibadan home! Tap TV, Bed, Kitchen, or Bathroom.');
-      return;
-    }
     if (bldg.targetScreen === 'academy') {
       setActiveModal({ type: 'academy', category: bldg.academyCategory });
     } else if (
@@ -382,6 +380,25 @@ export function App() {
     ) {
       setActiveModal({ type: bldg.targetScreen });
     }
+  };
+
+  const openBuildingAction = (bldg: TownBuilding) => {
+    if (!bldg.unlocked || !bldg.targetScreen) return;
+    if (bldg.landmarkType === 'player_home' && shouldUse3D) {
+      setEnteredBuilding(null);
+      setIsInsideHome(true);
+      setActiveModal(null);
+      showToast('Welcome inside your Ibadan home! Tap TV, Bed, Kitchen, or Bathroom.');
+      return;
+    }
+    if (shouldUse3D) {
+      setIsInsideHome(false);
+      setEnteredBuilding(bldg);
+      setActiveModal(null);
+      showToast(`Stepped inside ${bldg.translations[lang].name}! Walk to the counter to interact.`);
+      return;
+    }
+    openBuildingModal(bldg);
   };
 
   const openNpcAction = (npc: TownNPC) => {
@@ -536,7 +553,7 @@ export function App() {
         </div>
       )}
 
-      {/* FULL-VIEWPORT 3D IBADAN WORLD OR 3D HOUSE INTERIOR */}
+      {/* FULL-VIEWPORT 3D IBADAN WORLD, 3D HOUSE INTERIOR, OR ANY BUILDING INTERIOR */}
       <div className="absolute inset-0">
         {shouldUse3D ? (
           isInsideHome ? (
@@ -560,6 +577,32 @@ export function App() {
                   profile.onboarding_completed
                 }
                 onInteract={handleRoomInteract}
+              />
+            </Suspense>
+          ) : enteredBuilding ? (
+            <Suspense
+              fallback={
+                <div className="flex h-full items-center justify-center bg-slate-950 text-sm font-semibold text-emerald-300">
+                  Stepping inside {enteredBuilding.translations[lang].name}...
+                </div>
+              }
+            >
+              <BuildingInterior3D
+                building={enteredBuilding}
+                lang={lang}
+                playerAvatar={playerAvatar}
+                playerName={profile.display_name}
+                dpadVector={dpad}
+                showLabels={
+                  activeModal === null &&
+                  !profile.is_dead &&
+                  profile.onboarding_completed
+                }
+                onUseCounter={() => openBuildingModal(enteredBuilding)}
+                onExit={() => {
+                  setEnteredBuilding(null);
+                  showToast('Stepped back outside into 3D Ibadan!');
+                }}
               />
             </Suspense>
           ) : (
@@ -666,31 +709,54 @@ export function App() {
 
               <div className="h-7 w-px bg-slate-800" />
 
-              {/* Money & Needs */}
-              <div className="flex items-center gap-2.5 text-[11px] font-bold">
-                <span className="inline-flex items-center gap-1 text-amber-300">
+              {/* Money & Visual Stat Bars */}
+              <div className="flex items-center gap-3 text-[11px] font-bold">
+                <span className="inline-flex items-center gap-1 rounded-lg bg-amber-500/15 px-2 py-1 text-amber-300">
                   <Wallet className="h-3.5 w-3.5" />
                   {formatNaira(profile.naira)}
                 </span>
                 <button
                   type="button"
                   onClick={() => setActiveModal({ type: 'uch_hospital' })}
-                  className={`inline-flex items-center gap-1 ${
-                    (profile.health ?? 100) <= 35 ? 'text-rose-400 animate-pulse' : 'text-rose-300'
-                  }`}
+                  className="flex flex-col gap-0.5 text-left"
                   title="Health (Tap for UCH Hospital)"
                 >
-                  <Heart className="h-3.5 w-3.5" />
-                  {profile.health ?? 100}%
+                  <span
+                    className={`inline-flex items-center gap-1 text-[10px] ${
+                      (profile.health ?? 100) <= 35 ? 'text-rose-400 animate-pulse' : 'text-rose-300'
+                    }`}
+                  >
+                    <Heart className="h-3 w-3" /> {profile.health ?? 100}%
+                  </span>
+                  <span className="h-1 w-11 overflow-hidden rounded-full bg-slate-800">
+                    <span
+                      className="block h-full rounded-full bg-rose-400"
+                      style={{ width: `${profile.health ?? 100}%` }}
+                    />
+                  </span>
                 </button>
-                <span className="inline-flex items-center gap-1 text-sky-300" title="Energy">
-                  <Zap className="h-3.5 w-3.5" />
-                  {profile.energy}%
-                </span>
-                <span className="inline-flex items-center gap-1 text-orange-300" title="Hunger">
-                  <Utensils className="h-3.5 w-3.5" />
-                  {profile.hunger}%
-                </span>
+                <div className="flex flex-col gap-0.5" title="Energy">
+                  <span className="inline-flex items-center gap-1 text-[10px] text-sky-300">
+                    <Zap className="h-3 w-3" /> {profile.energy}%
+                  </span>
+                  <span className="h-1 w-11 overflow-hidden rounded-full bg-slate-800">
+                    <span
+                      className="block h-full rounded-full bg-sky-400"
+                      style={{ width: `${profile.energy}%` }}
+                    />
+                  </span>
+                </div>
+                <div className="flex flex-col gap-0.5" title="Hunger">
+                  <span className="inline-flex items-center gap-1 text-[10px] text-orange-300">
+                    <Utensils className="h-3 w-3" /> {profile.hunger}%
+                  </span>
+                  <span className="h-1 w-11 overflow-hidden rounded-full bg-slate-800">
+                    <span
+                      className="block h-full rounded-full bg-orange-400"
+                      style={{ width: `${profile.hunger}%` }}
+                    />
+                  </span>
+                </div>
                 {hasPeakHealthSynergy(profile) && (
                   <button
                     type="button"
@@ -829,7 +895,24 @@ export function App() {
                 onClick={() => setActiveModal({ type: 'my_home' })}
                 className="inline-flex items-center gap-1.5 rounded-full border border-amber-400/60 bg-slate-950/85 px-3.5 py-1 text-xs font-bold text-amber-300 backdrop-blur-md hover:border-amber-300"
               >
-                <span>Pay Rent / Buy Bigger House</span>
+                <span>Pay Rent / Furniture / Buy House</span>
+              </button>
+            </div>
+          ) : enteredBuilding ? (
+            <div className="pointer-events-auto flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setEnteredBuilding(null)}
+                className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400 bg-emerald-500 px-3.5 py-1 text-xs font-extrabold text-slate-950 shadow-lg hover:bg-emerald-400"
+              >
+                <span>← Step Outside to 3D Ibadan</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => openBuildingModal(enteredBuilding)}
+                className="inline-flex items-center gap-1.5 rounded-full border border-amber-400/70 bg-slate-950/90 px-3.5 py-1 text-xs font-extrabold text-amber-300 backdrop-blur-md hover:border-amber-300"
+              >
+                <span>✨ {enteredBuilding.translations[lang].cta}</span>
               </button>
             </div>
           ) : (
@@ -973,7 +1056,7 @@ export function App() {
           )}
 
           {/* Active In-World Live 3D Scenario, NPC Dialogue, or Landmark Card */}
-          {!isInsideHome && (
+          {!isInsideHome && !enteredBuilding && (
             <div className="pointer-events-auto min-w-0 flex-1 max-w-xl">
             {liveScenario && (
               <div className="rounded-3xl border border-rose-500/50 bg-slate-950/92 p-3.5 shadow-2xl backdrop-blur-md sm:p-4">
@@ -1133,7 +1216,7 @@ export function App() {
           )}
 
           {/* Google-Maps-style Live Ibadan Radar Mini-Map */}
-          {shouldUse3D && !isInsideHome && (
+          {shouldUse3D && !isInsideHome && !enteredBuilding && (
             <IbadanMiniMap
               lang={lang}
               playerPos={playerPos}

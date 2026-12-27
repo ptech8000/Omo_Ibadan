@@ -709,6 +709,72 @@ export function IbadanLandmarkMesh({
         </group>
       )}
 
+      {/* 22. HERITAGE MALL (Dugbe Glass Mall) */}
+      {building.landmarkType === 'heritage_mall' && (
+        <group>
+          <mesh position={[0, 1.3, 0]} castShadow receiveShadow>
+            <boxGeometry args={[3.4, 2.5, 2.2]} />
+            <meshStandardMaterial color="#4f46e5" roughness={0.5} />
+          </mesh>
+          <mesh position={[0, 1.3, 1.13]}>
+            <boxGeometry args={[2.7, 1.8, 0.06]} />
+            <meshStandardMaterial
+              color={windowColor}
+              emissive={windowEmissive}
+              emissiveIntensity={windowEmissiveIntensity}
+            />
+          </mesh>
+          <mesh position={[0, 2.65, 0]} castShadow>
+            <boxGeometry args={[3.6, 0.25, 2.4]} />
+            <meshStandardMaterial color="#e0e7ff" />
+          </mesh>
+        </group>
+      )}
+
+      {/* 23. OYO STATE SECRETARIAT (Agodi Civic Complex) */}
+      {building.landmarkType === 'oyo_secretariat' && (
+        <group>
+          <mesh position={[0, 1.15, 0]} castShadow receiveShadow>
+            <boxGeometry args={[3.5, 2.2, 1.9]} />
+            <meshStandardMaterial color="#f8fafc" />
+          </mesh>
+          <mesh position={[0, 2.35, 0]} castShadow>
+            <boxGeometry args={[3.7, 0.28, 2.1]} />
+            <meshStandardMaterial color="#059669" />
+          </mesh>
+          <mesh position={[0, 1.15, 0.98]}>
+            <boxGeometry args={[2.8, 0.9, 0.05]} />
+            <meshStandardMaterial
+              color={windowColor}
+              emissive={windowEmissive}
+              emissiveIntensity={windowEmissiveIntensity}
+            />
+          </mesh>
+        </group>
+      )}
+
+      {/* 24. AKOBO / BASORUN HUB */}
+      {building.landmarkType === 'akobo_hub' && (
+        <group>
+          <mesh position={[0, 1.05, 0]} castShadow receiveShadow>
+            <boxGeometry args={[2.9, 2.0, 2.0]} />
+            <meshStandardMaterial color="#f0fdfa" />
+          </mesh>
+          <mesh position={[0, 2.35, 0]} rotation={[0, Math.PI / 4, 0]} castShadow>
+            <coneGeometry args={[2.3, 0.85, 4]} />
+            <meshStandardMaterial color="#0f766e" />
+          </mesh>
+          <mesh position={[0, 1.15, 1.03]}>
+            <boxGeometry args={[1.9, 0.7, 0.05]} />
+            <meshStandardMaterial
+              color={windowColor}
+              emissive={windowEmissive}
+              emissiveIntensity={windowEmissiveIntensity}
+            />
+          </mesh>
+        </group>
+      )}
+
       {/* Floating landmark badge — cleanly layered behind HUD & hidden when modals are open */}
       {showLabel && (
         <Html position={[0, labelHeight, 0]} center distanceFactor={17} zIndexRange={[1, 10]}>

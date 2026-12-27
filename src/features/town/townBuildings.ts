@@ -21,7 +21,10 @@ export type IbadanLandmarkType =
   | 'shoprite_palms'
   | 'ventura_mall'
   | 'osuntokun_strip'
-  | 'first_health';
+  | 'first_health'
+  | 'heritage_mall'
+  | 'oyo_secretariat'
+  | 'akobo_hub';
 
 export interface TownBuilding {
   id: string;
@@ -600,13 +603,92 @@ export const TOWN_BUILDINGS: TownBuilding[] = [
         name: 'Challenge Polling Unit 04',
         area: 'Challenge (Far South)',
         subtitle: 'Fictional Election Day Simulator (+₦15,000 + 120 XP)',
-        cta: 'Start Election Sim'
+        cta: 'Enter Polling Unit'
       },
       pcm: {
         name: 'Challenge Polling Unit 04',
         area: 'Challenge (Far South)',
         subtitle: 'Practice Election Day Walkthrough (+₦15,000 + 120 XP)',
-        cta: 'Start Election Practice'
+        cta: 'Enter Polling Unit'
+      }
+    }
+  },
+  {
+    id: 'bldg_heritage_mall',
+    landmarkType: 'heritage_mall',
+    lat: 7.3865,
+    lng: 3.8772,
+    position: [-20.5, 0, 4.5],
+    walkPoint: [-17.2, 4.0],
+    color: '#6366f1',
+    roofColor: '#3730a3',
+    unlocked: true,
+    targetScreen: 'shopping_mall',
+    translations: {
+      en: {
+        name: 'Heritage Mall (Dugbe)',
+        area: 'Dugbe Central (West)',
+        subtitle: 'Modern Dugbe mall beside Cocoa House — cinema, fashion & dining',
+        cta: 'Enter Heritage Mall'
+      },
+      pcm: {
+        name: 'Heritage Mall (Dugbe)',
+        area: 'Dugbe Central (West)',
+        subtitle: 'Modern Dugbe mall near Cocoa House — cinema, shops & chill',
+        cta: 'Enter Heritage Mall'
+      }
+    }
+  },
+  {
+    id: 'bldg_secretariat',
+    landmarkType: 'oyo_secretariat',
+    lat: 7.4095,
+    lng: 3.9045,
+    position: [11.2, 0, -5.8],
+    walkPoint: [8.8, -4.4],
+    color: '#059669',
+    roofColor: '#064e3b',
+    unlocked: true,
+    targetScreen: 'academy',
+    academyCategory: 'governance',
+    translations: {
+      en: {
+        name: 'Oyo State Secretariat',
+        area: 'Agodi (East)',
+        subtitle: 'State Government Complex — Public Budgets & Civic Duties',
+        cta: 'Enter Secretariat'
+      },
+      pcm: {
+        name: 'Oyo State Secretariat',
+        area: 'Agodi (East)',
+        subtitle: 'State Government Complex — Public Budget & Civic Duty',
+        cta: 'Enter Secretariat'
+      }
+    }
+  },
+  {
+    id: 'bldg_akobo_hub',
+    landmarkType: 'akobo_hub',
+    lat: 7.438,
+    lng: 3.942,
+    position: [20.5, 0, -4.8],
+    walkPoint: [17.4, -4.2],
+    color: '#14b8a6',
+    roofColor: '#0f766e',
+    unlocked: true,
+    targetScreen: 'my_home',
+    translations: {
+      en: {
+        name: 'Akobo / Basorun Hub',
+        area: 'Akobo (Far NE)',
+        subtitle: 'Fast-growing Ibadan residential estate, lounges & real estate',
+        cta: 'Enter Akobo Hub'
+      },
+      pcm: {
+        name: 'Akobo / Basorun Hub',
+        area: 'Akobo (Far NE)',
+        subtitle: 'Fast-growing Ibadan estate, chill spots & fine houses',
+        cta: 'Enter Akobo Hub'
       }
     }
   }
