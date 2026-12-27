@@ -1,0 +1,778 @@
+{
+  "pack": {
+    "id": "pack_core_v1",
+    "module": "academy",
+    "version": 1,
+    "languages": ["en", "pcm"]
+  },
+  "sources": [
+    {
+      "id": "src_inec_voter_guide",
+      "title": "INEC Voter Education & Polling Procedure Guidelines",
+      "organization": "Independent National Electoral Commission (INEC)",
+      "url": "https://inecnigeria.org/",
+      "verified_at": "2026-12-27",
+      "review_due_at": "2027-06-01"
+    },
+    {
+      "id": "src_constitution_1999",
+      "title": "Constitution of the Federal Republic of Nigeria (as amended)",
+      "organization": "Federal Republic of Nigeria",
+      "url": "https://nass.gov.ng/",
+      "verified_at": "2026-12-27",
+      "review_due_at": "2028-01-01"
+    },
+    {
+      "id": "src_fact_check_guide",
+      "title": "Media & Information Literacy Verification Principles",
+      "organization": "UNESCO / Civic Fact-Checking Standards",
+      "url": "https://www.unesco.org/en/media-information-literacy",
+      "verified_at": "2026-12-27",
+      "review_due_at": "2027-12-01"
+    },
+    {
+      "id": "src_civic_governance",
+      "title": "Three Tiers of Government & Public Accountability Overview",
+      "organization": "Nigerian Civic Education Reference",
+      "url": "https://nass.gov.ng/",
+      "verified_at": "2026-12-27",
+      "review_due_at": "2027-12-01"
+    }
+  ],
+  "questions": [
+    {
+      "id": "q_dem_001",
+      "category": "democracy",
+      "difficulty": 1,
+      "question_type": "single_choice",
+      "correct_option": 2,
+      "source_id": "src_constitution_1999",
+      "translations": {
+        "en": {
+          "prompt": "What is the minimum legal voting age for Nigerian citizens?",
+          "options": ["16 years", "21 years", "18 years", "25 years"],
+          "explanation": "Under Nigerian law, every Nigerian citizen who has attained the age of 18 years and is registered is eligible to vote."
+        },
+        "pcm": {
+          "prompt": "Wetin be di minimum age wey Nigerian citizen must reach before dem fit vote?",
+          "options": ["16 years", "21 years", "18 years", "25 years"],
+          "explanation": "For Nigerian law, any Nigerian citizen wey don reach 18 years and don register get right to vote."
+        }
+      }
+    },
+    {
+      "id": "q_dem_002",
+      "category": "democracy",
+      "difficulty": 1,
+      "question_type": "single_choice",
+      "correct_option": 0,
+      "source_id": "src_constitution_1999",
+      "translations": {
+        "en": {
+          "prompt": "Which three arms of government make up Nigeria's separation of powers?",
+          "options": [
+            "Executive, Legislature, and Judiciary",
+            "Police, Army, and Customs",
+            "Governors, Ministers, and Senators",
+            "Federal, State, and Wards"
+          ],
+          "explanation": "The Executive implements laws, the Legislature makes laws, and the Judiciary interprets laws so no single arm holds unchecked power."
+        },
+        "pcm": {
+          "prompt": "Which three arms of government dey share power for Nigeria democracy?",
+          "options": [
+            "Executive, Legislature, and Judiciary",
+            "Police, Army, and Customs",
+            "Governors, Ministers, and Senators",
+            "Federal, State, and Wards"
+          ],
+          "explanation": "Executive dey carry out law, Legislature dey make law, and Judiciary dey interpret law so one side no go get all power."
+        }
+      }
+    },
+    {
+      "id": "q_dem_003",
+      "category": "democracy",
+      "difficulty": 2,
+      "question_type": "single_choice",
+      "correct_option": 1,
+      "source_id": "src_constitution_1999",
+      "translations": {
+        "en": {
+          "prompt": "Why is an independent judiciary important in a democracy?",
+          "options": [
+            "To campaign for candidates during elections",
+            "To resolve disputes fairly according to the law without political interference",
+            "To print ballot papers for polling units",
+            "To collect taxes from citizens"
+          ],
+          "explanation": "An independent judiciary ensures citizens and election disputes are judged based on evidence and the constitution, not political pressure."
+        },
+        "pcm": {
+          "prompt": "Why e important say courts (Judiciary) stand on their own without government control?",
+          "options": [
+            "Make dem fit campaign for candidates",
+            "Make dem judge matter fairly with law without politician pressure",
+            "Make dem print ballot paper",
+            "Make dem collect tax"
+          ],
+          "explanation": "Independent courts dey make sure say court cases and election matter dey follow constitution and evidence, no be who get power."
+        }
+      }
+    },
+    {
+      "id": "q_dem_004",
+      "category": "democracy",
+      "difficulty": 2,
+      "question_type": "single_choice",
+      "correct_option": 3,
+      "source_id": "src_constitution_1999",
+      "translations": {
+        "en": {
+          "prompt": "Which of these is a civic responsibility of citizens between elections?",
+          "options": [
+            "Ignoring how public budgets are spent",
+            "Refusing to learn about local representatives",
+            "Spreading unverified rumours about public projects",
+            "Staying informed, engaging peacefully, and holding elected leaders accountable"
+          ],
+          "explanation": "Democracy continues after Election Day. Attending town halls, tracking public projects, and peaceful civic participation strengthen governance."
+        },
+        "pcm": {
+          "prompt": "Which one be citizen duty even when election no dey happen?",
+          "options": [
+            "No send how government spend money",
+            "No care who your representative be",
+            "Share unconfirmed gist about projects",
+            "Stay informed, join peaceful civic talk, and ask leaders questions"
+          ],
+          "explanation": "Democracy no dey end after Election Day. When citizens follow up on projects and join town hall meetings, leadership dey improve."
+        }
+      }
+    },
+    {
+      "id": "q_elec_001",
+      "category": "electoral_process",
+      "difficulty": 1,
+      "question_type": "single_choice",
+      "correct_option": 1,
+      "source_id": "src_inec_voter_guide",
+      "translations": {
+        "en": {
+          "prompt": "Why is voting conducted inside a private voting cubicle?",
+          "options": [
+            "To make the queue move slower",
+            "To protect ballot secrecy so no one can pressure or monitor your choice",
+            "To allow party agents to verify who you voted for",
+            "Because ballot papers are too large to hold outside"
+          ],
+          "explanation": "Secret balloting protects your independence. Nobody—not family, officials, or party agents—has the right to see how you mark your ballot."
+        },
+        "pcm": {
+          "prompt": "Why dem dey put person inside private voting booth to thumbprint?",
+          "options": [
+            "To make di line move slow",
+            "To keep your vote secret so nobody fit force or watch who you choose",
+            "Make party agent fit check who you vote for",
+            "Because di ballot paper too big to hold outside"
+          ],
+          "explanation": "Secret ballot dey protect your freedom. Nobody—whether family, official, or party agent—get right to see how you mark your vote."
+        }
+      }
+    },
+    {
+      "id": "q_elec_002",
+      "category": "electoral_process",
+      "difficulty": 1,
+      "question_type": "single_choice",
+      "correct_option": 0,
+      "source_id": "src_inec_voter_guide",
+      "translations": {
+        "en": {
+          "prompt": "Which body is constitutionally responsible for organizing federal and state general elections in Nigeria?",
+          "options": [
+            "Independent National Electoral Commission (INEC)",
+            "Federal Road Safety Corps (FRSC)",
+            "Central Bank of Nigeria (CBN)",
+            "National Youth Service Corps (NYSC)"
+          ],
+          "explanation": "INEC is the independent constitutional body mandated to register voters and conduct federal and state elections. Always verify current procedures on inecnigeria.org."
+        },
+        "pcm": {
+          "prompt": "Which body constitution give work to organize federal and state general elections for Nigeria?",
+          "options": [
+            "Independent National Electoral Commission (INEC)",
+            "Federal Road Safety Corps (FRSC)",
+            "Central Bank of Nigeria (CBN)",
+            "National Youth Service Corps (NYSC)"
+          ],
+          "explanation": "Na INEC get constitutional work to register voters and conduct general elections. Always check inecnigeria.org for current rules."
+        }
+      }
+    },
+    {
+      "id": "q_elec_003",
+      "category": "electoral_process",
+      "difficulty": 2,
+      "question_type": "single_choice",
+      "correct_option": 2,
+      "source_id": "src_inec_voter_guide",
+      "translations": {
+        "en": {
+          "prompt": "What can cause a ballot paper to be rejected as invalid during counting?",
+          "options": [
+            "Folding the ballot paper neatly lengthwise before dropping it",
+            "Using the official ink pad provided at the polling unit",
+            "Marking more than one candidate's box or making your choice unclear",
+            "Checking your name on the register before voting"
+          ],
+          "explanation": "Thumbprinting clearly inside a single chosen box and folding lengthwise prevents ink smudges and ensures your vote counts."
+        },
+        "pcm": {
+          "prompt": "Wetin fit make dem reject ballot paper as invalid when dem dey count votes?",
+          "options": [
+            "When you fold di paper well lengthwise before you drop am",
+            "When you use di official ink pad for polling unit",
+            "When you mark more than one box or ink scatter make your choice no clear",
+            "When you check your name for voter register"
+          ],
+          "explanation": "Thumbprint cleanly inside only ONE box and fold am lengthwise so ink no go stain another box."
+        }
+      }
+    },
+    {
+      "id": "q_elec_004",
+      "category": "electoral_process",
+      "difficulty": 2,
+      "question_type": "single_choice",
+      "correct_option": 1,
+      "source_id": "src_inec_voter_guide",
+      "translations": {
+        "en": {
+          "prompt": "Is selling or buying votes legal during an election?",
+          "options": [
+            "Yes, if both people agree privately",
+            "No, vote buying and selling are electoral offences that undermine democracy",
+            "Only allowed for local elections",
+            "Allowed if paid after voting closes"
+          ],
+          "explanation": "Vote buying and selling are illegal electoral offences. Trading your vote weakens accountability and harms public services for years."
+        },
+        "pcm": {
+          "prompt": "Law allow person to sell or buy vote during election?",
+          "options": [
+            "Yes, if two people agree quietly",
+            "No! Vote buying and selling na crime under electoral law and e dey spoil democracy",
+            "Na only for local election dem allow am",
+            "Dem allow am if dem pay after voting finish"
+          ],
+          "explanation": "To buy or sell vote na offence under law. When person sell vote, e hard to hold leaders accountable for good roads, schools, and hospitals."
+        }
+      }
+    },
+    {
+      "id": "q_mis_001",
+      "category": "misinformation",
+      "difficulty": 1,
+      "question_type": "fact_check",
+      "correct_option": 2,
+      "source_id": "src_fact_check_guide",
+      "translations": {
+        "en": {
+          "prompt": "You receive a WhatsApp forward claiming 'Voting time has been moved to 3 PM today — share urgently!' with no official link. What should you do first?",
+          "options": [
+            "Forward it immediately to all family groups so they don't miss out",
+            "Assume it is true because a friend sent it",
+            "Check official INEC channels and credible newsrooms before acting or sharing",
+            "Post it on social media to ask strangers"
+          ],
+          "explanation": "Urgent emotional prompts ('Share immediately!') are a classic sign of election misinformation. Always verify schedule changes directly on official channels."
+        },
+        "pcm": {
+          "prompt": "WhatsApp broadcast enter your phone say 'Dem don shift voting time to 3 PM today — forward sharp sharp!' without official link. Wetin you go do first?",
+          "options": [
+            "Forward am sharp sharp to family group",
+            "Believe am because na your friend send am",
+            "Check official INEC page and trusted news first before you believe or share",
+            "Post am online make strangers tell you"
+          ],
+          "explanation": "Messages wey dey shout 'Forward urgently!' plenty time na fake news. Always confirm election time from official INEC channel first."
+        }
+      }
+    },
+    {
+      "id": "q_mis_002",
+      "category": "misinformation",
+      "difficulty": 2,
+      "question_type": "fact_check",
+      "correct_option": 0,
+      "source_id": "src_fact_check_guide",
+      "translations": {
+        "en": {
+          "prompt": "A viral video shows crowds fighting at a polling unit, claimed to be from today's election. What is the best way to verify it?",
+          "options": [
+            "Check the upload date, visual clues (weather, signage, clothes), and reverse-search keyframes",
+            "Count how many likes and reposts it has",
+            "Trust the caption if it uses capital letters",
+            "Share it with a warning just in case"
+          ],
+          "explanation": "Old videos from previous years or other countries are frequently recycled during elections. High engagement never proves accuracy."
+        },
+        "pcm": {
+          "prompt": "One viral video show fight for polling unit, dem talk say na today e happen. How you fit check whether e true?",
+          "options": [
+            "Check di date, look signage and background well, and do reverse image check",
+            "Count how many likes and retweets e get",
+            "Believe di caption because dem write am with capital letters",
+            "Share am just in case e true"
+          ],
+          "explanation": "People dey recycle old video from years back or another country during election. Plenty likes no mean say video na true."
+        }
+      }
+    },
+    {
+      "id": "q_mis_003",
+      "category": "misinformation",
+      "difficulty": 2,
+      "question_type": "fact_check",
+      "correct_option": 3,
+      "source_id": "src_fact_check_guide",
+      "translations": {
+        "en": {
+          "prompt": "A screenshot of a news headline looks shocking, but the URL is cut off and the font looks uneven. How should you classify it before verifying?",
+          "options": [
+            "Confirmed fact",
+            "Official government notice",
+            "Trusted breaking news",
+            "Unverified — requires checking the original publisher's website"
+          ],
+          "explanation": "Screenshots are trivial to edit in seconds. Always go directly to the named news organization's website or verified account to confirm the story exists."
+        },
+        "pcm": {
+          "prompt": "Screenshot of one hot news headline no get website link and di font look somehow. How you go treat am before you verify?",
+          "options": [
+            "Confirmed fact",
+            "Official government announcement",
+            "Trusted breaking news",
+            "Unverified — go check di real news website directly"
+          ],
+          "explanation": "E easy to edit screenshot within seconds. Always enter di real news website yourself to confirm whether dem truly publish am."
+        }
+      }
+    },
+    {
+      "id": "q_mis_004",
+      "category": "misinformation",
+      "difficulty": 3,
+      "question_type": "fact_check",
+      "correct_option": 1,
+      "source_id": "src_fact_check_guide",
+      "translations": {
+        "en": {
+          "prompt": "What is the difference between misinformation and disinformation?",
+          "options": [
+            "Misinformation only happens on TV",
+            "Disinformation is false information created and spread deliberately to deceive",
+            "They mean the exact same thing as satire",
+            "Disinformation is always true"
+          ],
+          "explanation": "Misinformation may be shared by mistake, while disinformation is intentionally fabricated to mislead voters or suppress turnout."
+        },
+        "pcm": {
+          "prompt": "Wetin be difference between misinformation and disinformation?",
+          "options": [
+            "Misinformation na only for TV",
+            "Disinformation na lie wey person deliberately cook up to deceive people",
+            "Both of dem mean comedy",
+            "Disinformation dey always true"
+          ],
+          "explanation": "Person fit share misinformation by mistake, but disinformation na deliberate lie wey dem design to confuse voters."
+        }
+      }
+    },
+    {
+      "id": "q_gov_001",
+      "category": "governance",
+      "difficulty": 1,
+      "question_type": "single_choice",
+      "correct_option": 0,
+      "source_id": "src_civic_governance",
+      "translations": {
+        "en": {
+          "prompt": "What are the three tiers of government in Nigeria?",
+          "options": [
+            "Federal, State, and Local Government",
+            "Presidential, Ministerial, and Senatorial",
+            "Urban, Rural, and Regional",
+            "Public, Private, and Traditional"
+          ],
+          "explanation": "Nigeria operates a federal system with three tiers: Federal Government, 36 State Governments (plus FCT), and 774 Local Government Areas."
+        },
+        "pcm": {
+          "prompt": "Which three levels (tiers) of government dey Nigeria?",
+          "options": [
+            "Federal, State, and Local Government",
+            "Presidential, Ministerial, and Senatorial",
+            "Urban, Rural, and Regional",
+            "Public, Private, and Traditional"
+          ],
+          "explanation": "Nigeria get three tiers of government: Federal Government, 36 States (plus FCT), and 774 Local Government Areas."
+        }
+      }
+    },
+    {
+      "id": "q_gov_002",
+      "category": "governance",
+      "difficulty": 2,
+      "question_type": "single_choice",
+      "correct_option": 2,
+      "source_id": "src_civic_governance",
+      "translations": {
+        "en": {
+          "prompt": "Which tier of government is typically closest to citizens for local markets, primary health centres, and feeder roads?",
+          "options": [
+            "International organizations",
+            "The Supreme Court",
+            "Local Government Area (LGA) councils",
+            "Foreign embassies"
+          ],
+          "explanation": "Local Government councils handle grassroots services like markets, sanitation, primary healthcare support, and community infrastructure."
+        },
+        "pcm": {
+          "prompt": "Which level of government close pass to people for local market, primary health centre, and street roads?",
+          "options": [
+            "International organizations",
+            "Supreme Court",
+            "Local Government Area (LGA) council",
+            "Foreign embassies"
+          ],
+          "explanation": "Na Local Government council dey handle grassroots matter like local markets, sanitation, and primary health support."
+        }
+      }
+    },
+    {
+      "id": "q_gov_003",
+      "category": "governance",
+      "difficulty": 2,
+      "question_type": "single_choice",
+      "correct_option": 1,
+      "source_id": "src_civic_governance",
+      "translations": {
+        "en": {
+          "prompt": "Why is public budget transparency important for citizens?",
+          "options": [
+            "So government projects remain secret",
+            "So citizens can track whether funds allocated for schools, hospitals, and roads actually deliver results",
+            "So only contractors know project costs",
+            "Because budgets do not affect daily life"
+          ],
+          "explanation": "Open budgets let communities compare promised allocations against actual completed projects and ask informed questions."
+        },
+        "pcm": {
+          "prompt": "Why e good make government open public budget for everybody to see?",
+          "options": [
+            "Make projects remain secret",
+            "Make citizens fit check whether money for school, hospital, and road truly do di work",
+            "Make only contractors know di cost",
+            "Because budget no affect daily life"
+          ],
+          "explanation": "When budget open, community fit compare wetin government promise with wetin dem actually build."
+        }
+      }
+    },
+    {
+      "id": "q_gov_004",
+      "category": "governance",
+      "difficulty": 3,
+      "question_type": "single_choice",
+      "correct_option": 3,
+      "source_id": "src_civic_governance",
+      "translations": {
+        "en": {
+          "prompt": "What is the primary constitutional role of elected legislators (National and State Assemblies)?",
+          "options": [
+            "Directly arresting suspects on the street",
+            "Managing private businesses",
+            "Appointing all local market leaders",
+            "Lawmaking, approving public budgets, and oversight of executive ministries"
+          ],
+          "explanation": "Legislators represent constituencies by passing laws, scrutinizing and approving budgets, and conducting oversight on government spending."
+        },
+        "pcm": {
+          "prompt": "Wetin be di main work of lawmakers (National and State Assembly)?",
+          "options": [
+            "To arrest people for road",
+            "To run private business",
+            "To appoint market leaders",
+            "To make law, approve public budget, and check how executive dey spend money"
+          ],
+          "explanation": "Lawmakers dey represent their people by making laws, checking budget before dem approve am, and doing oversight on ministries."
+        }
+      }
+    }
+  ],
+  "missions": [
+    {
+      "id": "mission_election_day_01",
+      "module": "election_sim",
+      "scene_key": "polling_unit",
+      "required_level": 1,
+      "xp_reward": 120,
+      "source_id": "src_inec_voter_guide",
+      "translations": {
+        "en": {
+          "title": "Your First Election Day (Simulation)",
+          "summary": "Walk through fictional Unity Town Polling Unit 04 from arrival and accreditation to casting a secret ballot."
+        },
+        "pcm": {
+          "title": "Your First Election Day (Practice)",
+          "summary": "Waka enter Unity Town practice Polling Unit 04 from arrival and accreditation reach how to cast your secret vote."
+        }
+      },
+      "steps": [
+        {
+          "id": "step_elec_01_01",
+          "step_order": 1,
+          "hotspot_id": "gate_arrival",
+          "step_type": "choice",
+          "payload": {
+            "en": {
+              "speaker": "Mission Guide — Unity Town Square",
+              "prompt": "It is 8:15 AM on fictional Election Day in Unity Town. Before leaving home for Polling Unit 04, what must you confirm and carry?",
+              "tip": "Preparation prevents being turned away at the polling unit.",
+              "choices": [
+                {
+                  "text": "Confirm my assigned polling unit and carry my Permanent Voter's Card (PVC)",
+                  "is_correct": true,
+                  "feedback": "Great start! Knowing your exact polling unit ahead of time and bringing your PVC ensures a smooth arrival."
+                },
+                {
+                  "text": "Wear a party branded T-shirt and carry a loudspeaker",
+                  "is_correct": false,
+                  "feedback": "Campaigning and wearing partisan campaign gear inside a polling unit is not allowed on Election Day."
+                }
+              ]
+            },
+            "pcm": {
+              "speaker": "Mission Guide — Unity Town Square",
+              "prompt": "Time na 8:15 AM for Unity Town practice Election Day. Before you comot house go Polling Unit 04, wetin you suppose check and carry?",
+              "tip": "If you prepare well, nobody go send you back.",
+              "choices": [
+                {
+                  "text": "Confirm my exact polling unit and carry my Permanent Voter's Card (PVC)",
+                  "is_correct": true,
+                  "feedback": "Correct! When you sabi your polling unit and carry your PVC, everything go smooth."
+                },
+                {
+                  "text": "Wear party campaign T-shirt carry loudspeaker",
+                  "is_correct": false,
+                  "feedback": "No o! Campaigning or wearing party campaign cloth inside polling unit no dey allowed on Election Day."
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "step_elec_01_02",
+          "step_order": 2,
+          "hotspot_id": "queue_zone",
+          "step_type": "choice",
+          "payload": {
+            "en": {
+              "speaker": "Queue Controller (Fictional)",
+              "prompt": "You arrive at Polling Unit 04. An elderly voter and a pregnant woman arrive behind you. How does priority queueing work?",
+              "choices": [
+                {
+                  "text": "Persons with disabilities, elderly voters, and pregnant women are given priority assistance",
+                  "is_correct": true,
+                  "feedback": "Exactly right! Inclusive polling procedures prioritize vulnerable voters so everyone can participate safely."
+                },
+                {
+                  "text": "Push ahead of everyone so you finish before noon",
+                  "is_correct": false,
+                  "feedback": "Orderly queues protect every voter's right and keep the polling unit peaceful."
+                }
+              ]
+            },
+            "pcm": {
+              "speaker": "Queue Controller (Fictional)",
+              "prompt": "You reach Polling Unit 04. One old mama and pregnant woman reach after you. How priority line dey work?",
+              "choices": [
+                {
+                  "text": "Dem dey give priority to elderly people, pregnant women, and persons with disability",
+                  "is_correct": true,
+                  "feedback": "You sabi! Priority line dey help everybody vote safely without stress."
+                },
+                {
+                  "text": "Push pass everybody make you finish quick",
+                  "is_correct": false,
+                  "feedback": "Peaceful queue dey protect everybody right to vote."
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "step_elec_01_03",
+          "step_order": 3,
+          "hotspot_id": "desk_accreditation",
+          "step_type": "choice",
+          "payload": {
+            "en": {
+              "speaker": "Assistant Presiding Officer (Fictional)",
+              "prompt": "Welcome to the accreditation desk. What happens during accreditation before you receive a ballot?",
+              "choices": [
+                {
+                  "text": "The official verifies my PVC, checks my name on the register, and performs biometric verification",
+                  "is_correct": true,
+                  "feedback": "Correct! Accreditation confirms you are a registered voter at this polling unit and prevents multiple voting."
+                },
+                {
+                  "text": "I tell the official which candidate I plan to vote for",
+                  "is_correct": false,
+                  "feedback": "Never! Your choice is strictly secret—officials only verify your eligibility, never your political preference."
+                }
+              ]
+            },
+            "pcm": {
+              "speaker": "Assistant Presiding Officer (Fictional)",
+              "prompt": "Welcome to accreditation table. Wetin dey happen for accreditation before dem give you ballot paper?",
+              "choices": [
+                {
+                  "text": "Official go check my PVC, confirm my name for register, and do biometric verification",
+                  "is_correct": true,
+                  "feedback": "Correct! Accreditation dey confirm say you register for dat polling unit and stop double voting."
+                },
+                {
+                  "text": "I go tell di official who I wan vote for",
+                  "is_correct": false,
+                  "feedback": "Never! Your vote na secret—official only dey check your PVC and register."
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "step_elec_01_04",
+          "step_order": 4,
+          "hotspot_id": "desk_ballot",
+          "step_type": "choice",
+          "payload": {
+            "en": {
+              "speaker": "Presiding Officer (Fictional)",
+              "prompt": "You are handed a fictional ballot listing Unity Progress Party, Green Horizon Alliance, and Civic Future Movement. What should you check on the ballot paper before entering the booth?",
+              "choices": [
+                {
+                  "text": "Ensure the ballot paper is clean, unmarked, and stamped/signed on the back by the presiding officer",
+                  "is_correct": true,
+                  "feedback": "Smart check! An unstamped or pre-marked ballot paper can be invalidated during counting."
+                },
+                {
+                  "text": "Sign your full name and phone number on the front of the ballot",
+                  "is_correct": false,
+                  "feedback": "Never write your name or any identifying mark on a ballot—that compromises secrecy and voids the ballot."
+                }
+              ]
+            },
+            "pcm": {
+              "speaker": "Presiding Officer (Fictional)",
+              "prompt": "Dem hand you practice ballot with fictional parties (Unity Progress Party, Green Horizon Alliance, Civic Future Movement). Wetin you go check before you enter booth?",
+              "choices": [
+                {
+                  "text": "Make sure say di paper clean, nobody don mark am, and presiding officer stamp/sign di back",
+                  "is_correct": true,
+                  "feedback": "Sharp eye! Ballot paper wey no get stamp or wey get mark already fit turn invalid."
+                },
+                {
+                  "text": "Write your full name and phone number for front of di ballot",
+                  "is_correct": false,
+                  "feedback": "No write your name for ballot paper o! E go spoil secrecy and make di vote invalid."
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "step_elec_01_05",
+          "step_order": 5,
+          "hotspot_id": "voting_cubicle",
+          "step_type": "choice",
+          "payload": {
+            "en": {
+              "speaker": "Private Voting Cubicle",
+              "prompt": "Inside the private booth, someone outside asks you to snap a photo of your marked ballot as 'proof'. What is the right action?",
+              "choices": [
+                {
+                  "text": "Keep my phone away, thumbprint cleanly inside ONE chosen box, and fold lengthwise so ink doesn't smudge",
+                  "is_correct": true,
+                  "feedback": "Well done! Taking photos of marked ballots inside the cubicle violates ballot secrecy and is often used for vote buying."
+                },
+                {
+                  "text": "Take a clear photo of my thumbprinted ballot and send it on WhatsApp",
+                  "is_correct": false,
+                  "feedback": "Phones and cameras are prohibited inside the voting cubicle to protect voters from coercion and vote buying."
+                }
+              ]
+            },
+            "pcm": {
+              "speaker": "Private Voting Cubicle",
+              "prompt": "Inside private booth, somebody outside talk say make you snap your marked ballot as 'proof'. Wetin be di right thing to do?",
+              "choices": [
+                {
+                  "text": "Put phone away, thumbprint cleanly inside ONE box, and fold am lengthwise make ink no stain",
+                  "is_correct": true,
+                  "feedback": "Correct! To snap ballot inside booth dey break secrecy and na wetin vote buyers dey use."
+                },
+                {
+                  "text": "Snap my marked ballot send am for WhatsApp",
+                  "is_correct": false,
+                  "feedback": "Dem ban camera and phone inside voting cubicle to protect your secret vote."
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "step_elec_01_06",
+          "step_order": 6,
+          "hotspot_id": "ballot_box",
+          "step_type": "choice",
+          "payload": {
+            "en": {
+              "speaker": "Ballot Box Station",
+              "prompt": "You drop your folded fictional ballot into the transparent ballot box. What can you do next?",
+              "choices": [
+                {
+                  "text": "Leave peacefully—or stay at a safe distance to observe public counting without disrupting officials",
+                  "is_correct": true,
+                  "feedback": "Simulation complete! Peaceful participation and lawful observation help build public trust in every election."
+                },
+                {
+                  "text": "Announce unofficial results online before counting finishes",
+                  "is_correct": false,
+                  "feedback": "Only the electoral commission announces official results. Spreading unverified tallies causes confusion and tension."
+                }
+              ]
+            },
+            "pcm": {
+              "speaker": "Ballot Box Station",
+              "prompt": "You don drop your folded practice ballot inside di transparent ballot box. Wetin you fit do next?",
+              "choices": [
+                {
+                  "text": "Comot peacefully—or stand for safe distance watch public counting without disturbing officials",
+                  "is_correct": true,
+                  "feedback": "You don finish di simulation! Peaceful voting and calm observation dey build trust for democracy."
+                },
+                {
+                  "text": "Post fake final result online before dem even finish counting",
+                  "is_correct": false,
+                  "feedback": "Na only electoral commission dey announce official result. Unverified result online dey cause wahala."
+                }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
