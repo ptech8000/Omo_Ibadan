@@ -22,6 +22,8 @@ export interface RealLifeScenario {
   id: string;
   area: string;
   tag: string;
+  position: [number, number, number];
+  walkPoint: [number, number];
   translations: Record<LanguageCode, { title: string; situation: string }>;
   choices: ScenarioChoice[];
 }
@@ -31,6 +33,8 @@ export const IBADAN_REAL_LIFE_SCENARIOS: RealLifeScenario[] = [
     id: 'scn_gen_fumes',
     area: 'Mokola / Sango',
     tag: 'HOME SAFETY',
+    position: [-3.2, 0, -6.2],
+    walkPoint: [-2.4, -4.8],
     translations: {
       en: {
         title: 'Midnight Blackout & Generator Fumes',
@@ -107,6 +111,8 @@ export const IBADAN_REAL_LIFE_SCENARIOS: RealLifeScenario[] = [
     id: 'scn_iwo_micra',
     area: 'Iwo Road Interchange',
     tag: 'STREET COMMUTE',
+    position: [15.5, 0, -1.8],
+    walkPoint: [14.0, -2.5],
     translations: {
       en: {
         title: 'Moving Micra Rush at Iwo Road',
@@ -164,6 +170,8 @@ export const IBADAN_REAL_LIFE_SCENARIOS: RealLifeScenario[] = [
     id: 'scn_malaria',
     area: 'Bodija / UCH',
     tag: 'HEALTH ALERT',
+    position: [3.2, 0, -6.0],
+    walkPoint: [2.6, -4.6],
     translations: {
       en: {
         title: 'Sudden Fever & Shivering',
@@ -221,6 +229,8 @@ export const IBADAN_REAL_LIFE_SCENARIOS: RealLifeScenario[] = [
     id: 'scn_flood',
     area: 'Challenge / Oke-Ado',
     tag: 'IBADAN RAIN',
+    position: [2.6, 0, 11.5],
+    walkPoint: [2.2, 9.6],
     translations: {
       en: {
         title: 'Heavy Ibadan Rain & Flash Flood',
@@ -278,6 +288,8 @@ export const IBADAN_REAL_LIFE_SCENARIOS: RealLifeScenario[] = [
     id: 'scn_dugbe_scam',
     area: 'Dugbe / Cocoa House',
     tag: 'MONEY SCAM',
+    position: [-10.8, 0, 4.2],
+    walkPoint: [-9.4, 3.6],
     translations: {
       en: {
         title: '“Double Your Money” Pitch at Dugbe',
@@ -333,6 +345,8 @@ export const IBADAN_REAL_LIFE_SCENARIOS: RealLifeScenario[] = [
     id: 'scn_spoilt_food',
     area: 'Sango Roadside',
     tag: 'FOOD SAFETY',
+    position: [-3.0, 0, -12.5],
+    walkPoint: [-2.4, -11.0],
     translations: {
       en: {
         title: 'Cheap Uncovered Roadside Meat',
@@ -390,6 +404,8 @@ export const IBADAN_REAL_LIFE_SCENARIOS: RealLifeScenario[] = [
     id: 'scn_night_shortcut',
     area: 'Ring Road Night',
     tag: 'NIGHT SAFETY',
+    position: [-8.5, 0, 11.5],
+    walkPoint: [-7.2, 10.2],
     translations: {
       en: {
         title: 'Dark Shortcut at 10:30 PM',
@@ -447,6 +463,8 @@ export const IBADAN_REAL_LIFE_SCENARIOS: RealLifeScenario[] = [
     id: 'scn_community_borehole',
     area: 'Sango / Bodija',
     tag: 'CIVIC ACTION',
+    position: [8.6, 0, -8.8],
+    walkPoint: [7.2, -7.6],
     translations: {
       en: {
         title: 'Street Borehole Breakdown',

@@ -12,6 +12,8 @@ import {
 } from '../../data/characters';
 import { Character3D } from './Character3D';
 import { PlayerVehicle3D } from './PlayerVehicle3D';
+import { LiveScenario3D } from './LiveScenario3D';
+import type { RealLifeScenario } from '../../data/ibadanScenarios';
 import {
   IbadanBrownRoofCluster,
   IbadanLandmarkMesh,
@@ -46,6 +48,9 @@ interface TownCanvas3DProps {
   showLabels?: boolean;
   selectedBuildingId: string | null;
   selectedNpcId: string | null;
+  activeScenario?: RealLifeScenario | null;
+  scenarioResolved?: boolean;
+  onSelectScenario?: () => void;
   externalWalkTarget: [number, number] | null;
   dpadVector: DpadVector;
   gameMinutes: number;
@@ -239,6 +244,9 @@ export function TownCanvas3D({
   showLabels = true,
   selectedBuildingId,
   selectedNpcId,
+  activeScenario = null,
+  scenarioResolved = false,
+  onSelectScenario,
   externalWalkTarget,
   dpadVector,
   gameMinutes,
@@ -354,6 +362,20 @@ export function TownCanvas3D({
             onSelect={() => handleBuildingTap(bldg)}
           />
         ))}
+
+        {/* Live In-World 3D Real-Life Street Scenario Scene */}
+        {activeScenario && (
+          <LiveScenario3D
+            scenario={activeScenario}
+            lang={lang}
+            showLabel={showLabels}
+            resolved={scenarioResolved}
+            onSelect={() => {
+              setWalkTarget(activeScenario.walkPoint);
+              onSelectScenario?.();
+            }}
+          />
+        )}
 
         {/* Signature Ibadan Brown-Roof Neighborhood Clusters (Zero Overlap) */}
         {BROWN_ROOF_POSITIONS.map((pos, idx) => (

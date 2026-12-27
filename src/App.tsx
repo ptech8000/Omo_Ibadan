@@ -42,12 +42,18 @@ import { getAvatarById, TOWN_NPCS, type TownNPC } from './data/characters';
 import { CharacterPortrait } from './components/characters/CharacterPortrait';
 import {
   applyNaturalLifeTick,
+  applyScenarioChoice,
   cookHomeMeal,
   sleepAtHome,
   takeHomeShower,
   updateProfileSettings,
   watchHomeTv
 } from './db/repositories/progressRepository';
+import {
+  IBADAN_REAL_LIFE_SCENARIOS,
+  type RealLifeScenario,
+  type ScenarioChoice
+} from './data/ibadanScenarios';
 import type { DpadVector } from './features/town/TownCanvas3D';
 import type { IbadanWeather } from './features/town/IbadanSkyAndWeather3D';
 import { IbadanMiniMap } from './features/town/IbadanMiniMap';
@@ -178,6 +184,8 @@ export function App() {
   const [activeModal, setActiveModal] = useState<ActiveModal>(null);
   const [isInsideHome, setIsInsideHome] = useState(false);
   const [homeActivity, setHomeActivity] = useState<HomeActivity>('idle');
+  const [liveScenario, setLiveScenario] = useState<RealLifeScenario | null>(null);
+  const [liveScenarioPicked, setLiveScenarioPicked] = useState<ScenarioChoice | null>(null);
   const [soundMuted, setMutedState] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
 
@@ -245,15 +253,38 @@ export function App() {
     return () => window.clearInterval(weatherTimer);
   }, [ready, profile?.onboarding_completed, profile?.is_dead]);
 
-  // Natural spontaneous Ibadan street events while exploring (time-of-day & weather aware)
+  const triggerInWorldScenario = (scenarioId?: string) => {
+    const chosen =
+      (scenarioId && IBADAN_REAL_LIFE_SCENARIOS.find((s) => s.id === scenarioId)) ||
+      IBADAN_REAL_LIFE_SCENARIOS[Math.floor(Math.random() * IBADAN_REAL_LIFE_SCENARIOS.length)];
+    setIsInsideHome(false);
+    setActiveModal(null);
+    setSelectedNpc(null);
+    setSelectedBuilding(null);
+    setLiveScenario(chosen);
+    setLiveScenarioPicked(null);
+    setWalkTarget([...chosen.walkPoint]);
+  };
+
+  // Natural spontaneous in-world 3D Ibadan street events while exploring (NO blocking popup!)
   useEffect(() => {
-    if (!ready || !profile?.onboarding_completed || profile.is_dead || activeModal !== null) return;
+    if (
+      !ready ||
+      !profile?.onboarding_completed ||
+      profile.is_dead ||
+      activeModal !== null ||
+      isInsideHome ||
+      liveScenario !== null
+    ) {
+      return;
+    }
     const eventTimer = window.setTimeout(() => {
       const scenarioId = pickNaturalScenarioId(gameMinutesRef.current, weatherRef.current);
-      setActiveModal({ type: 'life_scenario', scenarioId, isNatural: true });
-    }, 42000);
+      triggerInWorldScenario(scenarioId);
+      showToast('Live Ibadan Street Scene spawned nearby — heading there now!');
+    }, 45000);
     return () => window.clearTimeout(eventTimer);
-  }, [ready, profile?.onboarding_completed, profile?.is_dead, activeModal]);
+  }, [ready, profile?.onboarding_completed, profile?.is_dead, activeModal, isInsideHome, liveScenario]);
   const questions = useLiveQuery(() => db.questions.toArray(), []) ?? [];
   const sources = useLiveQuery(() => db.sources.toArray(), []) ?? [];
   const missions = useLiveQuery(() => db.missions.toArray(), []) ?? [];
@@ -289,13 +320,34 @@ export function App() {
     (e) => !(profile.completed_event_ids ?? []).includes(e.id)
   ).length;
 
+  const handleLiveScenarioChoice = async (choice: ScenarioChoice) => {
+    if (liveScenarioPicked) return;
+    setLiveScenarioPicked(choice);
+    const res = await applyScenarioChoice(choice);
+    if (res.died) {
+      setLiveScenario(null);
+      setLiveScenarioPicked(null);
+      showToast('Critical emergency! Rushed to UCH Ibadan!');
+    } else if (choice.nairaDelta > 0 || choice.xpDelta > 0) {
+      showToast(
+        `Scene complete! ${choice.nairaDelta > 0 ? `+${formatNaira(choice.nairaDelta)} ` : ''}${
+          choice.xpDelta > 0 ? `+${choice.xpDelta} XP` : ''
+        }`
+      );
+    }
+  };
+
   const handleSelectLandmark = (bldg: TownBuilding) => {
+    setLiveScenario(null);
+    setLiveScenarioPicked(null);
     setSelectedBuilding(bldg);
     setSelectedNpc(null);
     setWalkTarget([...bldg.walkPoint]);
   };
 
   const handleSelectNpc = (npc: TownNPC) => {
+    setLiveScenario(null);
+    setLiveScenarioPicked(null);
     setSelectedNpc(npc);
     setSelectedBuilding(null);
     const offsetX = npc.position[0] > 0 ? -0.95 : 0.95;
@@ -520,6 +572,11 @@ export function App() {
                   }
                   selectedBuildingId={selectedBuilding?.id ?? null}
                   selectedNpcId={selectedNpc?.id ?? null}
+                  activeScenario={liveScenario}
+                  scenarioResolved={liveScenarioPicked !== null}
+                  onSelectScenario={() => {
+                    if (liveScenario) setWalkTarget([...liveScenario.walkPoint]);
+                  }}
                   externalWalkTarget={walkTarget}
                   dpadVector={dpad}
                   gameMinutes={gameMinutes}
@@ -675,7 +732,7 @@ export function App() {
 
               <button
                 type="button"
-                onClick={() => setActiveModal({ type: 'life_scenario' })}
+                onClick={() => triggerInWorldScenario()}
                 className="inline-flex items-center gap-1 rounded-xl border border-rose-500/50 bg-rose-950/85 px-2.5 py-2 text-[11px] font-bold text-rose-200 backdrop-blur-md hover:border-rose-400"
               >
                 <ShieldAlert className="h-3.5 w-3.5 text-rose-400" />
@@ -880,10 +937,74 @@ export function App() {
             </div>
           )}
 
-          {/* Active NPC Dialogue or Landmark Card (hidden when inside 3D house) */}
+          {/* Active In-World Live 3D Scenario, NPC Dialogue, or Landmark Card */}
           {!isInsideHome && (
             <div className="pointer-events-auto min-w-0 flex-1 max-w-xl">
-            {selectedNpc && (
+            {liveScenario && (
+              <div className="rounded-3xl border border-rose-500/50 bg-slate-950/92 p-3.5 shadow-2xl backdrop-blur-md sm:p-4">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2">
+                    <span className="rounded-full bg-rose-500/20 px-2 py-0.5 text-[10px] font-extrabold text-rose-300">
+                      ⚡ {liveScenario.tag}
+                    </span>
+                    <span className="text-[11px] font-semibold text-slate-400">
+                      {liveScenario.area}
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setLiveScenario(null);
+                      setLiveScenarioPicked(null);
+                    }}
+                    className="rounded-lg p-1 text-slate-400 hover:bg-slate-800 hover:text-white"
+                    title="Close Scene"
+                  >
+                    <X className="h-4 w-4" />
+                  </button>
+                </div>
+
+                <h3 className="mt-1.5 text-sm font-extrabold text-white sm:text-base">
+                  {liveScenario.translations[lang].title}
+                </h3>
+                <p className="mt-1 text-xs leading-relaxed text-slate-200">
+                  {liveScenario.translations[lang].situation}
+                </p>
+
+                {!liveScenarioPicked ? (
+                  <div className="mt-3 grid gap-2 sm:grid-cols-2">
+                    {liveScenario.choices.map((ch) => (
+                      <button
+                        key={ch.id}
+                        type="button"
+                        onClick={() => handleLiveScenarioChoice(ch)}
+                        className="rounded-xl border border-slate-700 bg-slate-900/90 px-3 py-2.5 text-left text-xs font-semibold text-slate-100 transition hover:border-amber-400 hover:bg-slate-800"
+                      >
+                        {ch.translations[lang].label}
+                      </button>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-emerald-500/30 bg-emerald-950/40 p-3">
+                    <p className="flex-1 text-xs font-medium text-emerald-100">
+                      {liveScenarioPicked.translations[lang].outcome}
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setLiveScenario(null);
+                        setLiveScenarioPicked(null);
+                      }}
+                      className="rounded-xl bg-emerald-500 px-3.5 py-1.5 text-xs font-extrabold text-slate-950 hover:bg-emerald-400"
+                    >
+                      Continue
+                    </button>
+                  </div>
+                )}
+              </div>
+            )}
+
+            {!liveScenario && selectedNpc && (
               <div className="rounded-3xl border border-amber-500/40 bg-slate-950/90 p-3.5 shadow-2xl backdrop-blur-md sm:p-4">
                 <div className="flex items-start gap-3">
                   <CharacterPortrait appearance={selectedNpc.appearance} size="md" />
@@ -920,7 +1041,7 @@ export function App() {
               </div>
             )}
 
-            {selectedBuilding && (
+            {!liveScenario && selectedBuilding && (
               <div className="rounded-3xl border border-emerald-500/40 bg-slate-950/90 p-3.5 shadow-2xl backdrop-blur-md sm:p-4">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div className="min-w-0 flex-1">
