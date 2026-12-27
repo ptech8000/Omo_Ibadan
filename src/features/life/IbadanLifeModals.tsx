@@ -1,29 +1,35 @@
 import { useState } from 'react';
 import {
+  Activity,
   BedDouble,
   Briefcase,
   Car,
   CheckCircle2,
   Flame,
   Home,
+  ShoppingBag,
   Sparkles,
   Utensils,
   Wallet
 } from 'lucide-react';
 import type { LocalProfile, QuestionCategory } from '../../types/domain';
 import {
+  FIRST_HEALTH_ITEMS,
   formatNaira,
   getCarById,
   getHomeById,
+  hasPeakHealthSynergy,
   IBADAN_CARS,
   IBADAN_FOODS,
   IBADAN_HOMES,
   IBADAN_JOBS,
-  IBADAN_LIVE_EVENTS
+  IBADAN_LIVE_EVENTS,
+  IBADAN_MALL_ITEMS
 } from '../../data/ibadanLife';
 import {
   buyAndEatFood,
   buyHouse,
+  buyMallOrWellnessItem,
   buyOrSelectCar,
   payHomeRent,
   performWorkShift,
@@ -528,6 +534,196 @@ export function LiveEventsView({
             </div>
           );
         })}
+      </div>
+    </div>
+  );
+}
+
+/** 6. IBADAN SHOPPING MALLS — Shoprite Palms, FoodCo, Ventura Mall & Osuntokun */
+export function ShoppingMallView({
+  profile,
+  onToast
+}: { profile: LocalProfile } & FeedbackProps) {
+  const lang = profile.preferred_language;
+  const [error, setError] = useState<string | null>(null);
+
+  const handleBuy = async (itemId: string, name: string) => {
+    setError(null);
+    const res = await buyMallOrWellnessItem(itemId);
+    if (!res.ok) {
+      setError(res.reason ?? 'Purchase failed');
+    } else {
+      onToast(
+        res.synergyActive
+          ? `Enjoyed ${name}! Peak Dynamic Synergy (+25% bonus) is ACTIVE!`
+          : `Enjoyed ${name}! Stats & XP boosted.`
+      );
+    }
+  };
+
+  return (
+    <div className="space-y-4">
+      <div className="flex items-center justify-between rounded-2xl border border-purple-500/30 bg-purple-950/30 p-4">
+        <div className="flex items-center gap-2.5">
+          <ShoppingBag className="h-5 w-5 text-purple-300" />
+          <div>
+            <div className="text-sm font-bold text-white">
+              Ibadan Malls & Osuntokun Lifestyle
+            </div>
+            <div className="text-xs text-purple-200/80">
+              Shoprite (Palms) • FoodCo • Ventura Mall • Osuntokun Avenue
+            </div>
+          </div>
+        </div>
+        <div className="text-base font-extrabold text-amber-300">
+          {formatNaira(profile.naira)}
+        </div>
+      </div>
+
+      {error && (
+        <div className="rounded-xl border border-rose-500/40 bg-rose-950/50 px-4 py-2.5 text-xs font-semibold text-rose-200">
+          {error}
+        </div>
+      )}
+
+      <div className="grid gap-3 sm:grid-cols-2">
+        {IBADAN_MALL_ITEMS.map((item) => (
+          <div
+            key={item.id}
+            className="flex flex-col justify-between rounded-2xl border border-slate-800 bg-slate-900 p-4"
+          >
+            <div>
+              <span className="rounded-full bg-purple-500/20 px-2 py-0.5 text-[10px] font-bold text-purple-300">
+                {item.store}
+              </span>
+              <h4 className="mt-1.5 text-sm font-bold text-white">
+                {item.translations[lang].name}
+              </h4>
+              <p className="mt-1 text-xs text-slate-400">{item.translations[lang].desc}</p>
+            </div>
+            <div className="mt-4 flex items-center justify-between">
+              <span className="text-sm font-extrabold text-amber-300">
+                {formatNaira(item.price)}
+              </span>
+              <button
+                type="button"
+                onClick={() => handleBuy(item.id, item.translations[lang].name)}
+                className="rounded-xl bg-purple-500 px-4 py-2 text-xs font-extrabold text-white hover:bg-purple-400"
+              >
+                Buy / Enjoy
+              </button>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/** 7. FIRST HEALTH DYNAMIC SYNERGY WELLNESS CENTRE */
+export function FirstHealthSynergyView({
+  profile,
+  onToast
+}: { profile: LocalProfile } & FeedbackProps) {
+  const lang = profile.preferred_language;
+  const [error, setError] = useState<string | null>(null);
+  const peakActive = hasPeakHealthSynergy(profile);
+
+  const handleBuy = async (itemId: string, name: string) => {
+    setError(null);
+    const res = await buyMallOrWellnessItem(itemId);
+    if (!res.ok) {
+      setError(res.reason ?? 'Could not complete purchase');
+    } else {
+      onToast(
+        res.synergyActive
+          ? `${name} applied! Peak Dynamic Synergy (+25% income & XP) is ACTIVE!`
+          : `${name} applied! Health & Energy boosted.`
+      );
+    }
+  };
+
+  return (
+    <div className="space-y-4">
+      <div
+        className={`rounded-3xl border p-5 ${
+          peakActive
+            ? 'border-emerald-400/50 bg-emerald-950/40'
+            : 'border-teal-500/30 bg-slate-900'
+        }`}
+      >
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-emerald-500/20 text-emerald-300">
+              <Activity className="h-6 w-6" />
+            </div>
+            <div>
+              <div className="text-base font-extrabold text-white">
+                First Health Dynamic Synergy
+              </div>
+              <div className="text-xs text-slate-300">
+                Keep Health ≥ 80%, Energy ≥ 75%, Hunger ≥ 75% for{' '}
+                <strong className="text-emerald-300">+25% Work Pay & XP</strong>!
+              </div>
+            </div>
+          </div>
+          <span
+            className={`rounded-full px-3 py-1 text-xs font-extrabold ${
+              peakActive
+                ? 'bg-emerald-500 text-slate-950'
+                : 'bg-slate-800 text-slate-300'
+            }`}
+          >
+            {peakActive ? 'SYNERGY ACTIVE (+25%)' : 'Synergy Inactive'}
+          </span>
+        </div>
+
+        <div className="mt-4 grid grid-cols-3 gap-2 text-center text-xs font-bold">
+          <div className="rounded-xl bg-slate-950/70 p-2.5">
+            <div className="text-slate-400">Health</div>
+            <div className="mt-0.5 text-base text-rose-300">{profile.health ?? 100}%</div>
+          </div>
+          <div className="rounded-xl bg-slate-950/70 p-2.5">
+            <div className="text-slate-400">Energy</div>
+            <div className="mt-0.5 text-base text-sky-300">{profile.energy}%</div>
+          </div>
+          <div className="rounded-xl bg-slate-950/70 p-2.5">
+            <div className="text-slate-400">Hunger</div>
+            <div className="mt-0.5 text-base text-orange-300">{profile.hunger}%</div>
+          </div>
+        </div>
+      </div>
+
+      {error && (
+        <div className="rounded-xl border border-rose-500/40 bg-rose-950/50 px-4 py-2.5 text-xs font-semibold text-rose-200">
+          {error}
+        </div>
+      )}
+
+      <div className="grid gap-3 sm:grid-cols-3">
+        {FIRST_HEALTH_ITEMS.map((item) => (
+          <div
+            key={item.id}
+            className="flex flex-col justify-between rounded-2xl border border-slate-800 bg-slate-900 p-4"
+          >
+            <div>
+              <h4 className="text-sm font-bold text-white">{item.translations[lang].name}</h4>
+              <p className="mt-1 text-xs text-slate-400">{item.translations[lang].desc}</p>
+            </div>
+            <div className="mt-4 flex items-center justify-between">
+              <span className="text-sm font-extrabold text-amber-300">
+                {formatNaira(item.price)}
+              </span>
+              <button
+                type="button"
+                onClick={() => handleBuy(item.id, item.translations[lang].name)}
+                className="rounded-xl bg-emerald-500 px-3.5 py-2 text-xs font-extrabold text-slate-950 hover:bg-emerald-400"
+              >
+                Activate
+              </button>
+            </div>
+          </div>
+        ))}
       </div>
     </div>
   );

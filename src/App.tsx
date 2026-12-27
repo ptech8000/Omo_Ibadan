@@ -44,12 +44,14 @@ import {
 } from './db/repositories/progressRepository';
 import type { DpadVector } from './features/town/TownCanvas3D';
 import type { IbadanWeather } from './features/town/IbadanSkyAndWeather3D';
-import { formatNaira, getCarById, IBADAN_LIVE_EVENTS } from './data/ibadanLife';
+import { formatNaira, getCarById, hasPeakHealthSynergy, IBADAN_LIVE_EVENTS } from './data/ibadanLife';
 import {
   AutoMartView,
+  FirstHealthSynergyView,
   FoodBukaView,
   LiveEventsView,
   MyHomeView,
+  ShoppingMallView,
   WorkHubView
 } from './features/life/IbadanLifeModals';
 import {
@@ -95,7 +97,9 @@ type ActiveModal =
   | { type: 'auto_mart' }
   | { type: 'live_events' }
   | { type: 'uch_hospital' }
-  | { type: 'life_scenario'; scenarioId?: string; isNatural?: boolean };
+  | { type: 'life_scenario'; scenarioId?: string; isNatural?: boolean }
+  | { type: 'shopping_mall' }
+  | { type: 'first_health' };
 
 function formatGameClock(totalMinutes: number): string {
   const mins = Math.floor(totalMinutes) % 1440;
@@ -275,7 +279,9 @@ export function App() {
       bldg.targetScreen === 'auto_mart' ||
       bldg.targetScreen === 'live_events' ||
       bldg.targetScreen === 'uch_hospital' ||
-      bldg.targetScreen === 'life_scenario'
+      bldg.targetScreen === 'life_scenario' ||
+      bldg.targetScreen === 'shopping_mall' ||
+      bldg.targetScreen === 'first_health'
     ) {
       setActiveModal({ type: bldg.targetScreen });
     }
@@ -468,6 +474,16 @@ export function App() {
                   <Utensils className="h-3.5 w-3.5" />
                   {profile.hunger}%
                 </span>
+                {hasPeakHealthSynergy(profile) && (
+                  <button
+                    type="button"
+                    onClick={() => setActiveModal({ type: 'first_health' })}
+                    className="rounded-full bg-emerald-500/20 px-2 py-0.5 text-[10px] font-extrabold text-emerald-300"
+                    title="First Health Dynamic Synergy Active (+25% Pay & XP)"
+                  >
+                    +25% SYNERGY
+                  </button>
+                )}
               </div>
             </div>
 
@@ -742,6 +758,8 @@ export function App() {
                   {activeModal.type === 'live_events' && 'Iwo Road Live Ibadan Events'}
                   {activeModal.type === 'uch_hospital' && 'UCH Ibadan Hospital & Clinic'}
                   {activeModal.type === 'life_scenario' && 'Ibadan Real-Life Street Scenario'}
+                  {activeModal.type === 'shopping_mall' && 'Ibadan Malls — Shoprite, FoodCo, Ventura & Osuntokun'}
+                  {activeModal.type === 'first_health' && 'First Health Dynamic Synergy Wellness'}
                   {activeModal.type === 'profile' && 'Agodi Civic Profile & Avatar'}
                   {activeModal.type === 'help' && "Bower's Tower — Official Sources & Neutrality"}
                 </span>
@@ -812,6 +830,12 @@ export function App() {
                   initialScenarioId={activeModal.scenarioId}
                   onToast={showToast}
                 />
+              )}
+              {activeModal.type === 'shopping_mall' && (
+                <ShoppingMallView profile={profile} onToast={showToast} />
+              )}
+              {activeModal.type === 'first_health' && (
+                <FirstHealthSynergyView profile={profile} onToast={showToast} />
               )}
               {activeModal.type === 'profile' && (
                 <ProfileView

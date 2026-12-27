@@ -91,8 +91,8 @@ export function resolvePlayerCollisions(
   targetZ: number,
   vehicles: LiveVehicleCollider[]
 ): { x: number; z: number; blocked: boolean; hitVehicle: boolean } {
-  let x = Math.max(-18.5, Math.min(18.5, targetX));
-  let z = Math.max(-18.5, Math.min(18.5, targetZ));
+  let x = Math.max(-23.5, Math.min(23.5, targetX));
+  let z = Math.max(-23.5, Math.min(23.5, targetZ));
   let blocked = false;
   let hitVehicle = false;
 
@@ -142,8 +142,8 @@ export function resolvePlayerCollisions(
   }
 
   return {
-    x: Math.max(-18.5, Math.min(18.5, x)),
-    z: Math.max(-18.5, Math.min(18.5, z)),
+    x: Math.max(-23.5, Math.min(23.5, x)),
+    z: Math.max(-23.5, Math.min(23.5, z)),
     blocked,
     hitVehicle
   };

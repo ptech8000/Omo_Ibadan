@@ -24,23 +24,23 @@ export function IbadanRoadsAndTerrain3D() {
     <group>
       {/* Warm Nigerian red-laterite outer earth border */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.05, 0]} receiveShadow>
-        <circleGeometry args={[36, 48]} />
+        <circleGeometry args={[44, 48]} />
         <meshStandardMaterial color="#8c4a27" roughness={0.95} />
       </mesh>
 
       {/* Lush Ibadan green terrain */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.01, 0]} receiveShadow>
-        <circleGeometry args={[28.5, 48]} />
+        <circleGeometry args={[35.5, 48]} />
         <meshStandardMaterial color="#2e6f3a" roughness={0.92} />
       </mesh>
 
       {/* Raised Concrete Sidewalks along the main cross-city boulevards */}
       <mesh position={[0, 0.04, 0]} receiveShadow>
-        <boxGeometry args={[4.8, 0.08, 39]} />
+        <boxGeometry args={[4.8, 0.08, 48]} />
         <meshStandardMaterial color="#94a3b8" roughness={0.85} />
       </mesh>
       <mesh position={[0, 0.04, 0]} receiveShadow>
-        <boxGeometry args={[39, 0.08, 4.8]} />
+        <boxGeometry args={[48, 0.08, 4.8]} />
         <meshStandardMaterial color="#94a3b8" roughness={0.85} />
       </mesh>
 
@@ -64,11 +64,11 @@ export function IbadanRoadsAndTerrain3D() {
 
       {/* Main Asphalt Boulevards (Dugbe-Bodija & Mapo-Agodi) */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.085, 0]} receiveShadow>
-        <planeGeometry args={[3.5, 39]} />
+        <planeGeometry args={[3.5, 48]} />
         <meshStandardMaterial color="#1e293b" roughness={0.88} />
       </mesh>
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.085, 0]} receiveShadow>
-        <planeGeometry args={[39, 3.5]} />
+        <planeGeometry args={[48, 3.5]} />
         <meshStandardMaterial color="#1e293b" roughness={0.88} />
       </mesh>
 

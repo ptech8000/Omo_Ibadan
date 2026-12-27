@@ -527,6 +527,141 @@ export function IbadanLandmarkMesh({
         </group>
       )}
 
+      {/* 16. ITEM7GO (Vibrant Orange Quick-Service Eatery) */}
+      {building.landmarkType === 'item7go' && (
+        <group>
+          <mesh position={[0, 0.9, 0]} castShadow receiveShadow>
+            <boxGeometry args={[2.8, 1.7, 2.0]} />
+            <meshStandardMaterial color="#f97316" roughness={0.65} />
+          </mesh>
+          <mesh position={[0, 1.88, 0]} castShadow>
+            <boxGeometry args={[3.1, 0.28, 2.2]} />
+            <meshStandardMaterial color="#fde047" />
+          </mesh>
+          {/* Glowing front showcase glass */}
+          <mesh position={[0, 0.9, 1.03]}>
+            <boxGeometry args={[2.1, 0.95, 0.05]} />
+            <meshStandardMaterial
+              color={windowColor}
+              emissive={windowEmissive}
+              emissiveIntensity={windowEmissiveIntensity}
+            />
+          </mesh>
+        </group>
+      )}
+
+      {/* 17. OSUNTOKUN AVENUE (Upscale Modern Lounge & Cafe Strip) */}
+      {building.landmarkType === 'osuntokun_strip' && (
+        <group>
+          <mesh position={[-0.75, 1.15, 0]} castShadow receiveShadow>
+            <boxGeometry args={[1.6, 2.2, 1.9]} />
+            <meshStandardMaterial color="#f8fafc" />
+          </mesh>
+          <mesh position={[0.95, 0.9, 0.1]} castShadow receiveShadow>
+            <boxGeometry args={[1.5, 1.7, 1.7]} />
+            <meshStandardMaterial color="#9333ea" />
+          </mesh>
+          <mesh position={[0, 1.2, 0.98]}>
+            <boxGeometry args={[2.5, 0.75, 0.05]} />
+            <meshStandardMaterial
+              color={windowColor}
+              emissive={windowEmissive}
+              emissiveIntensity={windowEmissiveIntensity}
+            />
+          </mesh>
+        </group>
+      )}
+
+      {/* 18. FOODCO SUPERMARKET (Iconic Red & White Ibadan Grocery) */}
+      {building.landmarkType === 'foodco' && (
+        <group>
+          <mesh position={[0, 1.0, 0]} castShadow receiveShadow>
+            <boxGeometry args={[3.2, 1.9, 2.2]} />
+            <meshStandardMaterial color="#f8fafc" />
+          </mesh>
+          <mesh position={[0, 2.05, 0]} castShadow>
+            <boxGeometry args={[3.4, 0.35, 2.4]} />
+            <meshStandardMaterial color="#dc2626" />
+          </mesh>
+          <mesh position={[0, 0.85, 1.13]}>
+            <boxGeometry args={[2.4, 1.0, 0.05]} />
+            <meshStandardMaterial
+              color={windowColor}
+              emissive={windowEmissive}
+              emissiveIntensity={windowEmissiveIntensity}
+            />
+          </mesh>
+        </group>
+      )}
+
+      {/* 19. SHOPRITE / PALMS MALL (Grand Ring Road Shopping Complex) */}
+      {building.landmarkType === 'shoprite_palms' && (
+        <group>
+          <mesh position={[0, 1.25, 0]} castShadow receiveShadow>
+            <boxGeometry args={[3.8, 2.4, 2.6]} />
+            <meshStandardMaterial color="#e2e8f0" />
+          </mesh>
+          {/* Red Shoprite arch fascia */}
+          <mesh position={[0, 2.55, 0.1]} castShadow>
+            <boxGeometry args={[4.0, 0.45, 2.8]} />
+            <meshStandardMaterial color="#e11d48" />
+          </mesh>
+          <mesh position={[0, 1.05, 1.33]}>
+            <boxGeometry args={[3.0, 1.35, 0.06]} />
+            <meshStandardMaterial
+              color={windowColor}
+              emissive={windowEmissive}
+              emissiveIntensity={windowEmissiveIntensity}
+            />
+          </mesh>
+        </group>
+      )}
+
+      {/* 20. VENTURA MALL (Samonda Cinema & Entertainment Mall) */}
+      {building.landmarkType === 'ventura_mall' && (
+        <group>
+          <mesh position={[0, 1.2, 0]} castShadow receiveShadow>
+            <boxGeometry args={[3.3, 2.3, 2.2]} />
+            <meshStandardMaterial color="#0284c7" />
+          </mesh>
+          <mesh position={[0, 2.5, 0]} castShadow>
+            <cylinderGeometry args={[1.4, 1.6, 0.45, 12]} />
+            <meshStandardMaterial color="#38bdf8" />
+          </mesh>
+          <mesh position={[0, 1.1, 1.13]}>
+            <boxGeometry args={[2.5, 1.1, 0.05]} />
+            <meshStandardMaterial
+              color={windowColor}
+              emissive={windowEmissive}
+              emissiveIntensity={windowEmissiveIntensity}
+            />
+          </mesh>
+        </group>
+      )}
+
+      {/* 21. FIRST HEALTH DYNAMIC SYNERGY WELLNESS CENTRE */}
+      {building.landmarkType === 'first_health' && (
+        <group>
+          <mesh position={[0, 1.15, 0]} castShadow receiveShadow>
+            <boxGeometry args={[3.0, 2.2, 2.0]} />
+            <meshStandardMaterial color="#ecfdf5" />
+          </mesh>
+          <mesh position={[0, 2.35, 0]} castShadow>
+            <boxGeometry args={[3.2, 0.3, 2.2]} />
+            <meshStandardMaterial color="#10b981" />
+          </mesh>
+          {/* Glowing Emerald Wellness Cross */}
+          <mesh position={[0, 1.35, 1.03]}>
+            <boxGeometry args={[0.85, 0.24, 0.05]} />
+            <meshStandardMaterial color="#10b981" emissive="#10b981" emissiveIntensity={0.6} />
+          </mesh>
+          <mesh position={[0, 1.35, 1.03]}>
+            <boxGeometry args={[0.24, 0.85, 0.05]} />
+            <meshStandardMaterial color="#10b981" emissive="#10b981" emissiveIntensity={0.6} />
+          </mesh>
+        </group>
+      )}
+
       {/* Floating landmark badge — cleanly layered behind HUD & hidden when modals are open */}
       {showLabel && (
         <Html position={[0, labelHeight, 0]} center distanceFactor={17} zIndexRange={[1, 10]}>

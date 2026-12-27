@@ -149,4 +149,6 @@ export type AppScreen =
   | 'auto_mart'
   | 'live_events'
   | 'uch_hospital'
-  | 'life_scenario';
+  | 'life_scenario'
+  | 'shopping_mall'
+  | 'first_health';

@@ -7,13 +7,16 @@ import type {
   TimeSlot
 } from '../../types/domain';
 import {
+  FIRST_HEALTH_ITEMS,
   getCarById,
   getHomeById,
+  hasPeakHealthSynergy,
   IBADAN_CARS,
   IBADAN_FOODS,
   IBADAN_HOMES,
   IBADAN_JOBS,
-  IBADAN_LIVE_EVENTS
+  IBADAN_LIVE_EVENTS,
+  IBADAN_MALL_ITEMS
 } from '../../data/ibadanLife';
 import type { ScenarioChoice } from '../../data/ibadanScenarios';
 
@@ -291,8 +294,9 @@ export async function performWorkShift(jobId: string): Promise<{
   }
 
   const activeCar = getCarById(profile.active_car_id);
-  let totalPay = job.payNaira + activeCar.jobBonusNaira;
-  let totalXp = job.xpReward;
+  const synergyMultiplier = hasPeakHealthSynergy(profile) ? 1.25 : 1.0;
+  let totalPay = Math.round((job.payNaira + activeCar.jobBonusNaira) * synergyMultiplier);
+  let totalXp = Math.round(job.xpReward * synergyMultiplier);
   const completedEvents = [...(profile.completed_event_ids ?? [])];
   const workEvent = IBADAN_LIVE_EVENTS.find(
     (e) => e.actionType === 'work' && !completedEvents.includes(e.id)
@@ -536,7 +540,47 @@ export async function emergencyCommunityRevive(): Promise<{ ok: boolean }> {
   return { ok: true };
 }
 
-/** Gentle natural time-of-day & passive needs tick */
+/** Buy an item at Shoprite, FoodCo, Ventura Mall, Osuntokun, or First Health Synergy */
+export async function buyMallOrWellnessItem(itemId: string): Promise<{
+  ok: boolean;
+  reason?: string;
+  synergyActive?: boolean;
+}> {
+  const allItems = [...IBADAN_MALL_ITEMS, ...FIRST_HEALTH_ITEMS];
+  const item = allItems.find((x) => x.id === itemId);
+  const profile = await db.profile.get('local_guest');
+  if (!item || !profile) return { ok: false, reason: 'Item not found' };
+  if (profile.naira < item.price) {
+    return { ok: false, reason: 'Not enough ₦ in wallet! Complete a shift or civic mission.' };
+  }
+
+  const nextHealth = Math.min(100, (profile.health ?? 100) + item.healthDelta);
+  const nextEnergy = Math.min(100, profile.energy + item.energyDelta);
+  const nextHunger = Math.min(100, profile.hunger + item.hungerDelta);
+  const nextXp = profile.civic_xp + item.xpDelta;
+
+  await db.profile.put({
+    ...profile,
+    naira: profile.naira - item.price,
+    health: nextHealth,
+    energy: nextEnergy,
+    hunger: nextHunger,
+    civic_xp: nextXp,
+    civic_level: computeCivicLevel(nextXp),
+    updated_at: new Date().toISOString()
+  });
+
+  return {
+    ok: true,
+    synergyActive: hasPeakHealthSynergy({
+      health: nextHealth,
+      energy: nextEnergy,
+      hunger: nextHunger
+    })
+  };
+}
+
+/** Gentle natural time-of-day, passive needs, & Dynamic Health Synergy drain tick */
 export async function applyNaturalLifeTick(params: {
   timeSlot: TimeSlot;
   incrementDay?: boolean;
@@ -546,12 +590,25 @@ export async function applyNaturalLifeTick(params: {
   const profile = await db.profile.get('local_guest');
   if (!profile || profile.is_dead) return;
 
+  const nextHunger = Math.max(0, profile.hunger - (params.hungerDrain ?? 0));
+  const nextEnergy = Math.max(0, profile.energy - (params.energyDrain ?? 0));
+  // Dynamic Health Synergy: starving or exhausted slowly drains Health
+  const lowNeedsDrain = nextHunger < 20 || nextEnergy < 15 ? 4 : 0;
+  const nextHealth = Math.max(0, (profile.health ?? 100) - lowNeedsDrain);
+  const died = nextHealth <= 0;
+
   await db.profile.put({
     ...profile,
     time_slot: params.timeSlot,
     day_number: params.incrementDay ? profile.day_number + 1 : profile.day_number,
-    hunger: Math.max(5, profile.hunger - (params.hungerDrain ?? 0)),
-    energy: Math.max(5, profile.energy - (params.energyDrain ?? 0)),
+    hunger: nextHunger,
+    energy: nextEnergy,
+    health: nextHealth,
+    is_dead: died,
+    death_reason: died
+      ? 'Severe exhaustion and starvation — neglected Food & Rest.'
+      : profile.death_reason,
+    death_count: died ? (profile.death_count ?? 0) + 1 : (profile.death_count ?? 0),
     updated_at: new Date().toISOString()
   });
 }

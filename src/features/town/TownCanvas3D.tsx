@@ -269,12 +269,12 @@ export function TownCanvas3D({
             e.stopPropagation();
             const pt = e.point;
             setWalkTarget([
-              Math.max(-18, Math.min(18, pt.x)),
-              Math.max(-18, Math.min(18, pt.z))
+              Math.max(-23, Math.min(23, pt.x)),
+              Math.max(-23, Math.min(23, pt.z))
             ]);
           }}
         >
-          <circleGeometry args={[28, 36]} />
+          <circleGeometry args={[35, 36]} />
           <meshBasicMaterial transparent opacity={0} />
         </mesh>
 

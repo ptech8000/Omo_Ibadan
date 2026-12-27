@@ -250,6 +250,22 @@ export const IBADAN_FOODS: IbadanFoodItem[] = [
     }
   },
   {
+    id: 'food_item7go',
+    price: 4500,
+    hungerRestore: 80,
+    energyRestore: 50,
+    translations: {
+      en: {
+        name: 'Item7Go Party Jollof, Chicken & Shawarma',
+        desc: 'Ibadan legend! Hot Item7Go pack (+80 Hunger, +50 Energy).'
+      },
+      pcm: {
+        name: 'Item7Go Party Jollof & Shawarma',
+        desc: 'Ibadan favourite! Sweet Item7Go pack (+80 Hunger, +50 Energy).'
+      }
+    }
+  },
+  {
     id: 'food_suya_feast',
     price: 7500,
     hungerRestore: 100,
@@ -430,6 +446,122 @@ export const IBADAN_LIVE_EVENTS: IbadanLiveEvent[] = [
     }
   }
 ];
+
+export interface MallItem {
+  id: string;
+  store: 'Shoprite (Palms)' | 'FoodCo' | 'Ventura Mall' | 'Osuntokun' | 'First Health Synergy';
+  price: number;
+  healthDelta: number;
+  energyDelta: number;
+  hungerDelta: number;
+  xpDelta: number;
+  translations: Record<LanguageCode, { name: string; desc: string }>;
+}
+
+export const IBADAN_MALL_ITEMS: MallItem[] = [
+  {
+    id: 'mall_foodco_groceries',
+    store: 'FoodCo',
+    price: 6000,
+    healthDelta: 15,
+    energyDelta: 25,
+    hungerDelta: 70,
+    xpDelta: 10,
+    translations: {
+      en: { name: 'FoodCo Fresh Bread & Grocery Basket', desc: 'Stock up at FoodCo (+70 Hunger, +25 Energy, +15 Health).' },
+      pcm: { name: 'FoodCo Fresh Bread & Provisions', desc: 'Shop for FoodCo (+70 Hunger, +25 Energy, +15 Health).' }
+    }
+  },
+  {
+    id: 'mall_shoprite_combo',
+    store: 'Shoprite (Palms)',
+    price: 9500,
+    healthDelta: 20,
+    energyDelta: 45,
+    hungerDelta: 85,
+    xpDelta: 20,
+    translations: {
+      en: { name: 'Shoprite Palms Mega Shopping & Lounge', desc: 'Full Ring Road mall spree (+85 Hunger, +45 Energy, +20 Health).' },
+      pcm: { name: 'Shoprite Palms Big Shopping', desc: 'Ring Road mall flex (+85 Hunger, +45 Energy, +20 Health).' }
+    }
+  },
+  {
+    id: 'mall_ventura_cinema',
+    store: 'Ventura Mall',
+    price: 5500,
+    healthDelta: 15,
+    energyDelta: 55,
+    hungerDelta: 20,
+    xpDelta: 25,
+    translations: {
+      en: { name: 'Ventura Samonda Cinema & Popcorn', desc: 'Relax with a movie at Samonda (+55 Energy, +15 Health, +25 XP).' },
+      pcm: { name: 'Ventura Samonda Cinema & Popcorn', desc: 'Watch film chill for Samonda (+55 Energy, +15 Health, +25 XP).' }
+    }
+  },
+  {
+    id: 'mall_osuntokun_cafe',
+    store: 'Osuntokun',
+    price: 7000,
+    healthDelta: 20,
+    energyDelta: 40,
+    hungerDelta: 50,
+    xpDelta: 30,
+    translations: {
+      en: { name: 'Osuntokun Avenue Cafe & Networking', desc: 'Meet Ibadan builders on Osuntokun (+50 Hunger, +40 Energy, +30 XP).' },
+      pcm: { name: 'Osuntokun Avenue Cafe & Chill', desc: 'Connect with sharp Ibadan people (+50 Hunger, +40 Energy, +30 XP).' }
+    }
+  }
+];
+
+export const FIRST_HEALTH_ITEMS: MallItem[] = [
+  {
+    id: 'fh_vitamins',
+    store: 'First Health Synergy',
+    price: 2500,
+    healthDelta: 30,
+    energyDelta: 25,
+    hungerDelta: 0,
+    xpDelta: 15,
+    translations: {
+      en: { name: 'First Health Multivitamin & Electrolytes', desc: 'Boost immunity & synergy (+30 Health, +25 Energy).' },
+      pcm: { name: 'First Health Vitamin & Boosters', desc: 'Charge body well (+30 Health, +25 Energy).' }
+    }
+  },
+  {
+    id: 'fh_first_aid',
+    store: 'First Health Synergy',
+    price: 4500,
+    healthDelta: 65,
+    energyDelta: 20,
+    hungerDelta: 0,
+    xpDelta: 20,
+    translations: {
+      en: { name: 'First Health Rapid Care Pack', desc: 'Fast clinic recovery (+65 Health, +20 Energy).' },
+      pcm: { name: 'First Health Sharp Recovery Pack', desc: 'Quick clinic care (+65 Health, +20 Energy).' }
+    }
+  },
+  {
+    id: 'fh_synergy_gym',
+    store: 'First Health Synergy',
+    price: 6000,
+    healthDelta: 100,
+    energyDelta: 100,
+    hungerDelta: 60,
+    xpDelta: 35,
+    translations: {
+      en: { name: 'Dynamic Synergy Full Wellness Reset', desc: 'Maxes Health & Energy to 100% + Smoothie — triggers +25% Peak Synergy!' },
+      pcm: { name: 'Dynamic Synergy Full Body Reset', desc: 'Full Health & Energy 100% + Smoothie — unlock +25% Peak Synergy!' }
+    }
+  }
+];
+
+export function hasPeakHealthSynergy(profile: {
+  health?: number;
+  energy: number;
+  hunger: number;
+}): boolean {
+  return (profile.health ?? 100) >= 80 && profile.energy >= 75 && profile.hunger >= 75;
+}
 
 export function formatNaira(amount: number): string {
   return `₦${amount.toLocaleString('en-NG')}`;

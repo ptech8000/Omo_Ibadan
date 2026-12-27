@@ -15,7 +15,13 @@ export type IbadanLandmarkType =
   | 'auto_mart'
   | 'iwo_road_events'
   | 'jericho_estate'
-  | 'uch_hospital';
+  | 'uch_hospital'
+  | 'item7go'
+  | 'foodco'
+  | 'shoprite_palms'
+  | 'ventura_mall'
+  | 'osuntokun_strip'
+  | 'first_health';
 
 export interface TownBuilding {
   id: string;
@@ -396,6 +402,150 @@ export const TOWN_BUILDINGS: TownBuilding[] = [
         area: 'Lekan Salami Arena',
         subtitle: 'Multiplayer Civic Quiz Competition',
         cta: 'Phase 4'
+      }
+    }
+  },
+  {
+    id: 'bldg_item7go',
+    landmarkType: 'item7go',
+    position: [-16.2, 0, -14.2],
+    walkPoint: [-13.2, -12.0],
+    color: '#f97316',
+    roofColor: '#c2410c',
+    unlocked: true,
+    targetScreen: 'food_buka',
+    translations: {
+      en: {
+        name: 'Item7Go',
+        area: 'UI / Bodija Express',
+        subtitle: 'Famous Ibadan Party Jollof, Shawarma & Grilled Chicken',
+        cta: 'Order at Item7Go'
+      },
+      pcm: {
+        name: 'Item7Go',
+        area: 'UI / Bodija Express',
+        subtitle: 'Original Ibadan Party Jollof, Shawarma & Chicken',
+        cta: 'Buy Item7Go'
+      }
+    }
+  },
+  {
+    id: 'bldg_osuntokun',
+    landmarkType: 'osuntokun_strip',
+    position: [16.5, 0, -14.0],
+    walkPoint: [13.5, -11.8],
+    color: '#a855f7',
+    roofColor: '#6b21a8',
+    unlocked: true,
+    targetScreen: 'shopping_mall',
+    translations: {
+      en: {
+        name: 'Osuntokun Avenue',
+        area: 'Old Bodija',
+        subtitle: 'Upscale Ibadan lounges, cafes, boutiques & lifestyle hub',
+        cta: 'Explore Osuntokun'
+      },
+      pcm: {
+        name: 'Osuntokun Avenue',
+        area: 'Old Bodija',
+        subtitle: 'Big-boy Bodija hangout, cafes, shops & chill spots',
+        cta: 'Enter Osuntokun'
+      }
+    }
+  },
+  {
+    id: 'bldg_foodco',
+    landmarkType: 'foodco',
+    position: [19.8, 0, 1.8],
+    walkPoint: [16.8, 1.8],
+    color: '#dc2626',
+    roofColor: '#991b1b',
+    unlocked: true,
+    targetScreen: 'shopping_mall',
+    translations: {
+      en: {
+        name: 'FoodCo Supermarket',
+        area: 'Bodija / Ring Road',
+        subtitle: 'Ibadan’s iconic supermarket — groceries, bakery & snacks',
+        cta: 'Shop at FoodCo'
+      },
+      pcm: {
+        name: 'FoodCo Supermarket',
+        area: 'Bodija / Ring Road',
+        subtitle: 'Ibadan top supermarket — groceries, bread & provisions',
+        cta: 'Enter FoodCo'
+      }
+    }
+  },
+  {
+    id: 'bldg_shoprite',
+    landmarkType: 'shoprite_palms',
+    position: [19.5, 0, 13.5],
+    walkPoint: [16.5, 11.8],
+    color: '#e11d48',
+    roofColor: '#881337',
+    unlocked: true,
+    targetScreen: 'shopping_mall',
+    translations: {
+      en: {
+        name: 'Shoprite (Palms Mall)',
+        area: 'Ring Road',
+        subtitle: 'Mega shopping mall — groceries, cinema, electronics & lifestyle',
+        cta: 'Enter Palms Mall'
+      },
+      pcm: {
+        name: 'Shoprite (Palms Mall)',
+        area: 'Ring Road',
+        subtitle: 'Big Ring Road mall — shopping, cinema & chill',
+        cta: 'Enter Shoprite'
+      }
+    }
+  },
+  {
+    id: 'bldg_ventura',
+    landmarkType: 'ventura_mall',
+    position: [-19.8, 0, -9.0],
+    walkPoint: [-16.6, -9.0],
+    color: '#0ea5e9',
+    roofColor: '#0369a1',
+    unlocked: true,
+    targetScreen: 'shopping_mall',
+    translations: {
+      en: {
+        name: 'Ventura Mall',
+        area: 'Samonda',
+        subtitle: 'Samonda cinema, arcade, lounge & weekend fun (+Energy)',
+        cta: 'Visit Ventura Mall'
+      },
+      pcm: {
+        name: 'Ventura Mall',
+        area: 'Samonda',
+        subtitle: 'Samonda cinema, games & weekend enjoyment (+Energy)',
+        cta: 'Enter Ventura'
+      }
+    }
+  },
+  {
+    id: 'bldg_first_health',
+    landmarkType: 'first_health',
+    position: [-19.5, 0, 13.5],
+    walkPoint: [-16.5, 11.8],
+    color: '#10b981',
+    roofColor: '#047857',
+    unlocked: true,
+    targetScreen: 'first_health',
+    translations: {
+      en: {
+        name: 'First Health Synergy',
+        area: 'Osuntokun / Bodija',
+        subtitle: 'Dynamic Health Synergy — Pharmacy, Gym & +25% Peak Boost',
+        cta: 'Open First Health'
+      },
+      pcm: {
+        name: 'First Health Synergy',
+        area: 'Osuntokun / Bodija',
+        subtitle: 'Dynamic Health Synergy — Pharmacy, Gym & +25% Peak Boost',
+        cta: 'Enter First Health'
       }
     }
   }
