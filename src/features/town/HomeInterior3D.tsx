@@ -1,31 +1,163 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
 import { Html, OrbitControls } from '@react-three/drei';
+import * as THREE from 'three';
 import type { Group } from 'three';
 import type { PlayableAvatar } from '../../data/characters';
 import { Character3D } from './Character3D';
 import type { DpadVector } from './TownCanvas3D';
 
 export type RoomInteractableId = 'tv' | 'bed' | 'kitchen' | 'bathroom' | 'exit_door';
+export type HomeActivity = 'idle' | 'sleeping' | 'watching_tv' | 'cooking' | 'bathing';
 
 interface HomeInterior3DProps {
   playerAvatar: PlayableAvatar;
   playerName: string;
   homeId: string;
+  activeActivity: HomeActivity;
   dpadVector: DpadVector;
   showLabels: boolean;
   onInteract: (item: RoomInteractableId) => void;
 }
 
+/** Animated shower water streams inside the glass cubicle when bathing */
+function ShowerWaterEffect() {
+  const ref = useRef<THREE.LineSegments>(null);
+  const count = 48;
+
+  const positions = useMemo(() => {
+    const arr = new Float32Array(count * 6);
+    for (let i = 0; i < count; i++) {
+      const x = (Math.random() - 0.5) * 0.65;
+      const y = 0.2 + Math.random() * 1.9;
+      const z = (Math.random() - 0.5) * 0.65;
+      arr[i * 6] = x;
+      arr[i * 6 + 1] = y;
+      arr[i * 6 + 2] = z;
+      arr[i * 6 + 3] = x;
+      arr[i * 6 + 4] = y - 0.28;
+      arr[i * 6 + 5] = z;
+    }
+    return arr;
+  }, []);
+
+  useFrame((_, delta) => {
+    const lines = ref.current;
+    if (!lines) return;
+    const attr = lines.geometry.attributes.position as THREE.BufferAttribute;
+    const arr = attr.array as Float32Array;
+    for (let i = 0; i < count; i++) {
+      arr[i * 6 + 1] -= 4.2 * delta;
+      arr[i * 6 + 4] -= 4.2 * delta;
+      if (arr[i * 6 + 4] < 0.05) {
+        const y = 2.0 + Math.random() * 0.2;
+        arr[i * 6 + 1] = y;
+        arr[i * 6 + 4] = y - 0.28;
+      }
+    }
+    attr.needsUpdate = true;
+  });
+
+  return (
+    <lineSegments ref={ref}>
+      <bufferGeometry>
+        <bufferAttribute attach="attributes-position" args={[positions, 3]} />
+      </bufferGeometry>
+      <lineBasicMaterial color="#7dd3fc" transparent opacity={0.85} />
+    </lineSegments>
+  );
+}
+
+/** Animated stove flame & rising steam puffs when cooking */
+function CookingSteamEffect() {
+  const steamRef = useRef<Group>(null);
+  useFrame(({ clock }) => {
+    if (!steamRef.current) return;
+    const t = clock.getElapsedTime();
+    steamRef.current.children.forEach((child, i) => {
+      const cycle = (t * 0.9 + i * 0.35) % 1;
+      child.position.y = 0.2 + cycle * 1.1;
+      child.scale.setScalar(0.5 + cycle * 0.9);
+    });
+  });
+
+  return (
+    <group position={[0, 1.0, 0.55]}>
+      {/* Cooking Pot */}
+      <mesh position={[0, 0.14, 0]} castShadow>
+        <cylinderGeometry args={[0.24, 0.22, 0.26, 12]} />
+        <meshStandardMaterial color="#94a3b8" metalness={0.6} roughness={0.3} />
+      </mesh>
+      {/* Glowing Gas Flame Ring */}
+      <mesh position={[0, 0.01, 0]}>
+        <cylinderGeometry args={[0.22, 0.22, 0.05, 12]} />
+        <meshBasicMaterial color="#fb923c" />
+      </mesh>
+      {/* Rising Steam Puffs */}
+      <group ref={steamRef}>
+        {[0, 1, 2].map((i) => (
+          <mesh key={i} position={[(i - 1) * 0.08, 0.3, 0]}>
+            <sphereGeometry args={[0.1, 8, 8]} />
+            <meshBasicMaterial color="#f8fafc" transparent opacity={0.55} />
+          </mesh>
+        ))}
+      </group>
+    </group>
+  );
+}
+
+/** Animated glowing Smart TV screen that plays color-shifting broadcast when watching TV */
+function SmartTvScreen({
+  isLuxury,
+  watching,
+  onClick
+}: {
+  isLuxury: boolean;
+  watching: boolean;
+  onClick: () => void;
+}) {
+  const matRef = useRef<THREE.MeshStandardMaterial>(null);
+
+  useFrame(({ clock }) => {
+    if (!matRef.current) return;
+    if (watching) {
+      const t = clock.getElapsedTime();
+      const hue = (t * 0.18) % 1;
+      matRef.current.color.setHSL(hue, 0.75, 0.52);
+      matRef.current.emissive.setHSL(hue, 0.75, 0.45);
+      matRef.current.emissiveIntensity = 1.2;
+    } else {
+      matRef.current.color.set('#0f766e');
+      matRef.current.emissive.set('#065f46');
+      matRef.current.emissiveIntensity = 0.35;
+    }
+  });
+
+  return (
+    <mesh
+      position={[0, 1.45, -0.27]}
+      onClick={(e) => {
+        e.stopPropagation();
+        onClick();
+      }}
+    >
+      <planeGeometry args={[isLuxury ? 2.24 : 1.6, isLuxury ? 1.1 : 0.82]} />
+      <meshStandardMaterial ref={matRef} color="#0f766e" emissive="#065f46" emissiveIntensity={0.4} />
+    </mesh>
+  );
+}
+
 function IndoorPlayer({
   avatar,
   playerName,
+  activeActivity,
   showLabel,
   targetPos,
   dpadVector
 }: {
   avatar: PlayableAvatar;
   playerName: string;
+  activeActivity: HomeActivity;
   showLabel: boolean;
   targetPos: [number, number] | null;
   dpadVector: DpadVector;
@@ -60,6 +192,57 @@ function IndoorPlayer({
   useFrame((_, delta) => {
     const g = groupRef.current;
     if (!g) return;
+
+    // Pose character naturally at the exact furniture spot during real-life activities!
+    if (activeActivity === 'sleeping') {
+      // Lying horizontally on the bed mattress!
+      g.position.lerp(new THREE.Vector3(-3.7, 0.78, -2.55), 0.18);
+      g.rotation.set(-Math.PI / 2, 0, 0);
+      if (movingRef.current) {
+        movingRef.current = false;
+        setIsMoving(false);
+      }
+      return;
+    }
+
+    if (activeActivity === 'watching_tv') {
+      // Seated on the sofa facing the Smart TV!
+      g.position.lerp(new THREE.Vector3(-0.4, 0.32, 0.02), 0.18);
+      g.rotation.set(0, Math.PI, 0);
+      if (movingRef.current) {
+        movingRef.current = false;
+        setIsMoving(false);
+      }
+      return;
+    }
+
+    if (activeActivity === 'cooking') {
+      // Standing at the gas cooker facing the pot!
+      g.position.lerp(new THREE.Vector3(-3.35, 0.05, 2.45), 0.18);
+      g.rotation.set(0, -Math.PI / 2, 0);
+      if (!movingRef.current) {
+        movingRef.current = true;
+        setIsMoving(true);
+      }
+      return;
+    }
+
+    if (activeActivity === 'bathing') {
+      // Inside the glass shower cubicle!
+      g.position.lerp(new THREE.Vector3(4.3, 0.05, -3.15), 0.18);
+      g.rotation.set(0, 0, 0);
+      if (movingRef.current) {
+        movingRef.current = false;
+        setIsMoving(false);
+      }
+      return;
+    }
+
+    // Idle / free walking inside your apartment
+    g.rotation.x = 0;
+    g.rotation.z = 0;
+    g.position.y = 0.05;
+
     const speed = 3.4;
     let dx = 0;
     let dz = 0;
@@ -96,7 +279,6 @@ function IndoorPlayer({
 
     const nowMoving = Math.abs(dx) > 0.0005 || Math.abs(dz) > 0.0005;
     if (nowMoving) {
-      // Keep character strictly inside the apartment walls
       g.position.x = Math.max(-4.3, Math.min(4.3, g.position.x + dx));
       g.position.z = Math.max(-3.1, Math.min(3.3, g.position.z + dz));
       g.rotation.y = Math.atan2(dx, dz);
@@ -108,11 +290,22 @@ function IndoorPlayer({
     }
   });
 
+  const activityBadge =
+    activeActivity === 'sleeping'
+      ? '💤 Zzz... Sleeping'
+      : activeActivity === 'watching_tv'
+        ? '📺 Watching TV'
+        : activeActivity === 'cooking'
+          ? '🍳 Cooking...'
+          : activeActivity === 'bathing'
+            ? '🚿 Showering...'
+            : playerName;
+
   return (
     <group ref={groupRef} position={[0, 0.05, 1.4]}>
       <Character3D
         appearance={avatar.appearance}
-        label={playerName}
+        label={activityBadge}
         showLabel={showLabel}
         isPlayer
         isMoving={isMoving}
@@ -122,14 +315,15 @@ function IndoorPlayer({
 }
 
 /**
- * Full 3D Walkable Ibadan Apartment / House Interior:
- * Living Room (Smart TV, Sofa, Rug, AC), Bedroom (Bed, Wardrobe),
- * Kitchen (Fridge, Gas Cooker), and Bathroom (Shower, Toilet, Sink).
+ * Full 3D Walkable Ibadan Apartment / House Interior with real animated human actions:
+ * Sleep (lie on bed + dim lights + Zzz), Watch TV (sit on sofa + live screen),
+ * Cook (stand at stove + flame & steam), Bath (enter shower + running water).
  */
 export function HomeInterior3D({
   playerAvatar,
   playerName,
   homeId,
+  activeActivity,
   dpadVector,
   showLabels,
   onInteract
@@ -137,6 +331,7 @@ export function HomeInterior3D({
   const [walkTarget, setWalkTarget] = useState<[number, number] | null>(null);
   const isUpgraded = homeId !== 'home_mokola_rent';
   const isLuxury = homeId === 'home_jericho_mansion' || homeId === 'home_akobo_duplex';
+  const isSleeping = activeActivity === 'sleeping';
 
   const floorColor = isLuxury ? '#d6c7b2' : isUpgraded ? '#cbd5e1' : '#94a3b8';
   const wallColor = isLuxury ? '#fefce8' : '#f1f5f9';
@@ -153,10 +348,21 @@ export function HomeInterior3D({
         dpr={[1, 1.5]}
         camera={{ position: [0, 7.6, 8.8], fov: 44 }}
       >
-        <color attach="background" args={['#0f172a']} />
-        <ambientLight intensity={0.78} />
-        <pointLight position={[0, 4.5, 0]} intensity={14} distance={18} color="#fef3c7" castShadow />
-        <pointLight position={[3.2, 3.5, -2.0]} intensity={6} distance={10} color="#e0f2fe" />
+        <color attach="background" args={[isSleeping ? '#020617' : '#0f172a']} />
+        <ambientLight intensity={isSleeping ? 0.25 : 0.78} />
+        <pointLight
+          position={[0, 4.5, 0]}
+          intensity={isSleeping ? 3 : 14}
+          distance={18}
+          color={isSleeping ? '#60a5fa' : '#fef3c7'}
+          castShadow
+        />
+        <pointLight
+          position={[3.2, 3.5, -2.0]}
+          intensity={isSleeping ? 1.5 : 6}
+          distance={10}
+          color="#e0f2fe"
+        />
 
         {/* Floor (tap to walk inside your home) */}
         <mesh
@@ -164,6 +370,7 @@ export function HomeInterior3D({
           position={[0, 0, 0]}
           receiveShadow
           onClick={(e) => {
+            if (activeActivity !== 'idle') return;
             e.stopPropagation();
             setWalkTarget([
               Math.max(-4.2, Math.min(4.2, e.point.x)),
@@ -175,7 +382,7 @@ export function HomeInterior3D({
           <meshStandardMaterial color={floorColor} roughness={0.65} />
         </mesh>
 
-        {/* Back & Side Interior Walls */}
+        {/* Interior Walls */}
         <mesh position={[0, 1.8, -4.0]} receiveShadow>
           <boxGeometry args={[10.4, 3.6, 0.2]} />
           <meshStandardMaterial color={wallColor} roughness={0.85} />
@@ -189,7 +396,7 @@ export function HomeInterior3D({
           <meshStandardMaterial color={wallColor} roughness={0.85} />
         </mesh>
 
-        {/* Bathroom Partition Wall (Right Rear Corner) */}
+        {/* Bathroom Partition Wall */}
         <mesh position={[2.2, 1.5, -2.5]} castShadow>
           <boxGeometry args={[0.16, 3.0, 2.9]} />
           <meshStandardMaterial color="#e2e8f0" />
@@ -197,51 +404,40 @@ export function HomeInterior3D({
 
         {/* --- 1. LIVING ROOM: SMART TV, SOFA, RUG & AC --- */}
         <group position={[-0.4, 0, -3.5]}>
-          {/* TV Console */}
           <mesh position={[0, 0.35, 0.25]} castShadow>
             <boxGeometry args={[2.2, 0.55, 0.55]} />
             <meshStandardMaterial color="#451a03" />
           </mesh>
-          {/* Wall-Mounted Smart TV */}
           <mesh
             position={[0, 1.45, -0.32]}
             castShadow
             onClick={(e) => {
               e.stopPropagation();
-              triggerSpot('tv', [-0.4, -2.2]);
+              triggerSpot('tv', [-0.4, -0.1]);
             }}
           >
             <boxGeometry args={[isLuxury ? 2.4 : 1.75, isLuxury ? 1.25 : 0.95, 0.08]} />
             <meshStandardMaterial color="#020617" />
           </mesh>
-          {/* Glowing TV Screen */}
-          <mesh
-            position={[0, 1.45, -0.27]}
-            onClick={(e) => {
-              e.stopPropagation();
-              triggerSpot('tv', [-0.4, -2.2]);
-            }}
-          >
-            <planeGeometry args={[isLuxury ? 2.24 : 1.6, isLuxury ? 1.1 : 0.82]} />
-            <meshStandardMaterial color="#10b981" emissive="#059669" emissiveIntensity={0.65} />
-          </mesh>
-
-          {/* Split AC Unit (shown on Bodija / Akobo / Jericho upgraded homes) */}
+          <SmartTvScreen
+            isLuxury={isLuxury}
+            watching={activeActivity === 'watching_tv'}
+            onClick={() => triggerSpot('tv', [-0.4, -0.1])}
+          />
           {isUpgraded && (
             <mesh position={[0, 2.75, -0.28]} castShadow>
               <boxGeometry args={[1.45, 0.36, 0.28]} />
               <meshStandardMaterial color="#ffffff" />
             </mesh>
           )}
-
-          {showLabels && (
+          {showLabels && activeActivity === 'idle' && (
             <Html position={[0, 2.25, 0]} center distanceFactor={10} zIndexRange={[1, 10]}>
               <button
                 type="button"
-                onClick={() => triggerSpot('tv', [-0.4, -2.2])}
+                onClick={() => triggerSpot('tv', [-0.4, -0.1])}
                 className="whitespace-nowrap rounded-full border border-emerald-400/50 bg-slate-950/90 px-2.5 py-0.5 text-[10px] font-bold text-emerald-300 shadow"
               >
-                📺 Smart TV
+                📺 Watch TV
               </button>
             </Html>
           )}
@@ -253,7 +449,6 @@ export function HomeInterior3D({
             <planeGeometry args={[3.2, 2.2]} />
             <meshStandardMaterial color={isLuxury ? '#7c3aed' : '#0f766e'} />
           </mesh>
-          {/* Sofa */}
           <mesh position={[0, 0.35, 0.7]} castShadow>
             <boxGeometry args={[2.5, 0.55, 0.85]} />
             <meshStandardMaterial color={isLuxury ? '#312e81' : '#334155'} />
@@ -262,14 +457,13 @@ export function HomeInterior3D({
             <boxGeometry args={[2.5, 0.55, 0.22]} />
             <meshStandardMaterial color={isLuxury ? '#312e81' : '#334155'} />
           </mesh>
-          {/* Coffee table */}
           <mesh position={[0, 0.26, -0.25]} castShadow>
             <boxGeometry args={[1.2, 0.12, 0.65]} />
             <meshStandardMaterial color="#78350f" />
           </mesh>
         </group>
 
-        {/* --- 2. BEDROOM AREA (Left Side): BED & WARDROBE --- */}
+        {/* --- 2. BEDROOM AREA: BED --- */}
         <group
           position={[-3.7, 0, -2.2]}
           onClick={(e) => {
@@ -277,17 +471,14 @@ export function HomeInterior3D({
             triggerSpot('bed', [-2.5, -1.5]);
           }}
         >
-          {/* Bed Frame */}
           <mesh position={[0, 0.28, 0]} castShadow>
             <boxGeometry args={[2.0, 0.42, 2.3]} />
             <meshStandardMaterial color="#78350f" />
           </mesh>
-          {/* Mattress & Duvet */}
           <mesh position={[0, 0.54, 0.1]} castShadow>
             <boxGeometry args={[1.86, 0.22, 2.0]} />
             <meshStandardMaterial color={isLuxury ? '#f59e0b' : '#38bdf8'} />
           </mesh>
-          {/* Pillows */}
           <mesh position={[-0.42, 0.68, -0.78]} castShadow>
             <boxGeometry args={[0.68, 0.16, 0.36]} />
             <meshStandardMaterial color="#ffffff" />
@@ -296,33 +487,31 @@ export function HomeInterior3D({
             <boxGeometry args={[0.68, 0.16, 0.36]} />
             <meshStandardMaterial color="#ffffff" />
           </mesh>
-          {showLabels && (
+          {showLabels && activeActivity === 'idle' && (
             <Html position={[0, 1.35, 0]} center distanceFactor={10} zIndexRange={[1, 10]}>
               <button
                 type="button"
                 onClick={() => triggerSpot('bed', [-2.5, -1.5])}
                 className="whitespace-nowrap rounded-full border border-sky-400/50 bg-slate-950/90 px-2.5 py-0.5 text-[10px] font-bold text-sky-300 shadow"
               >
-                🛏️ Bed (Sleep)
+                🛏️ Sleep in Bed
               </button>
             </Html>
           )}
         </group>
 
-        {/* --- 3. KITCHENETTE (Left Front): FRIDGE & GAS COOKER --- */}
+        {/* --- 3. KITCHENETTE: FRIDGE, STOVE & LIVE COOKING STEAM --- */}
         <group
           position={[-4.2, 0, 1.9]}
           onClick={(e) => {
             e.stopPropagation();
-            triggerSpot('kitchen', [-3.0, 1.9]);
+            triggerSpot('kitchen', [-3.2, 2.3]);
           }}
         >
-          {/* Fridge */}
           <mesh position={[0, 1.05, -0.5]} castShadow>
             <boxGeometry args={[0.85, 2.0, 0.85]} />
             <meshStandardMaterial color="#e2e8f0" metalness={0.3} roughness={0.3} />
           </mesh>
-          {/* Gas Cooker & Counter */}
           <mesh position={[0, 0.48, 0.55]} castShadow>
             <boxGeometry args={[0.85, 0.9, 1.05]} />
             <meshStandardMaterial color="#475569" />
@@ -331,37 +520,40 @@ export function HomeInterior3D({
             <cylinderGeometry args={[0.2, 0.2, 0.05, 10]} />
             <meshStandardMaterial color="#0f172a" />
           </mesh>
-          {showLabels && (
+          {activeActivity === 'cooking' && <CookingSteamEffect />}
+          {showLabels && activeActivity === 'idle' && (
             <Html position={[0.2, 2.25, 0]} center distanceFactor={10} zIndexRange={[1, 10]}>
               <button
                 type="button"
-                onClick={() => triggerSpot('kitchen', [-3.0, 1.9])}
+                onClick={() => triggerSpot('kitchen', [-3.2, 2.3])}
                 className="whitespace-nowrap rounded-full border border-orange-400/50 bg-slate-950/90 px-2.5 py-0.5 text-[10px] font-bold text-orange-300 shadow"
               >
-                🍳 Kitchen (Cook)
+                🍳 Cook Meal
               </button>
             </Html>
           )}
         </group>
 
-        {/* --- 4. BATHROOM (Right Rear): SHOWER, TOILET & SINK --- */}
+        {/* --- 4. BATHROOM: SHOWER (WITH RUNNING WATER), TOILET & SINK --- */}
         <group
           position={[3.6, 0, -2.4]}
           onClick={(e) => {
             e.stopPropagation();
-            triggerSpot('bathroom', [2.8, -0.5]);
+            triggerSpot('bathroom', [3.0, -1.0]);
           }}
         >
-          {/* Tiled Bathroom Floor */}
           <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.02, 0]}>
             <planeGeometry args={[2.7, 2.9]} />
             <meshStandardMaterial color="#bae6fd" />
           </mesh>
           {/* Glass Shower Cubicle */}
-          <mesh position={[0.7, 1.15, -0.75]} castShadow>
-            <boxGeometry args={[1.1, 2.2, 1.1]} />
-            <meshStandardMaterial color="#38bdf8" transparent opacity={0.35} />
-          </mesh>
+          <group position={[0.7, 0, -0.75]}>
+            <mesh position={[0, 1.15, 0]} castShadow>
+              <boxGeometry args={[1.15, 2.2, 1.15]} />
+              <meshStandardMaterial color="#38bdf8" transparent opacity={0.28} />
+            </mesh>
+            {activeActivity === 'bathing' && <ShowerWaterEffect />}
+          </group>
           {/* Toilet */}
           <mesh position={[-0.75, 0.28, -0.9]} castShadow>
             <cylinderGeometry args={[0.24, 0.2, 0.46, 12]} />
@@ -371,19 +563,19 @@ export function HomeInterior3D({
             <boxGeometry args={[0.42, 0.5, 0.2]} />
             <meshStandardMaterial color="#ffffff" />
           </mesh>
-          {/* Sink & Mirror */}
+          {/* Sink */}
           <mesh position={[0.85, 0.78, 0.65]} castShadow>
             <boxGeometry args={[0.55, 0.2, 0.75]} />
             <meshStandardMaterial color="#ffffff" />
           </mesh>
-          {showLabels && (
+          {showLabels && activeActivity === 'idle' && (
             <Html position={[0, 2.35, 0]} center distanceFactor={10} zIndexRange={[1, 10]}>
               <button
                 type="button"
-                onClick={() => triggerSpot('bathroom', [2.8, -0.5])}
+                onClick={() => triggerSpot('bathroom', [3.0, -1.0])}
                 className="whitespace-nowrap rounded-full border border-cyan-400/50 bg-slate-950/90 px-2.5 py-0.5 text-[10px] font-bold text-cyan-300 shadow"
               >
-                🚿 Bathroom (Shower)
+                🚿 Take Bath
               </button>
             </Html>
           )}
@@ -401,7 +593,7 @@ export function HomeInterior3D({
             <planeGeometry args={[1.5, 0.85]} />
             <meshStandardMaterial color="#059669" />
           </mesh>
-          {showLabels && (
+          {showLabels && activeActivity === 'idle' && (
             <Html position={[0, 0.85, 0]} center distanceFactor={10} zIndexRange={[1, 10]}>
               <button
                 type="button"
@@ -414,10 +606,11 @@ export function HomeInterior3D({
           )}
         </group>
 
-        {/* Walkable Player Character Inside Home */}
+        {/* Walkable / Animated Player Inside Home */}
         <IndoorPlayer
           avatar={playerAvatar}
           playerName={playerName}
+          activeActivity={activeActivity}
           showLabel={showLabels}
           targetPos={walkTarget}
           dpadVector={dpadVector}

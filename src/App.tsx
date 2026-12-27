@@ -52,7 +52,7 @@ import type { DpadVector } from './features/town/TownCanvas3D';
 import type { IbadanWeather } from './features/town/IbadanSkyAndWeather3D';
 import { IbadanMiniMap } from './features/town/IbadanMiniMap';
 import { getGoogleMapsUrl } from './features/town/ibadanGeo';
-import type { RoomInteractableId } from './features/town/HomeInterior3D';
+import type { HomeActivity, RoomInteractableId } from './features/town/HomeInterior3D';
 import { playCarHorn, playRewardChime, setSoundMuted } from './lib/sound';
 import { formatNaira, getCarById, hasPeakHealthSynergy, IBADAN_LIVE_EVENTS } from './data/ibadanLife';
 import {
@@ -166,6 +166,7 @@ export function App() {
   weatherRef.current = weather;
   const [activeModal, setActiveModal] = useState<ActiveModal>(null);
   const [isInsideHome, setIsInsideHome] = useState(false);
+  const [homeActivity, setHomeActivity] = useState<HomeActivity>('idle');
   const [soundMuted, setMutedState] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
 
@@ -325,40 +326,67 @@ export function App() {
   };
 
   const handleRoomInteract = async (item: RoomInteractableId) => {
+    if (homeActivity !== 'idle' && item !== 'exit_door') return;
+
     if (item === 'exit_door') {
+      setHomeActivity('idle');
       setIsInsideHome(false);
       showToast('Stepped outside into 3D Ibadan!');
       return;
     }
+
     if (item === 'tv') {
-      await watchHomeTv();
-      showToast('Watched Ibadan Civic TV! +15 Energy, +15 Civic XP.');
+      setHomeActivity('watching_tv');
+      window.setTimeout(async () => {
+        await watchHomeTv();
+        setHomeActivity('idle');
+        showToast('Finished watching Ibadan Civic TV! +15 Energy, +15 Civic XP.');
+      }, 3200);
       return;
     }
+
     if (item === 'bathroom') {
-      await takeHomeShower();
-      showToast('Refreshing shower in your bathroom! +20 Health, +20 Energy.');
+      setHomeActivity('bathing');
+      window.setTimeout(async () => {
+        await takeHomeShower();
+        setHomeActivity('idle');
+        showToast('Fresh out of the shower! +20 Health, +20 Energy.');
+      }, 3200);
       return;
     }
+
     if (item === 'kitchen') {
-      const res = await cookHomeMeal();
-      if (!res.ok) {
-        showToast(res.reason ?? 'Need ₦1,000 to cook at home.');
-      } else {
-        showToast('Cooked a warm meal in your kitchen! +45 Hunger, +20 Energy.');
+      if (profile.naira < 1000) {
+        showToast('You need ₦1,000 for home cooking ingredients.');
+        return;
       }
+      setHomeActivity('cooking');
+      window.setTimeout(async () => {
+        const res = await cookHomeMeal();
+        setHomeActivity('idle');
+        if (!res.ok) {
+          showToast(res.reason ?? 'Need ₦1,000 to cook at home.');
+        } else {
+          showToast('Cooked & ate a hot home meal! +45 Hunger, +20 Energy.');
+        }
+      }, 3200);
       return;
     }
+
     if (item === 'bed') {
-      const res = await sleepAtHome();
-      if (res.ok) {
-        setGameMinutes(420);
-        showToast(
-          res.rentOverdue
-            ? `Good morning! Day ${profile.day_number + 1} — Energy restored, rent is due!`
-            : `Good morning! Day ${profile.day_number + 1} in Ibadan — Energy restored!`
-        );
-      }
+      setHomeActivity('sleeping');
+      window.setTimeout(async () => {
+        const res = await sleepAtHome();
+        setHomeActivity('idle');
+        if (res.ok) {
+          setGameMinutes(420);
+          showToast(
+            res.rentOverdue
+              ? `Good morning! Day ${profile.day_number + 1} — Energy restored, rent is due!`
+              : `Good morning! Day ${profile.day_number + 1} in Ibadan — Energy restored!`
+          );
+        }
+      }, 3400);
     }
   };
 
@@ -432,6 +460,7 @@ export function App() {
                 playerAvatar={playerAvatar}
                 playerName={profile.display_name}
                 homeId={profile.home_id}
+                activeActivity={homeActivity}
                 dpadVector={dpad}
                 showLabels={
                   activeModal === null &&
@@ -785,6 +814,54 @@ export function App() {
                 <ArrowDown className="h-4 w-4" />
               </button>
               <div />
+            </div>
+          )}
+
+          {/* Indoor Real-Life Activity Dock (Sleep, Watch TV, Cook, Take Bath) */}
+          {isInsideHome && (
+            <div className="pointer-events-auto flex flex-1 max-w-xl flex-wrap items-center justify-center gap-2 rounded-3xl border border-emerald-500/30 bg-slate-950/90 p-3 shadow-2xl backdrop-blur-md">
+              {homeActivity !== 'idle' ? (
+                <div className="flex items-center gap-3 px-3 py-1.5 text-xs font-extrabold text-emerald-300">
+                  <span className="h-2.5 w-2.5 animate-ping rounded-full bg-emerald-400" />
+                  <span>
+                    {homeActivity === 'sleeping' && 'Sleeping in bed... waking up at 7:00 AM'}
+                    {homeActivity === 'watching_tv' && 'Sitting on sofa watching Ibadan Civic TV...'}
+                    {homeActivity === 'cooking' && 'Cooking a hot meal on the gas cooker...'}
+                    {homeActivity === 'bathing' && 'Taking a refreshing shower in the bathroom...'}
+                  </span>
+                </div>
+              ) : (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => handleRoomInteract('bed')}
+                    className="rounded-xl bg-sky-500 px-3.5 py-2 text-xs font-extrabold text-slate-950 hover:bg-sky-400"
+                  >
+                    🛏️ Sleep
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleRoomInteract('tv')}
+                    className="rounded-xl bg-emerald-500 px-3.5 py-2 text-xs font-extrabold text-slate-950 hover:bg-emerald-400"
+                  >
+                    📺 Watch TV
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleRoomInteract('kitchen')}
+                    className="rounded-xl bg-orange-500 px-3.5 py-2 text-xs font-extrabold text-slate-950 hover:bg-orange-400"
+                  >
+                    🍳 Cook (₦1,000)
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleRoomInteract('bathroom')}
+                    className="rounded-xl bg-cyan-400 px-3.5 py-2 text-xs font-extrabold text-slate-950 hover:bg-cyan-300"
+                  >
+                    🚿 Take Bath
+                  </button>
+                </>
+              )}
             </div>
           )}
 
