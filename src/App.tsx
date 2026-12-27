@@ -44,6 +44,7 @@ import {
 } from './db/repositories/progressRepository';
 import type { DpadVector } from './features/town/TownCanvas3D';
 import type { IbadanWeather } from './features/town/IbadanSkyAndWeather3D';
+import { IbadanMiniMap } from './features/town/IbadanMiniMap';
 import { formatNaira, getCarById, hasPeakHealthSynergy, IBADAN_LIVE_EVENTS } from './data/ibadanLife';
 import {
   AutoMartView,
@@ -141,6 +142,7 @@ export function App() {
   const [selectedNpc, setSelectedNpc] = useState<TownNPC | null>(TOWN_NPCS[5]);
   const [selectedBuilding, setSelectedBuilding] = useState<TownBuilding | null>(null);
   const [walkTarget, setWalkTarget] = useState<[number, number] | null>(null);
+  const [playerPos, setPlayerPos] = useState<[number, number]>([0, 4.6]);
   const [dpad, setDpad] = useState<DpadVector>({ x: 0, z: 0 });
   const [gameMinutes, setGameMinutes] = useState<number>(450); // 7:30 AM natural morning start
   const [weather, setWeather] = useState<IbadanWeather>('clear');
@@ -393,6 +395,7 @@ export function App() {
                 weather={weather}
                 onSelectBuilding={handleSelectLandmark}
                 onSelectNpc={handleSelectNpc}
+                onPlayerMove={setPlayerPos}
               />
             </Suspense>
           </WebGLErrorBoundary>
@@ -738,6 +741,16 @@ export function App() {
               </div>
             )}
           </div>
+
+          {/* Google-Maps-style Live Ibadan Radar Mini-Map */}
+          {shouldUse3D && (
+            <IbadanMiniMap
+              lang={lang}
+              playerPos={playerPos}
+              selectedBuildingId={selectedBuilding?.id ?? null}
+              onSelectBuilding={handleSelectLandmark}
+            />
+          )}
         </div>
       </div>
 

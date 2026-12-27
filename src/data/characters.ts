@@ -108,8 +108,8 @@ export const TOWN_NPCS: TownNPC[] = [
   {
     id: 'npc_iya_basira',
     name: 'Iya Basira',
-    position: [7.8, 0, 2.2],
-    rotationY: -1.4,
+    position: [11.5, 0, -11.5],
+    rotationY: -0.8,
     actionScreen: 'academy',
     academyCategory: 'electoral_process',
     appearance: {
@@ -140,8 +140,8 @@ export const TOWN_NPCS: TownNPC[] = [
   {
     id: 'npc_prof_adeyemi',
     name: 'Prof. Adeyemi',
-    position: [-7.5, 0, -6.5],
-    rotationY: 0.75,
+    position: [-3.2, 0, -16.2],
+    rotationY: 0.4,
     actionScreen: 'academy',
     academyCategory: 'democracy',
     appearance: {
@@ -172,8 +172,8 @@ export const TOWN_NPCS: TownNPC[] = [
   {
     id: 'npc_officer_kemi',
     name: 'Officer Kemi',
-    position: [7.2, 0, -5.8],
-    rotationY: -0.8,
+    position: [3.0, 0, 16.5],
+    rotationY: -0.5,
     actionScreen: 'election_sim',
     appearance: {
       skinColor: '#60351f',
@@ -203,8 +203,8 @@ export const TOWN_NPCS: TownNPC[] = [
   {
     id: 'npc_seyi',
     name: 'Seyi',
-    position: [-8.0, 0, 2.2],
-    rotationY: 1.4,
+    position: [-11.5, 0, 3.2],
+    rotationY: 1.2,
     actionScreen: 'academy',
     academyCategory: 'misinformation',
     appearance: {
@@ -235,8 +235,8 @@ export const TOWN_NPCS: TownNPC[] = [
   {
     id: 'npc_baba_mapo',
     name: 'Baba Mapo',
-    position: [0.2, 0, -8.8],
-    rotationY: 0,
+    position: [10.5, 0, 10.8],
+    rotationY: -2.4,
     actionScreen: 'academy',
     academyCategory: 'governance',
     appearance: {
@@ -267,8 +267,8 @@ export const TOWN_NPCS: TownNPC[] = [
   {
     id: 'npc_tobi_micra',
     name: 'Tobi (Micra)',
-    position: [2.4, 0, 2.3],
-    rotationY: -0.6,
+    position: [3.2, 0, 3.2],
+    rotationY: -0.7,
     appearance: {
       skinColor: '#633721',
       outfitColor: '#eab308',

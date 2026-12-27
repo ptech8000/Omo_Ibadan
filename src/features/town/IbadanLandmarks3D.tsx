@@ -726,13 +726,45 @@ export function IbadanBrownRoofCluster({
   );
 }
 
-/** Animated Ibadan Micra Taxi (Yellow & Maroon) cruising the main avenue */
+const ROUNDABOUT_R = 3.12;
+
+/**
+ * Computes realistic vehicle position & heading along an Ibadan boulevard,
+ * smoothly curving around the central Mokola Roundabout (r = 3.12)
+ * so cars NEVER drive through the roundabout monument island.
+ */
+function sampleBoulevardWithRoundabout(
+  s: number,
+  axis: 'x' | 'z',
+  laneOffset: number,
+  speedSign: number
+): { x: number; z: number; rotY: number } {
+  const entryDist = Math.sqrt(
+    Math.max(0.1, ROUNDABOUT_R * ROUNDABOUT_R - laneOffset * laneOffset)
+  );
+  const side = laneOffset >= 0 ? 1 : -1;
+
+  const evalPos = (u: number): [number, number] => {
+    if (Math.abs(u) >= entryDist) {
+      return axis === 'x' ? [u, laneOffset] : [laneOffset, u];
+    }
+    const arcCoord = side * Math.sqrt(Math.max(0, ROUNDABOUT_R * ROUNDABOUT_R - u * u));
+    return axis === 'x' ? [u, arcCoord] : [arcCoord, u];
+  };
+
+  const [x, z] = evalPos(s);
+  const [nx, nz] = evalPos(s + speedSign * 0.15);
+  const rotY = Math.atan2(nx - x, nz - z);
+  return { x, z, rotY };
+}
+
+/** Animated Ibadan Micra Taxi (Yellow & Maroon) curving naturally around the roundabout */
 export function IbadanMicraTaxi({
   id,
   axis,
   laneOffset,
   speed = 3.6,
-  range = 14,
+  range = 19,
   vehiclesRef
 }: {
   id: string;
@@ -752,20 +784,19 @@ export function IbadanMicraTaxi({
     if (posRef.current > range) posRef.current = -range;
     if (posRef.current < -range) posRef.current = range;
 
-    const vx = axis === 'x' ? posRef.current : laneOffset;
-    const vz = axis === 'x' ? laneOffset : posRef.current;
+    const { x: vx, z: vz, rotY } = sampleBoulevardWithRoundabout(
+      posRef.current,
+      axis,
+      laneOffset,
+      speed >= 0 ? 1 : -1
+    );
 
-    if (axis === 'x') {
-      g.position.set(vx, 0, vz);
-      g.rotation.y = speed > 0 ? Math.PI / 2 : -Math.PI / 2;
-    } else {
-      g.position.set(vx, 0, vz);
-      g.rotation.y = speed > 0 ? 0 : Math.PI;
-    }
+    g.position.set(vx, 0.09, vz);
+    g.rotation.y = rotY;
 
     if (vehiclesRef?.current) {
-      const halfW = axis === 'x' ? 0.92 : 0.56;
-      const halfD = axis === 'x' ? 0.56 : 0.92;
+      const halfW = 0.72;
+      const halfD = 0.72;
       const existing = vehiclesRef.current.find((v) => v.id === id);
       if (existing) {
         existing.x = vx;
@@ -811,13 +842,13 @@ export function IbadanMicraTaxi({
   );
 }
 
-/** Animated Yellow Keke Napep tricycle */
+/** Animated Yellow Keke Napep tricycle curving naturally around the roundabout */
 export function KekeNapep({
   id,
   axis,
   laneOffset,
   speed = -2.8,
-  range = 13,
+  range = 18,
   vehiclesRef
 }: {
   id: string;
@@ -837,20 +868,19 @@ export function KekeNapep({
     if (posRef.current > range) posRef.current = -range;
     if (posRef.current < -range) posRef.current = range;
 
-    const vx = axis === 'x' ? posRef.current : laneOffset;
-    const vz = axis === 'x' ? laneOffset : posRef.current;
+    const { x: vx, z: vz, rotY } = sampleBoulevardWithRoundabout(
+      posRef.current,
+      axis,
+      laneOffset,
+      speed >= 0 ? 1 : -1
+    );
 
-    if (axis === 'x') {
-      g.position.set(vx, 0, vz);
-      g.rotation.y = speed > 0 ? Math.PI / 2 : -Math.PI / 2;
-    } else {
-      g.position.set(vx, 0, vz);
-      g.rotation.y = speed > 0 ? 0 : Math.PI;
-    }
+    g.position.set(vx, 0.09, vz);
+    g.rotation.y = rotY;
 
     if (vehiclesRef?.current) {
-      const halfW = axis === 'x' ? 0.7 : 0.48;
-      const halfD = axis === 'x' ? 0.48 : 0.7;
+      const halfW = 0.6;
+      const halfD = 0.6;
       const existing = vehiclesRef.current.find((v) => v.id === id);
       if (existing) {
         existing.x = vx;

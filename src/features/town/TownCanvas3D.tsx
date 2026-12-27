@@ -24,7 +24,9 @@ import {
 } from './IbadanSkyAndWeather3D';
 import { IbadanRoadsAndTerrain3D } from './IbadanRoadsAndTerrain3D';
 import {
+  BROWN_ROOF_POSITIONS,
   resolvePlayerCollisions,
+  TREE_POSITIONS,
   type LiveVehicleCollider
 } from './collision';
 
@@ -335,21 +337,20 @@ export function TownCanvas3D({
           />
         ))}
 
-        {/* Signature Ibadan Brown-Roof Neighborhood Clusters */}
-        <IbadanBrownRoofCluster position={[-15.5, 0, -5.0]} rotationY={0.3} isNight={isNight} />
-        <IbadanBrownRoofCluster position={[15.5, 0, -4.5]} rotationY={-0.4} isNight={isNight} />
-        <IbadanBrownRoofCluster position={[-15.0, 0, 7.5]} rotationY={0.8} isNight={isNight} />
-        <IbadanBrownRoofCluster position={[15.2, 0, 7.2]} rotationY={-0.7} isNight={isNight} />
-        <IbadanBrownRoofCluster position={[-5.5, 0, -15.5]} rotationY={0.1} isNight={isNight} />
-        <IbadanBrownRoofCluster position={[5.8, 0, -15.5]} rotationY={-0.2} isNight={isNight} />
+        {/* Signature Ibadan Brown-Roof Neighborhood Clusters (Zero Overlap) */}
+        {BROWN_ROOF_POSITIONS.map((pos, idx) => (
+          <IbadanBrownRoofCluster
+            key={idx}
+            position={pos}
+            rotationY={idx % 2 === 0 ? 0.3 : -0.35}
+            isNight={isNight}
+          />
+        ))}
 
-        {/* Trees around Ibadan */}
-        <StylizedTree position={[-5.2, 0, -4.5]} />
-        <StylizedTree position={[5.2, 0, -4.2]} />
-        <StylizedTree position={[-5.5, 0, 5.4]} />
-        <StylizedTree position={[5.4, 0, 5.2]} />
-        <StylizedTree position={[-4.5, 0, 12.8]} />
-        <StylizedTree position={[4.5, 0, 12.8]} />
+        {/* Trees around Ibadan (Synced with Collision Engine) */}
+        {TREE_POSITIONS.map((pos, idx) => (
+          <StylizedTree key={idx} position={pos} />
+        ))}
 
         <OrbitControls
           ref={controlsRef}
