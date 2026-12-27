@@ -60,20 +60,23 @@ export async function initializeOfflineData(): Promise<LocalProfile> {
   const existingProfile = await db.profile.get('local_guest');
   const now = new Date().toISOString();
 
-  const profile: LocalProfile = existingProfile ?? {
-    id: 'local_guest',
-    display_name: 'Civic Learner',
-    preferred_language: 'en',
-    graphics_mode: 'auto',
-    onboarding_completed: false,
-    civic_xp: 0,
-    civic_level: 1,
-    competitive_points: 0,
-    created_at: now,
-    updated_at: now
-  };
+  const profile: LocalProfile = existingProfile
+    ? { ...existingProfile, avatar_id: existingProfile.avatar_id || 'avatar_ada' }
+    : {
+        id: 'local_guest',
+        display_name: 'Civic Learner',
+        avatar_id: 'avatar_ada',
+        preferred_language: 'en',
+        graphics_mode: 'auto',
+        onboarding_completed: false,
+        civic_xp: 0,
+        civic_level: 1,
+        competitive_points: 0,
+        created_at: now,
+        updated_at: now
+      };
 
-  if (!existingProfile) {
+  if (!existingProfile || !existingProfile.avatar_id) {
     await db.profile.put(profile);
   }
 

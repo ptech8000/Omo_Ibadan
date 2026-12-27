@@ -74,6 +74,7 @@ function createEventId(): string {
 
 export async function updateProfileSettings(updates: {
   display_name?: string;
+  avatar_id?: string;
   preferred_language?: LanguageCode;
   graphics_mode?: GraphicsMode;
   onboarding_completed?: boolean;

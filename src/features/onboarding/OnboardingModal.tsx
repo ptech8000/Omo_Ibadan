@@ -1,22 +1,27 @@
 import { useState } from 'react';
-import { Globe, Cpu, ArrowRight, ShieldCheck } from 'lucide-react';
+import { Globe, Cpu, ArrowRight, ShieldCheck, Users } from 'lucide-react';
 import type { GraphicsMode, LanguageCode } from '../../types/domain';
 import { t } from '../../i18n/strings';
 import { updateProfileSettings } from '../../db/repositories/progressRepository';
+import { PLAYABLE_AVATARS } from '../../data/characters';
+import { CharacterPortrait } from '../../components/characters/CharacterPortrait';
 
 interface OnboardingModalProps {
   initialLanguage: LanguageCode;
   initialGraphics: GraphicsMode;
+  initialAvatarId: string;
   onComplete: () => void;
 }
 
 export function OnboardingModal({
   initialLanguage,
   initialGraphics,
+  initialAvatarId,
   onComplete
 }: OnboardingModalProps) {
   const [lang, setLang] = useState<LanguageCode>(initialLanguage);
   const [graphics, setGraphics] = useState<GraphicsMode>(initialGraphics);
+  const [avatarId, setAvatarId] = useState<string>(initialAvatarId);
   const [saving, setSaving] = useState(false);
 
   const handleStart = async () => {
@@ -24,6 +29,7 @@ export function OnboardingModal({
     await updateProfileSettings({
       preferred_language: lang,
       graphics_mode: graphics,
+      avatar_id: avatarId,
       onboarding_completed: true
     });
     setSaving(false);
@@ -31,8 +37,8 @@ export function OnboardingModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/90 p-4 backdrop-blur-md">
-      <div className="w-full max-w-lg overflow-hidden rounded-3xl border border-emerald-500/30 bg-slate-900 shadow-2xl">
+    <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-slate-950/90 p-4 backdrop-blur-md">
+      <div className="my-auto w-full max-w-lg overflow-hidden rounded-3xl border border-emerald-500/30 bg-slate-900 shadow-2xl">
         {/* Header with subtle Nigerian green-white-green accent bar */}
         <div className="flex h-2 w-full">
           <div className="flex-1 bg-emerald-600" />
@@ -77,6 +83,34 @@ export function OnboardingModal({
                 >
                   <div className="font-semibold">{opt.label}</div>
                   <div className="text-xs text-slate-400">{opt.sub}</div>
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Character Avatar Picker */}
+          <div className="space-y-2.5">
+            <label className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-400">
+              <Users className="h-4 w-4 text-emerald-400" />
+              {lang === 'en' ? 'Choose your character' : 'Choose your character'}
+            </label>
+            <div className="grid grid-cols-2 gap-2.5">
+              {PLAYABLE_AVATARS.map((av) => (
+                <button
+                  key={av.id}
+                  type="button"
+                  onClick={() => setAvatarId(av.id)}
+                  className={`flex items-center gap-2.5 rounded-2xl border p-2.5 text-left transition ${
+                    avatarId === av.id
+                      ? 'border-emerald-400 bg-emerald-500/15 text-white ring-1 ring-emerald-400'
+                      : 'border-slate-700 bg-slate-800/60 text-slate-300 hover:border-slate-600'
+                  }`}
+                >
+                  <CharacterPortrait appearance={av.appearance} size="sm" />
+                  <div className="min-w-0">
+                    <div className="truncate text-sm font-bold">{av.name}</div>
+                    <div className="truncate text-[11px] text-slate-400">{av.vibe[lang]}</div>
+                  </div>
                 </button>
               ))}
             </div>

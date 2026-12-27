@@ -75,7 +75,8 @@ export function App() {
         <OnboardingModal
           initialLanguage={profile.preferred_language}
           initialGraphics={profile.graphics_mode}
-          onComplete={() => setScreen('home')}
+          initialAvatarId={profile.avatar_id}
+          onComplete={() => setScreen('town')}
         />
       )}
 
@@ -156,6 +157,8 @@ export function App() {
           <UnityTownView
             lang={lang}
             graphicsMode={profile.graphics_mode}
+            avatarId={profile.avatar_id}
+            playerName={profile.display_name}
             onNavigate={setScreen}
           />
         )}

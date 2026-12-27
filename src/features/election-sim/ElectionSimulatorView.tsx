@@ -11,6 +11,8 @@ import type { LanguageCode, MissionRecord } from '../../types/domain';
 import { t } from '../../i18n/strings';
 import { recordMissionCompletion } from '../../db/repositories/progressRepository';
 import { DisclaimerBanner } from '../../components/disclaimer/DisclaimerBanner';
+import { TOWN_NPCS } from '../../data/characters';
+import { CharacterPortrait } from '../../components/characters/CharacterPortrait';
 
 interface ElectionSimulatorViewProps {
   lang: LanguageCode;
@@ -146,8 +148,16 @@ export function ElectionSimulatorView({ lang, mission }: ElectionSimulatorViewPr
       </div>
 
       <div className="rounded-3xl border border-slate-800 bg-slate-900 p-5 sm:p-6">
-        <div className="inline-flex items-center gap-2 rounded-full bg-amber-500/10 px-3 py-1 text-xs font-semibold text-amber-300">
-          <span>{stepPayload.speaker}</span>
+        <div className="flex items-center gap-3">
+          <CharacterPortrait
+            appearance={
+              (stepIdx === 0 ? TOWN_NPCS[0] : TOWN_NPCS[2]).appearance
+            }
+            size="md"
+          />
+          <div className="inline-flex items-center gap-2 rounded-full bg-amber-500/10 px-3 py-1 text-xs font-semibold text-amber-300">
+            <span>{stepPayload.speaker}</span>
+          </div>
         </div>
 
         <p className="mt-3 text-base font-semibold leading-relaxed text-white sm:text-lg">

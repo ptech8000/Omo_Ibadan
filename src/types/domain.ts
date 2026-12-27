@@ -77,6 +77,7 @@ export interface MissionRecord {
 export interface LocalProfile {
   id: string; // 'local_guest' until upgraded
   display_name: string;
+  avatar_id: string;
   preferred_language: LanguageCode;
   graphics_mode: GraphicsMode;
   onboarding_completed: boolean;

@@ -12,6 +12,8 @@ import {
   updateProfileSettings
 } from '../../db/repositories/progressRepository';
 import { t } from '../../i18n/strings';
+import { PLAYABLE_AVATARS } from '../../data/characters';
+import { CharacterPortrait } from '../../components/characters/CharacterPortrait';
 
 interface ProfileViewProps {
   profile: LocalProfile;
@@ -114,6 +116,29 @@ export function ProfileView({
       {/* Settings */}
       <section className="space-y-4 rounded-3xl border border-slate-800 bg-slate-900 p-5">
         <h3 className="text-base font-bold text-white">{t(lang, 'settingsTitle')}</h3>
+
+        <div className="space-y-2">
+          <label className="text-xs font-semibold text-slate-400">
+            {lang === 'en' ? 'Your Character Avatar' : 'Your Character Avatar'}
+          </label>
+          <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+            {PLAYABLE_AVATARS.map((av) => (
+              <button
+                key={av.id}
+                type="button"
+                onClick={() => updateProfileSettings({ avatar_id: av.id })}
+                className={`flex flex-col items-center gap-2 rounded-2xl border p-3 text-center transition ${
+                  profile.avatar_id === av.id
+                    ? 'border-emerald-400 bg-emerald-500/15 text-white ring-1 ring-emerald-400'
+                    : 'border-slate-700 bg-slate-950 text-slate-400 hover:border-slate-600'
+                }`}
+              >
+                <CharacterPortrait appearance={av.appearance} size="md" />
+                <div className="text-xs font-bold">{av.name}</div>
+              </button>
+            ))}
+          </div>
+        </div>
 
         <div className="space-y-2">
           <label className="text-xs font-semibold text-slate-400">

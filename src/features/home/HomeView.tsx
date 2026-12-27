@@ -3,6 +3,8 @@ import type { AppScreen, LocalProfile, ProgressRecord } from '../../types/domain
 import { CIVIC_LEVELS } from '../../db/dexie';
 import { t } from '../../i18n/strings';
 import { DisclaimerBanner } from '../../components/disclaimer/DisclaimerBanner';
+import { getAvatarById } from '../../data/characters';
+import { CharacterPortrait } from '../../components/characters/CharacterPortrait';
 
 interface HomeViewProps {
   profile: LocalProfile;
@@ -44,14 +46,17 @@ export function HomeView({
       {/* Hero Civic Level Card */}
       <div className="relative overflow-hidden rounded-3xl border border-emerald-500/25 bg-gradient-to-br from-emerald-950 via-slate-900 to-slate-950 p-5 sm:p-6">
         <div className="flex flex-wrap items-start justify-between gap-4">
-          <div className="space-y-1">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/15 px-3 py-1 text-xs font-semibold text-emerald-300">
-              <Sparkles className="h-3.5 w-3.5" />
-              {t(lang, 'level')} {profile.civic_level} — {currentTier[lang]}
-            </span>
-            <h2 className="text-2xl font-bold text-white">
-              {lang === 'en' ? `Welcome back, ${profile.display_name}` : `How far, ${profile.display_name}`}
-            </h2>
+          <div className="flex items-center gap-3.5">
+            <CharacterPortrait appearance={getAvatarById(profile.avatar_id).appearance} size="lg" />
+            <div className="space-y-1">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/15 px-3 py-1 text-xs font-semibold text-emerald-300">
+                <Sparkles className="h-3.5 w-3.5" />
+                {t(lang, 'level')} {profile.civic_level} — {currentTier[lang]}
+              </span>
+              <h2 className="text-2xl font-bold text-white">
+                {lang === 'en' ? `Welcome back, ${profile.display_name}` : `How far, ${profile.display_name}`}
+              </h2>
+            </div>
           </div>
 
           <div className="rounded-2xl border border-emerald-500/20 bg-slate-950/60 px-4 py-2 text-right">
