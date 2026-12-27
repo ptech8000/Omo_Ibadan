@@ -69,6 +69,7 @@ import {
   RealLifeScenarioView,
   UchHospitalView
 } from './features/life/SurvivalModals';
+import { CivicArenaView } from './features/arena/CivicArenaView';
 
 const TownCanvas3D = lazy(() =>
   import('./features/town/TownCanvas3D').then((m) => ({ default: m.TownCanvas3D }))
@@ -112,7 +113,8 @@ type ActiveModal =
   | { type: 'uch_hospital' }
   | { type: 'life_scenario'; scenarioId?: string; isNatural?: boolean }
   | { type: 'shopping_mall' }
-  | { type: 'first_health' };
+  | { type: 'first_health' }
+  | { type: 'civic_arena' };
 
 function formatGameClock(totalMinutes: number): string {
   const mins = Math.floor(totalMinutes) % 1440;
@@ -306,7 +308,8 @@ export function App() {
       bldg.targetScreen === 'uch_hospital' ||
       bldg.targetScreen === 'life_scenario' ||
       bldg.targetScreen === 'shopping_mall' ||
-      bldg.targetScreen === 'first_health'
+      bldg.targetScreen === 'first_health' ||
+      bldg.targetScreen === 'civic_arena'
     ) {
       setActiveModal({ type: bldg.targetScreen });
     }
@@ -912,6 +915,7 @@ export function App() {
                   {activeModal.type === 'life_scenario' && 'Ibadan Real-Life Street Scenario'}
                   {activeModal.type === 'shopping_mall' && 'Ibadan Malls — Shoprite, FoodCo, Ventura & Osuntokun'}
                   {activeModal.type === 'first_health' && 'First Health Dynamic Synergy Wellness'}
+                  {activeModal.type === 'civic_arena' && 'Adamasingba Stadium — Timed Civic Blitz Arena'}
                   {activeModal.type === 'profile' && 'Agodi Civic Profile & Avatar'}
                   {activeModal.type === 'help' && "Bower's Tower — Official Sources & Neutrality"}
                 </span>
@@ -997,6 +1001,9 @@ export function App() {
               )}
               {activeModal.type === 'first_health' && (
                 <FirstHealthSynergyView profile={profile} onToast={showToast} />
+              )}
+              {activeModal.type === 'civic_arena' && (
+                <CivicArenaView lang={lang} questions={questions} onToast={showToast} />
               )}
               {activeModal.type === 'profile' && (
                 <ProfileView

@@ -625,6 +625,32 @@ export async function cookHomeMeal(): Promise<{ ok: boolean; reason?: string }> 
   return { ok: true };
 }
 
+/** Record Adamasingba Stadium Timed Civic Blitz Arena result (awards Naira, XP, and Arena Points) */
+export async function recordArenaBlitzCompletion(params: {
+  arenaScore: number;
+  correctCount: number;
+  totalCount: number;
+}): Promise<{ nairaEarned: number; xpEarned: number }> {
+  const profile = await db.profile.get('local_guest');
+  const synergy = profile && hasPeakHealthSynergy(profile) ? 1.25 : 1.0;
+  const nairaEarned = Math.round((params.correctCount * 2500 + Math.floor(params.arenaScore * 8)) * synergy);
+  const xpEarned = Math.round((params.correctCount * 15 + 30) * synergy);
+
+  if (profile) {
+    const nextXp = profile.civic_xp + xpEarned;
+    await db.profile.put({
+      ...profile,
+      naira: profile.naira + nairaEarned,
+      civic_xp: nextXp,
+      civic_level: computeCivicLevel(nextXp),
+      competitive_points: (profile.competitive_points ?? 0) + params.arenaScore,
+      updated_at: new Date().toISOString()
+    });
+  }
+
+  return { nairaEarned, xpEarned };
+}
+
 /** Gentle natural time-of-day, passive needs, & Dynamic Health Synergy drain tick */
 export async function applyNaturalLifeTick(params: {
   timeSlot: TimeSlot;

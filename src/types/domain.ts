@@ -151,4 +151,5 @@ export type AppScreen =
   | 'uch_hospital'
   | 'life_scenario'
   | 'shopping_mall'
-  | 'first_health';
+  | 'first_health'
+  | 'civic_arena';

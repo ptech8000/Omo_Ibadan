@@ -2,7 +2,7 @@
   "pack": {
     "id": "pack_core_v1",
     "module": "academy",
-    "version": 1,
+    "version": 2,
     "languages": ["en", "pcm"]
   },
   "sources": [
@@ -507,6 +507,126 @@
             "To make law, approve public budget, and check how executive dey spend money"
           ],
           "explanation": "Lawmakers dey represent their people by making laws, checking budget before dem approve am, and doing oversight on ministries."
+        }
+      }
+    },
+    {
+      "id": "q_dem_005",
+      "category": "democracy",
+      "difficulty": 2,
+      "question_type": "single_choice",
+      "correct_option": 1,
+      "source_id": "src_constitution_1999",
+      "translations": {
+        "en": {
+          "prompt": "What does 'peaceful assembly' mean under Nigeria's constitutional rights?",
+          "options": [
+            "Blocking ambulances and destroying public property",
+            "Citizens gathering peacefully to express views without violence or intimidation",
+            "Forcing others to join your political group",
+            "Holding meetings only during elections"
+          ],
+          "explanation": "Peaceful assembly allows citizens to meet and share civic ideas lawfully while respecting public safety and other citizens' rights."
+        },
+        "pcm": {
+          "prompt": "Wetin 'peaceful assembly' mean under Nigerian constitution?",
+          "options": [
+            "To block ambulance and break public property",
+            "Citizens gather peacefully talk their mind without fight or violence",
+            "To force people join your group",
+            "To hold meeting only during election"
+          ],
+          "explanation": "Peaceful assembly give citizens right to gather calmly express their views without violence."
+        }
+      }
+    },
+    {
+      "id": "q_elec_005",
+      "category": "electoral_process",
+      "difficulty": 2,
+      "question_type": "single_choice",
+      "correct_option": 0,
+      "source_id": "src_inec_voter_guide",
+      "translations": {
+        "en": {
+          "prompt": "Can someone else use your Permanent Voter's Card (PVC) to vote on your behalf?",
+          "options": [
+            "No — voting is strictly personal and verified by your own biometrics",
+            "Yes, if they are your sibling",
+            "Yes, with a handwritten note",
+            "Yes, if you are traveling"
+          ],
+          "explanation": "No proxy voting is allowed. Only the registered voter whose biometrics match the PVC can be accredited to vote."
+        },
+        "pcm": {
+          "prompt": "Another person fit carry your PVC go vote for you?",
+          "options": [
+            "No — voting na personal matter and biometric machine must verify you",
+            "Yes, if na your brother or sister",
+            "Yes, if you write paper sign am",
+            "Yes, if you travel"
+          ],
+          "explanation": "Nobody fit vote for another person. Only di real owner of di PVC fit pass biometric accreditation."
+        }
+      }
+    },
+    {
+      "id": "q_mis_005",
+      "category": "misinformation",
+      "difficulty": 2,
+      "question_type": "fact_check",
+      "correct_option": 2,
+      "source_id": "src_fact_check_guide",
+      "translations": {
+        "en": {
+          "prompt": "An AI-generated voice note claiming an election has been cancelled is circulating in community chats. What is the safest check?",
+          "options": [
+            "Trust it because the voice sounds familiar",
+            "Forward it to 10 groups to warn them",
+            "Cross-check directly on INEC's official website and verified public broadcasts",
+            "Stay home without checking"
+          ],
+          "explanation": "Voice cloning and deepfakes can mimic public figures. Always confirm major electoral announcements directly from official sources."
+        },
+        "pcm": {
+          "prompt": "One AI voice note dey circulate say dem cancel election. Wetin be di safest check?",
+          "options": [
+            "Believe am because di voice sound familiar",
+            "Forward am to 10 groups sharp sharp",
+            "Confirm directly for official INEC website and trusted news stations",
+            "Just sit down for house without checking"
+          ],
+          "explanation": "AI fit copy anybody voice now. Always confirm big election news from official INEC channels first."
+        }
+      }
+    },
+    {
+      "id": "q_gov_005",
+      "category": "governance",
+      "difficulty": 2,
+      "question_type": "single_choice",
+      "correct_option": 1,
+      "source_id": "src_civic_governance",
+      "translations": {
+        "en": {
+          "prompt": "Why do citizens benefit from attending local community town hall meetings?",
+          "options": [
+            "To receive illegal cash gifts",
+            "To voice community priorities like drainage, clinics, and schools directly to representatives",
+            "Because attendance is mandatory by law",
+            "To replace official court rulings"
+          ],
+          "explanation": "Town halls give residents a direct channel to share local needs—like road repairs, water, and clinics—and track commitments."
+        },
+        "pcm": {
+          "prompt": "Why e good make citizens dey attend community town hall meetings?",
+          "options": [
+            "To collect illegal dash",
+            "To tell leaders community needs like gutter, hospital, and school directly",
+            "Because police go arrest you if you no go",
+            "To replace court judgment"
+          ],
+          "explanation": "Town hall meeting give community direct voice to talk about roads, clinics, and schools and follow up on promises."
         }
       }
     }

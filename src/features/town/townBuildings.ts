@@ -113,20 +113,20 @@ export const TOWN_BUILDINGS: TownBuilding[] = [
     walkPoint: [-4.2, 4.4],
     color: '#f43f5e',
     roofColor: '#881337',
-    unlocked: false,
-    phaseBadge: 'phase4',
+    unlocked: true,
+    targetScreen: 'civic_arena',
     translations: {
       en: {
         name: 'Adamasingba Stadium',
         area: 'Lekan Salami Arena',
-        subtitle: 'Multiplayer Civic Quiz Tournaments',
-        cta: 'Phase 4'
+        subtitle: 'Timed Civic Blitz Arena — Speed & Streak Bonus (+₦25,000)',
+        cta: 'Enter Civic Arena'
       },
       pcm: {
         name: 'Adamasingba Stadium',
         area: 'Lekan Salami Arena',
-        subtitle: 'Multiplayer Civic Quiz Competition',
-        cta: 'Phase 4'
+        subtitle: 'Fast-Fast Civic Arena — Speed & Streak Bonus (+₦25,000)',
+        cta: 'Enter Civic Arena'
       }
     }
   },
