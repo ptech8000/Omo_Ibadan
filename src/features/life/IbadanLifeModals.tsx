@@ -43,8 +43,9 @@ interface FeedbackProps {
 /** 1. PLAYER HOME — Sleep, Pay Rent, & Buy Houses in Ibadan */
 export function MyHomeView({
   profile,
-  onToast
-}: { profile: LocalProfile } & FeedbackProps) {
+  onToast,
+  onEnter3DRoom
+}: { profile: LocalProfile; onEnter3DRoom?: () => void } & FeedbackProps) {
   const lang = profile.preferred_language;
   const currentHome = getHomeById(profile.home_id);
   const rentDueNow = profile.is_renting && profile.day_number >= profile.rent_due_day;
@@ -106,6 +107,16 @@ export function MyHomeView({
         </div>
 
         <div className="mt-4 flex flex-wrap gap-2.5">
+          {onEnter3DRoom && (
+            <button
+              type="button"
+              onClick={onEnter3DRoom}
+              className="inline-flex items-center gap-2 rounded-xl bg-teal-400 px-4 py-2.5 text-xs font-extrabold text-slate-950 hover:bg-teal-300"
+            >
+              <Home className="h-4 w-4" />
+              <span>Walk Inside 3D Room (TV, Bath, Bed)</span>
+            </button>
+          )}
           <button
             type="button"
             onClick={handleSleep}

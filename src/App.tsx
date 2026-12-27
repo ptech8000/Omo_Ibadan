@@ -40,11 +40,16 @@ import { getAvatarById, TOWN_NPCS, type TownNPC } from './data/characters';
 import { CharacterPortrait } from './components/characters/CharacterPortrait';
 import {
   applyNaturalLifeTick,
-  updateProfileSettings
+  cookHomeMeal,
+  sleepAtHome,
+  takeHomeShower,
+  updateProfileSettings,
+  watchHomeTv
 } from './db/repositories/progressRepository';
 import type { DpadVector } from './features/town/TownCanvas3D';
 import type { IbadanWeather } from './features/town/IbadanSkyAndWeather3D';
 import { IbadanMiniMap } from './features/town/IbadanMiniMap';
+import type { RoomInteractableId } from './features/town/HomeInterior3D';
 import { formatNaira, getCarById, hasPeakHealthSynergy, IBADAN_LIVE_EVENTS } from './data/ibadanLife';
 import {
   AutoMartView,
@@ -63,6 +68,9 @@ import {
 
 const TownCanvas3D = lazy(() =>
   import('./features/town/TownCanvas3D').then((m) => ({ default: m.TownCanvas3D }))
+);
+const HomeInterior3D = lazy(() =>
+  import('./features/town/HomeInterior3D').then((m) => ({ default: m.HomeInterior3D }))
 );
 
 class WebGLErrorBoundary extends Component<
@@ -151,6 +159,7 @@ export function App() {
   gameMinutesRef.current = gameMinutes;
   weatherRef.current = weather;
   const [activeModal, setActiveModal] = useState<ActiveModal>(null);
+  const [isInsideHome, setIsInsideHome] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
 
   useEffect(() => {
@@ -269,6 +278,12 @@ export function App() {
 
   const openBuildingAction = (bldg: TownBuilding) => {
     if (!bldg.unlocked || !bldg.targetScreen) return;
+    if (bldg.landmarkType === 'player_home' && shouldUse3D) {
+      setIsInsideHome(true);
+      setActiveModal(null);
+      showToast('Welcome inside your Ibadan home! Tap TV, Bed, Kitchen, or Bathroom.');
+      return;
+    }
     if (bldg.targetScreen === 'academy') {
       setActiveModal({ type: 'academy', category: bldg.academyCategory });
     } else if (
@@ -295,6 +310,44 @@ export function App() {
       setActiveModal({ type: 'academy', category: npc.academyCategory });
     } else if (npc.actionScreen === 'election_sim') {
       setActiveModal({ type: 'election_sim' });
+    }
+  };
+
+  const handleRoomInteract = async (item: RoomInteractableId) => {
+    if (item === 'exit_door') {
+      setIsInsideHome(false);
+      showToast('Stepped outside into 3D Ibadan!');
+      return;
+    }
+    if (item === 'tv') {
+      await watchHomeTv();
+      showToast('Watched Ibadan Civic TV! +15 Energy, +15 Civic XP.');
+      return;
+    }
+    if (item === 'bathroom') {
+      await takeHomeShower();
+      showToast('Refreshing shower in your bathroom! +20 Health, +20 Energy.');
+      return;
+    }
+    if (item === 'kitchen') {
+      const res = await cookHomeMeal();
+      if (!res.ok) {
+        showToast(res.reason ?? 'Need ₦1,000 to cook at home.');
+      } else {
+        showToast('Cooked a warm meal in your kitchen! +45 Hunger, +20 Energy.');
+      }
+      return;
+    }
+    if (item === 'bed') {
+      const res = await sleepAtHome();
+      if (res.ok) {
+        setGameMinutes(420);
+        showToast(
+          res.rentOverdue
+            ? `Good morning! Day ${profile.day_number + 1} — Energy restored, rent is due!`
+            : `Good morning! Day ${profile.day_number + 1} in Ibadan — Energy restored!`
+        );
+      }
     }
   };
 
@@ -353,52 +406,75 @@ export function App() {
         </div>
       )}
 
-      {/* FULL-VIEWPORT 3D IBADAN WORLD */}
+      {/* FULL-VIEWPORT 3D IBADAN WORLD OR 3D HOUSE INTERIOR */}
       <div className="absolute inset-0">
         {shouldUse3D ? (
-          <WebGLErrorBoundary
-            fallback={
-              <div className="h-full overflow-y-auto px-4 pb-48 pt-36">
-                <TownMap2D
-                  lang={lang}
-                  selectedBuildingId={selectedBuilding?.id ?? null}
-                  selectedNpcId={selectedNpc?.id ?? null}
-                  onSelectBuilding={handleSelectLandmark}
-                  onSelectNpc={handleSelectNpc}
-                />
-              </div>
-            }
-          >
+          isInsideHome ? (
             <Suspense
               fallback={
                 <div className="flex h-full items-center justify-center bg-slate-950 text-sm font-semibold text-emerald-300">
-                  Loading 3D Ibadan City...
+                  Entering your Ibadan home...
                 </div>
               }
             >
-              <TownCanvas3D
-                lang={lang}
+              <HomeInterior3D
                 playerAvatar={playerAvatar}
                 playerName={profile.display_name}
-                playerHomeId={profile.home_id}
-                speedMultiplier={activeCar.walkSpeedMultiplier}
+                homeId={profile.home_id}
+                dpadVector={dpad}
                 showLabels={
                   activeModal === null &&
                   !profile.is_dead &&
                   profile.onboarding_completed
                 }
-                selectedBuildingId={selectedBuilding?.id ?? null}
-                selectedNpcId={selectedNpc?.id ?? null}
-                externalWalkTarget={walkTarget}
-                dpadVector={dpad}
-                gameMinutes={gameMinutes}
-                weather={weather}
-                onSelectBuilding={handleSelectLandmark}
-                onSelectNpc={handleSelectNpc}
-                onPlayerMove={setPlayerPos}
+                onInteract={handleRoomInteract}
               />
             </Suspense>
-          </WebGLErrorBoundary>
+          ) : (
+            <WebGLErrorBoundary
+              fallback={
+                <div className="h-full overflow-y-auto px-4 pb-48 pt-36">
+                  <TownMap2D
+                    lang={lang}
+                    selectedBuildingId={selectedBuilding?.id ?? null}
+                    selectedNpcId={selectedNpc?.id ?? null}
+                    onSelectBuilding={handleSelectLandmark}
+                    onSelectNpc={handleSelectNpc}
+                  />
+                </div>
+              }
+            >
+              <Suspense
+                fallback={
+                  <div className="flex h-full items-center justify-center bg-slate-950 text-sm font-semibold text-emerald-300">
+                    Loading 3D Ibadan City...
+                  </div>
+                }
+              >
+                <TownCanvas3D
+                  lang={lang}
+                  playerAvatar={playerAvatar}
+                  playerName={profile.display_name}
+                  playerHomeId={profile.home_id}
+                  speedMultiplier={activeCar.walkSpeedMultiplier}
+                  showLabels={
+                    activeModal === null &&
+                    !profile.is_dead &&
+                    profile.onboarding_completed
+                  }
+                  selectedBuildingId={selectedBuilding?.id ?? null}
+                  selectedNpcId={selectedNpc?.id ?? null}
+                  externalWalkTarget={walkTarget}
+                  dpadVector={dpad}
+                  gameMinutes={gameMinutes}
+                  weather={weather}
+                  onSelectBuilding={handleSelectLandmark}
+                  onSelectNpc={handleSelectNpc}
+                  onPlayerMove={setPlayerPos}
+                />
+              </Suspense>
+            </WebGLErrorBoundary>
+          )
         ) : (
           <div className="h-full overflow-y-auto px-4 pb-48 pt-36">
             <div className="mx-auto max-w-4xl">
@@ -587,27 +663,46 @@ export function App() {
             </div>
           </div>
 
-          {/* WHOLE-OF-IBADAN LANDMARK FAST-TRAVEL BAR */}
-          <div className="no-scrollbar pointer-events-auto flex items-center gap-1.5 overflow-x-auto pb-1">
-            {TOWN_BUILDINGS.map((bldg) => {
-              const active = selectedBuilding?.id === bldg.id;
-              return (
-                <button
-                  key={bldg.id}
-                  type="button"
-                  onClick={() => handleSelectLandmark(bldg)}
-                  className={`inline-flex shrink-0 items-center gap-1 rounded-full border px-3 py-1 text-[11px] font-bold backdrop-blur-md transition ${
-                    active
-                      ? 'border-emerald-300 bg-emerald-500 text-slate-950 shadow-lg'
-                      : 'border-slate-700/80 bg-slate-950/75 text-slate-200 hover:border-emerald-400/60'
-                  }`}
-                >
-                  <MapPin className="h-3 w-3" />
-                  <span>{bldg.translations[lang].name}</span>
-                </button>
-              );
-            })}
-          </div>
+          {/* WHOLE-OF-IBADAN LANDMARK FAST-TRAVEL BAR (or Indoor Room Bar) */}
+          {isInsideHome ? (
+            <div className="pointer-events-auto flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setIsInsideHome(false)}
+                className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400 bg-emerald-500 px-3.5 py-1 text-xs font-extrabold text-slate-950 shadow-lg hover:bg-emerald-400"
+              >
+                <span>← Step Outside to 3D Ibadan</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setActiveModal({ type: 'my_home' })}
+                className="inline-flex items-center gap-1.5 rounded-full border border-amber-400/60 bg-slate-950/85 px-3.5 py-1 text-xs font-bold text-amber-300 backdrop-blur-md hover:border-amber-300"
+              >
+                <span>Pay Rent / Buy Bigger House</span>
+              </button>
+            </div>
+          ) : (
+            <div className="no-scrollbar pointer-events-auto flex items-center gap-1.5 overflow-x-auto pb-1">
+              {TOWN_BUILDINGS.map((bldg) => {
+                const active = selectedBuilding?.id === bldg.id;
+                return (
+                  <button
+                    key={bldg.id}
+                    type="button"
+                    onClick={() => handleSelectLandmark(bldg)}
+                    className={`inline-flex shrink-0 items-center gap-1 rounded-full border px-3 py-1 text-[11px] font-bold backdrop-blur-md transition ${
+                      active
+                        ? 'border-emerald-300 bg-emerald-500 text-slate-950 shadow-lg'
+                        : 'border-slate-700/80 bg-slate-950/75 text-slate-200 hover:border-emerald-400/60'
+                    }`}
+                  >
+                    <MapPin className="h-3 w-3" />
+                    <span>{bldg.translations[lang].name}</span>
+                  </button>
+                );
+              })}
+            </div>
+          )}
         </div>
       </header>
 
@@ -658,8 +753,9 @@ export function App() {
             </div>
           )}
 
-          {/* Active NPC Dialogue or Landmark Card */}
-          <div className="pointer-events-auto min-w-0 flex-1 max-w-xl">
+          {/* Active NPC Dialogue or Landmark Card (hidden when inside 3D house) */}
+          {!isInsideHome && (
+            <div className="pointer-events-auto min-w-0 flex-1 max-w-xl">
             {selectedNpc && (
               <div className="rounded-3xl border border-amber-500/40 bg-slate-950/90 p-3.5 shadow-2xl backdrop-blur-md sm:p-4">
                 <div className="flex items-start gap-3">
@@ -740,10 +836,11 @@ export function App() {
                 </div>
               </div>
             )}
-          </div>
+            </div>
+          )}
 
           {/* Google-Maps-style Live Ibadan Radar Mini-Map */}
-          {shouldUse3D && (
+          {shouldUse3D && !isInsideHome && (
             <IbadanMiniMap
               lang={lang}
               playerPos={playerPos}
@@ -803,6 +900,15 @@ export function App() {
               {activeModal.type === 'my_home' && (
                 <MyHomeView
                   profile={profile}
+                  onEnter3DRoom={
+                    shouldUse3D
+                      ? () => {
+                          setActiveModal(null);
+                          setIsInsideHome(true);
+                          showToast('Welcome inside your 3D Ibadan home!');
+                        }
+                      : undefined
+                  }
                   onToast={(msg) => {
                     if (msg.startsWith('Good morning!')) {
                       setGameMinutes(420); // Natural 7:00 AM morning wake-up

@@ -580,6 +580,51 @@ export async function buyMallOrWellnessItem(itemId: string): Promise<{
   };
 }
 
+/** Take a refreshing shower in your Home Bathroom (+20 Health, +20 Energy) */
+export async function takeHomeShower(): Promise<{ ok: boolean }> {
+  const profile = await db.profile.get('local_guest');
+  if (!profile) return { ok: false };
+  await db.profile.put({
+    ...profile,
+    health: Math.min(100, (profile.health ?? 100) + 20),
+    energy: Math.min(100, profile.energy + 20),
+    updated_at: new Date().toISOString()
+  });
+  return { ok: true };
+}
+
+/** Watch Ibadan Civic TV in your Living Room (+15 Energy, +15 Civic XP) */
+export async function watchHomeTv(): Promise<{ ok: boolean }> {
+  const profile = await db.profile.get('local_guest');
+  if (!profile) return { ok: false };
+  const nextXp = profile.civic_xp + 15;
+  await db.profile.put({
+    ...profile,
+    energy: Math.min(100, profile.energy + 15),
+    civic_xp: nextXp,
+    civic_level: computeCivicLevel(nextXp),
+    updated_at: new Date().toISOString()
+  });
+  return { ok: true };
+}
+
+/** Cook a quick meal in your Home Kitchen (₦1,000 -> +45 Hunger, +20 Energy) */
+export async function cookHomeMeal(): Promise<{ ok: boolean; reason?: string }> {
+  const profile = await db.profile.get('local_guest');
+  if (!profile) return { ok: false, reason: 'No profile' };
+  if (profile.naira < 1000) {
+    return { ok: false, reason: 'You need ₦1,000 for home cooking ingredients.' };
+  }
+  await db.profile.put({
+    ...profile,
+    naira: profile.naira - 1000,
+    hunger: Math.min(100, profile.hunger + 45),
+    energy: Math.min(100, profile.energy + 20),
+    updated_at: new Date().toISOString()
+  });
+  return { ok: true };
+}
+
 /** Gentle natural time-of-day, passive needs, & Dynamic Health Synergy drain tick */
 export async function applyNaturalLifeTick(params: {
   timeSlot: TimeSlot;

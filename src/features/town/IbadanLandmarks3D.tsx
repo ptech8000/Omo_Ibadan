@@ -6,6 +6,7 @@ import type { Group } from 'three';
 import type { LanguageCode } from '../../types/domain';
 import type { TownBuilding } from './townBuildings';
 import type { LiveVehicleCollider } from './collision';
+import { CustomGlbOrFallback } from './CustomGlbModel';
 
 export function IbadanLandmarkMesh({
   building,
@@ -70,34 +71,58 @@ export function IbadanLandmarkMesh({
         </mesh>
       )}
 
-      {/* 1. COCOA HOUSE (Dugbe) — Iconic West African Skyscraper */}
+      {/* 1. COCOA HOUSE (Dugbe) — Real-Life Inspired 26-Story Skyscraper with Concrete Fins */}
       {building.landmarkType === 'cocoa_house' && (
-        <group>
-          <mesh position={[0, 0.45, 0]}>
-            <boxGeometry args={[2.9, 0.9, 2.3]} />
-            <meshLambertMaterial color="#d6d3d1" />
-          </mesh>
-          <mesh position={[0, 3.2, 0]}>
-            <boxGeometry args={[2.2, 5.2, 1.7]} />
-            <meshLambertMaterial color="#e7e5e4" />
-          </mesh>
-          {/* Iconic horizontal modernist ledges */}
-          {[1.3, 2.1, 2.9, 3.7, 4.5, 5.3].map((y) => (
-            <mesh key={y} position={[0, y, 0]}>
-              <boxGeometry args={[2.38, 0.14, 1.88]} />
-              <meshLambertMaterial color="#92400e" />
-            </mesh>
-          ))}
-          {/* Rooftop penthouse & mast */}
-          <mesh position={[0, 5.95, 0]}>
-            <boxGeometry args={[1.2, 0.4, 1.0]} />
-            <meshLambertMaterial color="#78350f" />
-          </mesh>
-          <mesh position={[0, 6.45, 0]}>
-            <cylinderGeometry args={[0.04, 0.06, 0.8, 6]} />
-            <meshLambertMaterial color="#f59e0b" />
-          </mesh>
-        </group>
+        <CustomGlbOrFallback
+          landmarkType="cocoa_house"
+          fallback={
+            <group>
+              {/* Dugbe podium base */}
+              <mesh position={[0, 0.5, 0]} castShadow receiveShadow>
+                <boxGeometry args={[3.2, 1.0, 2.5]} />
+                <meshStandardMaterial color="#d6d3d1" roughness={0.8} />
+              </mesh>
+              {/* Main slender high-rise shaft */}
+              <mesh position={[0, 3.6, 0]} castShadow receiveShadow>
+                <boxGeometry args={[2.25, 5.9, 1.65]} />
+                <meshStandardMaterial color="#f5f5f4" roughness={0.7} />
+              </mesh>
+              {/* Glowing office window bands */}
+              {[1.5, 2.2, 2.9, 3.6, 4.3, 5.0, 5.7].map((y) => (
+                <group key={y}>
+                  <mesh position={[0, y, 0]}>
+                    <boxGeometry args={[2.3, 0.32, 1.7]} />
+                    <meshStandardMaterial
+                      color={windowColor}
+                      emissive={windowEmissive}
+                      emissiveIntensity={windowEmissiveIntensity}
+                    />
+                  </mesh>
+                  <mesh position={[0, y - 0.24, 0]}>
+                    <boxGeometry args={[2.42, 0.12, 1.82]} />
+                    <meshStandardMaterial color="#92400e" />
+                  </mesh>
+                </group>
+              ))}
+              {/* Vertical modernist concrete fins */}
+              {[-0.85, 0, 0.85].map((x) => (
+                <mesh key={x} position={[x, 3.6, 0.86]} castShadow>
+                  <boxGeometry args={[0.14, 5.6, 0.12]} />
+                  <meshStandardMaterial color="#e7e5e4" />
+                </mesh>
+              ))}
+              {/* Rooftop penthouse & mast */}
+              <mesh position={[0, 6.75, 0]} castShadow>
+                <boxGeometry args={[1.35, 0.45, 1.05]} />
+                <meshStandardMaterial color="#78350f" />
+              </mesh>
+              <mesh position={[0, 7.35, 0]}>
+                <cylinderGeometry args={[0.04, 0.06, 0.9, 6]} />
+                <meshStandardMaterial color="#f59e0b" />
+              </mesh>
+            </group>
+          }
+        />
       )}
 
       {/* 2. MAPO HALL (Oja Oba Hill) — Hilltop Colonial Hall with White Pillars */}
@@ -229,27 +254,49 @@ export function IbadanLandmarkMesh({
         </group>
       )}
 
-      {/* 6. BOWER'S TOWER (Oke Are Hill) */}
+      {/* 6. BOWER'S TOWER (Oke Are Hill) — Real-Life Spiral Staircase Tower */}
       {building.landmarkType === 'bowers_tower' && (
-        <group>
-          <mesh position={[0, 0.45, 0]}>
-            <cylinderGeometry args={[2.1, 2.9, 0.9, 14]} />
-            <meshLambertMaterial color="#365314" />
-          </mesh>
-          <mesh position={[0, 2.65, 0]}>
-            <cylinderGeometry args={[0.68, 0.92, 3.7, 10]} />
-            <meshLambertMaterial color="#f1f5f9" />
-          </mesh>
-          {/* Observation deck */}
-          <mesh position={[0, 4.65, 0]}>
-            <cylinderGeometry args={[1.05, 0.85, 0.45, 10]} />
-            <meshLambertMaterial color="#9a3412" />
-          </mesh>
-          <mesh position={[0, 5.1, 0]}>
-            <coneGeometry args={[1.1, 0.5, 10]} />
-            <meshLambertMaterial color="#7c2d12" />
-          </mesh>
-        </group>
+        <CustomGlbOrFallback
+          landmarkType="bowers_tower"
+          fallback={
+            <group>
+              <mesh position={[0, 0.45, 0]} castShadow receiveShadow>
+                <cylinderGeometry args={[2.1, 2.9, 0.9, 16]} />
+                <meshStandardMaterial color="#365314" roughness={0.9} />
+              </mesh>
+              <mesh position={[0, 2.7, 0]} castShadow>
+                <cylinderGeometry args={[0.72, 0.95, 3.8, 14]} />
+                <meshStandardMaterial color="#f1f5f9" roughness={0.7} />
+              </mesh>
+              {/* Iconic spiral steps wrapping around Bower's Tower */}
+              {[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map((step) => {
+                const ang = step * 0.72;
+                const y = 1.05 + step * 0.34;
+                const r = 0.92;
+                return (
+                  <mesh
+                    key={step}
+                    position={[Math.cos(ang) * r, y, Math.sin(ang) * r]}
+                    rotation={[0, -ang, 0]}
+                    castShadow
+                  >
+                    <boxGeometry args={[0.38, 0.1, 0.24]} />
+                    <meshStandardMaterial color="#94a3b8" />
+                  </mesh>
+                );
+              })}
+              {/* Observation balcony */}
+              <mesh position={[0, 4.7, 0]} castShadow>
+                <cylinderGeometry args={[1.15, 0.92, 0.48, 12]} />
+                <meshStandardMaterial color="#9a3412" />
+              </mesh>
+              <mesh position={[0, 5.18, 0]} castShadow>
+                <coneGeometry args={[1.2, 0.55, 12]} />
+                <meshStandardMaterial color="#7c2d12" />
+              </mesh>
+            </group>
+          }
+        />
       )}
 
       {/* 7. AGODI GARDENS — Lush Park, Pond & Palm Trees */}
