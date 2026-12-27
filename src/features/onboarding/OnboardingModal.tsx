@@ -46,7 +46,7 @@ export function OnboardingModal({
           <div className="flex-1 bg-emerald-600" />
         </div>
 
-        <div className="space-y-6 p-6 sm:p-8">
+        <div className="space-y-4 p-5 sm:p-6">
           <div className="space-y-2">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/15 px-3 py-1 text-xs font-semibold text-emerald-300">
               <ShieldCheck className="h-3.5 w-3.5" />

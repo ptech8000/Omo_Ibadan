@@ -1,4 +1,4 @@
-import { Component, lazy, Suspense, type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
+import { Component, lazy, startTransition, Suspense, type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import {
   ArrowDown,
@@ -409,16 +409,20 @@ export function App() {
   const openBuildingAction = (bldg: TownBuilding) => {
     if (!bldg.unlocked || !bldg.targetScreen) return;
     if (bldg.landmarkType === 'player_home' && shouldUse3D) {
-      setEnteredBuilding(null);
-      setIsInsideHome(true);
-      setActiveModal(null);
+      startTransition(() => {
+        setEnteredBuilding(null);
+        setIsInsideHome(true);
+        setActiveModal(null);
+      });
       showToast('Welcome inside your Ibadan home! Tap TV, Bed, Kitchen, or Bathroom.');
       return;
     }
     if (shouldUse3D) {
-      setIsInsideHome(false);
-      setEnteredBuilding(bldg);
-      setActiveModal(null);
+      startTransition(() => {
+        setIsInsideHome(false);
+        setEnteredBuilding(bldg);
+        setActiveModal(null);
+      });
       showToast(`Stepped inside ${bldg.translations[lang].name}! Walk to the counter to interact.`);
       return;
     }
@@ -439,7 +443,7 @@ export function App() {
 
     if (item === 'exit_door') {
       setHomeActivity('idle');
-      setIsInsideHome(false);
+      startTransition(() => setIsInsideHome(false));
       showToast('Stepped outside into 3D Ibadan!');
       return;
     }
@@ -570,9 +574,9 @@ export function App() {
         />
       )}
 
-      {/* Reward / Activity Toast */}
+      {/* Reward / Activity Toast — positioned cleanly below HUD so it never blocks top buttons */}
       {toast && (
-        <div className="fixed left-1/2 top-20 z-50 -translate-x-1/2 rounded-2xl border border-emerald-400/50 bg-emerald-950/95 px-4 py-2.5 text-center text-xs font-bold text-emerald-100 shadow-2xl backdrop-blur-md">
+        <div className="pointer-events-none fixed left-1/2 top-32 z-40 -translate-x-1/2 rounded-2xl border border-emerald-400/50 bg-emerald-950/95 px-4 py-2 text-center text-xs font-bold text-emerald-100 shadow-2xl backdrop-blur-md">
           {toast}
         </div>
       )}
@@ -626,7 +630,7 @@ export function App() {
                 }
                 onUseCounter={() => openBuildingModal(enteredBuilding)}
                 onExit={() => {
-                  setEnteredBuilding(null);
+                  startTransition(() => setEnteredBuilding(null));
                   showToast('Stepped back outside into 3D Ibadan!');
                 }}
               />
@@ -954,7 +958,7 @@ export function App() {
             <div className="pointer-events-auto flex flex-wrap items-center gap-2">
               <button
                 type="button"
-                onClick={() => setEnteredBuilding(null)}
+                onClick={() => startTransition(() => setEnteredBuilding(null))}
                 className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400 bg-emerald-500 px-3.5 py-1 text-xs font-extrabold text-slate-950 shadow-lg hover:bg-emerald-400"
               >
                 <span>← Step Outside to 3D Ibadan</span>
@@ -964,7 +968,7 @@ export function App() {
                 onClick={() => openBuildingModal(enteredBuilding)}
                 className="inline-flex items-center gap-1.5 rounded-full border border-amber-400/70 bg-slate-950/90 px-3.5 py-1 text-xs font-extrabold text-amber-300 backdrop-blur-md hover:border-amber-300"
               >
-                <span>✨ {enteredBuilding.translations[lang].cta}</span>
+                <span>✨ Open Counter ({enteredBuilding.translations[lang].name})</span>
               </button>
             </div>
           ) : (

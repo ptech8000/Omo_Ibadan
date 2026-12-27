@@ -391,7 +391,7 @@ export function BuildingInterior3D({
                 onClick={onUseCounter}
                 className="whitespace-nowrap rounded-full border border-emerald-300 bg-emerald-500 px-3.5 py-1 text-xs font-extrabold text-slate-950 shadow-xl hover:bg-emerald-400"
               >
-                ✨ {copy.cta}
+                ✨ Open Counter ({copy.name})
               </button>
             </Html>
           )}

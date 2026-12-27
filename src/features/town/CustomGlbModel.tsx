@@ -1,5 +1,11 @@
-import { Component, Suspense, type ReactNode, useEffect, useState } from 'react';
+import { Component, Suspense, type ReactNode } from 'react';
 import { useGLTF } from '@react-three/drei';
+
+/**
+ * Zero-network-error manifest of custom Blender / Photo-to-3D .glb files placed in `public/models/`.
+ * Vite's import.meta.glob detects any `.glb` files at build/dev time with ZERO 404 HEAD requests!
+ */
+const GLB_FILES = import.meta.glob('/public/models/*.glb', { query: '?url', import: 'default', eager: true }) as Record<string, string>;
 
 class GlbErrorBoundary extends Component<
   { fallback: ReactNode; children: ReactNode },
@@ -23,8 +29,8 @@ function LoadedGlb({ url, scale = 1 }: { url: string; scale?: number }) {
 }
 
 /**
- * Automatically checks if a real-life Blender / Photo-to-3D .glb exists at `/models/<landmarkType>.glb`.
- * If present, renders the real .glb model; otherwise seamlessly renders the built-in procedural 3D model.
+ * Automatically loads `/public/models/<landmarkType>.glb` if present on disk,
+ * with zero 404 / ERR_ABORTED network requests when using the built-in procedural 3D model.
  */
 export function CustomGlbOrFallback({
   landmarkType,
@@ -35,27 +41,8 @@ export function CustomGlbOrFallback({
   fallback: ReactNode;
   scale?: number;
 }) {
-  const [hasGlb, setHasGlb] = useState(false);
-  const url = `/models/${landmarkType}.glb`;
-
-  useEffect(() => {
-    let active = true;
-    fetch(url, { method: 'HEAD' })
-      .then((res) => {
-        const ct = res.headers.get('content-type') ?? '';
-        if (active && res.ok && !ct.includes('text/html')) {
-          setHasGlb(true);
-        }
-      })
-      .catch(() => {
-        /* fallback to procedural model */
-      });
-    return () => {
-      active = false;
-    };
-  }, [url]);
-
-  if (!hasGlb) return <>{fallback}</>;
+  const url = GLB_FILES[`/public/models/${landmarkType}.glb`];
+  if (!url) return <>{fallback}</>;
 
   return (
     <GlbErrorBoundary fallback={fallback}>
