@@ -1,0 +1,462 @@
+import { useRef, useState } from 'react';
+import { useFrame } from '@react-three/fiber';
+import { Html } from '@react-three/drei';
+import { Lock } from 'lucide-react';
+import type { Group } from 'three';
+import type { LanguageCode } from '../../types/domain';
+import type { TownBuilding } from './townBuildings';
+
+export function IbadanLandmarkMesh({
+  building,
+  lang,
+  isSelected,
+  onSelect
+}: {
+  building: TownBuilding;
+  lang: LanguageCode;
+  isSelected: boolean;
+  onSelect: () => void;
+}) {
+  const [hovered, setHovered] = useState(false);
+  const scale = isSelected ? 1.05 : hovered ? 1.02 : 1;
+  const label = building.translations[lang];
+
+  const labelHeight =
+    building.landmarkType === 'cocoa_house'
+      ? 6.9
+      : building.landmarkType === 'bowers_tower'
+        ? 5.7
+        : building.landmarkType === 'mapo_hall'
+          ? 4.2
+          : 3.3;
+
+  return (
+    <group
+      position={building.position}
+      scale={scale}
+      onClick={(e) => {
+        e.stopPropagation();
+        onSelect();
+      }}
+      onPointerOver={(e) => {
+        e.stopPropagation();
+        setHovered(true);
+        document.body.style.cursor = 'pointer';
+      }}
+      onPointerOut={() => {
+        setHovered(false);
+        document.body.style.cursor = 'auto';
+      }}
+    >
+      {/* Selection highlight pad */}
+      <mesh position={[0, 0.04, 0]}>
+        <cylinderGeometry args={[2.55, 2.75, 0.08, 16]} />
+        <meshLambertMaterial color={isSelected ? '#34d399' : '#334155'} />
+      </mesh>
+
+      {/* 1. COCOA HOUSE (Dugbe) — Iconic West African Skyscraper */}
+      {building.landmarkType === 'cocoa_house' && (
+        <group>
+          <mesh position={[0, 0.45, 0]}>
+            <boxGeometry args={[2.9, 0.9, 2.3]} />
+            <meshLambertMaterial color="#d6d3d1" />
+          </mesh>
+          <mesh position={[0, 3.2, 0]}>
+            <boxGeometry args={[2.2, 5.2, 1.7]} />
+            <meshLambertMaterial color="#e7e5e4" />
+          </mesh>
+          {/* Iconic horizontal modernist ledges */}
+          {[1.3, 2.1, 2.9, 3.7, 4.5, 5.3].map((y) => (
+            <mesh key={y} position={[0, y, 0]}>
+              <boxGeometry args={[2.38, 0.14, 1.88]} />
+              <meshLambertMaterial color="#92400e" />
+            </mesh>
+          ))}
+          {/* Rooftop penthouse & mast */}
+          <mesh position={[0, 5.95, 0]}>
+            <boxGeometry args={[1.2, 0.4, 1.0]} />
+            <meshLambertMaterial color="#78350f" />
+          </mesh>
+          <mesh position={[0, 6.45, 0]}>
+            <cylinderGeometry args={[0.04, 0.06, 0.8, 6]} />
+            <meshLambertMaterial color="#f59e0b" />
+          </mesh>
+        </group>
+      )}
+
+      {/* 2. MAPO HALL (Oja Oba Hill) — Hilltop Colonial Hall with White Pillars */}
+      {building.landmarkType === 'mapo_hall' && (
+        <group>
+          {/* Oja Oba hill mound */}
+          <mesh position={[0, 0.35, 0]}>
+            <cylinderGeometry args={[2.8, 3.5, 0.7, 16]} />
+            <meshLambertMaterial color="#78350f" />
+          </mesh>
+          {/* Grand steps */}
+          <mesh position={[0, 0.85, 1.35]}>
+            <boxGeometry args={[2.6, 0.3, 0.8]} />
+            <meshLambertMaterial color="#cbd5e1" />
+          </mesh>
+          {/* Main neoclassical hall */}
+          <mesh position={[0, 1.75, -0.1]}>
+            <boxGeometry args={[3.4, 1.6, 2.2]} />
+            <meshLambertMaterial color="#f8fafc" />
+          </mesh>
+          {/* Iconic front pillars */}
+          {[-1.2, -0.6, 0, 0.6, 1.2].map((x) => (
+            <mesh key={x} position={[x, 1.75, 1.1]}>
+              <cylinderGeometry args={[0.11, 0.13, 1.6, 8]} />
+              <meshLambertMaterial color="#e2e8f0" />
+            </mesh>
+          ))}
+          {/* Rust-brown Ibadan roof */}
+          <mesh position={[0, 2.9, 0.05]} rotation={[0, Math.PI / 4, 0]}>
+            <coneGeometry args={[2.6, 0.9, 4]} />
+            <meshLambertMaterial color="#9a3412" />
+          </mesh>
+        </group>
+      )}
+
+      {/* 3. UNIVERSITY OF IBADAN (UI Gate & Trenchard Hall) */}
+      {building.landmarkType === 'ui_gate' && (
+        <group>
+          {/* Iconic UI Gate Archway in front */}
+          <mesh position={[-1.25, 1.1, 1.35]}>
+            <boxGeometry args={[0.42, 2.2, 0.42]} />
+            <meshLambertMaterial color="#fef3c7" />
+          </mesh>
+          <mesh position={[1.25, 1.1, 1.35]}>
+            <boxGeometry args={[0.42, 2.2, 0.42]} />
+            <meshLambertMaterial color="#fef3c7" />
+          </mesh>
+          <mesh position={[0, 2.15, 1.35]}>
+            <boxGeometry args={[3.1, 0.42, 0.5]} />
+            <meshLambertMaterial color="#059669" />
+          </mesh>
+          {/* Trenchard Hall behind gate */}
+          <mesh position={[0, 0.95, -0.55]}>
+            <boxGeometry args={[2.9, 1.7, 1.8]} />
+            <meshLambertMaterial color="#f1f5f9" />
+          </mesh>
+          <mesh position={[0, 2.1, -0.55]} rotation={[0, Math.PI / 4, 0]}>
+            <coneGeometry args={[2.1, 0.75, 4]} />
+            <meshLambertMaterial color="#7c2d12" />
+          </mesh>
+        </group>
+      )}
+
+      {/* 4. BODIJA MARKET — Bustling Colorful Stalls & Umbrellas */}
+      {building.landmarkType === 'bodija_market' && (
+        <group>
+          {[
+            { x: -1.1, z: -0.7, color: '#ef4444' },
+            { x: 0.9, z: -0.7, color: '#f59e0b' },
+            { x: -1.0, z: 0.9, color: '#0ea5e9' },
+            { x: 1.0, z: 0.9, color: '#10b981' }
+          ].map((stall, i) => (
+            <group key={i} position={[stall.x, 0, stall.z]}>
+              {/* Stall wooden counter */}
+              <mesh position={[0, 0.4, 0]}>
+                <boxGeometry args={[1.15, 0.65, 0.85]} />
+                <meshLambertMaterial color="#92400e" />
+              </mesh>
+              {/* Pole */}
+              <mesh position={[0, 1.1, 0]}>
+                <cylinderGeometry args={[0.05, 0.05, 1.4, 6]} />
+                <meshLambertMaterial color="#d6d3d1" />
+              </mesh>
+              {/* Bright market umbrella */}
+              <mesh position={[0, 1.75, 0]}>
+                <coneGeometry args={[0.92, 0.45, 6]} />
+                <meshLambertMaterial color={stall.color} />
+              </mesh>
+            </group>
+          ))}
+        </group>
+      )}
+
+      {/* 5. CHALLENGE POLLING UNIT 04 — Civic Canopy, Booth & Ballot Box */}
+      {building.landmarkType === 'polling_unit' && (
+        <group>
+          {/* Canopy poles */}
+          {[
+            [-1.3, 1.0, -1.0],
+            [1.3, 1.0, -1.0],
+            [-1.3, 1.0, 1.0],
+            [1.3, 1.0, 1.0]
+          ].map((p, i) => (
+            <mesh key={i} position={p as [number, number, number]}>
+              <cylinderGeometry args={[0.06, 0.06, 2.0, 6]} />
+              <meshLambertMaterial color="#e2e8f0" />
+            </mesh>
+          ))}
+          {/* Green & white civic tent roof */}
+          <mesh position={[0, 2.25, 0]} rotation={[0, Math.PI / 4, 0]}>
+            <coneGeometry args={[2.25, 0.85, 4]} />
+            <meshLambertMaterial color="#059669" />
+          </mesh>
+          {/* Accreditation desk */}
+          <mesh position={[-0.7, 0.45, 0]}>
+            <boxGeometry args={[1.0, 0.75, 0.6]} />
+            <meshLambertMaterial color="#f59e0b" />
+          </mesh>
+          {/* Private voting cubicle */}
+          <mesh position={[0.75, 0.85, -0.25]}>
+            <boxGeometry args={[0.8, 1.5, 0.8]} />
+            <meshLambertMaterial color="#f8fafc" />
+          </mesh>
+          {/* Transparent-style ballot box */}
+          <mesh position={[0.25, 0.45, 0.65]}>
+            <boxGeometry args={[0.45, 0.65, 0.45]} />
+            <meshLambertMaterial color="#38bdf8" />
+          </mesh>
+        </group>
+      )}
+
+      {/* 6. BOWER'S TOWER (Oke Are Hill) */}
+      {building.landmarkType === 'bowers_tower' && (
+        <group>
+          <mesh position={[0, 0.45, 0]}>
+            <cylinderGeometry args={[2.1, 2.9, 0.9, 14]} />
+            <meshLambertMaterial color="#365314" />
+          </mesh>
+          <mesh position={[0, 2.65, 0]}>
+            <cylinderGeometry args={[0.68, 0.92, 3.7, 10]} />
+            <meshLambertMaterial color="#f1f5f9" />
+          </mesh>
+          {/* Observation deck */}
+          <mesh position={[0, 4.65, 0]}>
+            <cylinderGeometry args={[1.05, 0.85, 0.45, 10]} />
+            <meshLambertMaterial color="#9a3412" />
+          </mesh>
+          <mesh position={[0, 5.1, 0]}>
+            <coneGeometry args={[1.1, 0.5, 10]} />
+            <meshLambertMaterial color="#7c2d12" />
+          </mesh>
+        </group>
+      )}
+
+      {/* 7. AGODI GARDENS — Lush Park, Pond & Palm Trees */}
+      {building.landmarkType === 'agodi_gardens' && (
+        <group>
+          <mesh position={[0, 0.12, 0]}>
+            <cylinderGeometry args={[2.4, 2.5, 0.14, 18]} />
+            <meshLambertMaterial color="#16a34a" />
+          </mesh>
+          {/* Blue pond */}
+          <mesh position={[0, 0.21, 0]}>
+            <cylinderGeometry args={[1.15, 1.15, 0.06, 16]} />
+            <meshLambertMaterial color="#38bdf8" />
+          </mesh>
+          {/* Fountain centerpiece */}
+          <mesh position={[0, 0.6, 0]}>
+            <cylinderGeometry args={[0.22, 0.34, 0.75, 8]} />
+            <meshLambertMaterial color="#e2e8f0" />
+          </mesh>
+          {/* Park benches & palm trees */}
+          {[-1.55, 1.55].map((x) => (
+            <group key={x} position={[x, 0.2, -0.6]}>
+              <mesh position={[0, 0.8, 0]}>
+                <cylinderGeometry args={[0.09, 0.13, 1.6, 6]} />
+                <meshLambertMaterial color="#78350f" />
+              </mesh>
+              <mesh position={[0, 1.65, 0]}>
+                <dodecahedronGeometry args={[0.6, 0]} />
+                <meshLambertMaterial color="#22c55e" />
+              </mesh>
+            </group>
+          ))}
+        </group>
+      )}
+
+      {/* 8. ADAMASINGBA STADIUM (Lekan Salami Arena) */}
+      {building.landmarkType === 'adamasingba_stadium' && (
+        <group>
+          {/* Stadium outer bowl */}
+          <mesh position={[0, 0.65, 0]} rotation={[Math.PI / 2, 0, 0]}>
+            <torusGeometry args={[1.85, 0.58, 10, 20]} />
+            <meshLambertMaterial color="#e11d48" />
+          </mesh>
+          {/* Pitch */}
+          <mesh position={[0, 0.18, 0]}>
+            <cylinderGeometry args={[1.45, 1.45, 0.1, 18]} />
+            <meshLambertMaterial color="#16a34a" />
+          </mesh>
+          {/* 4 Floodlight towers */}
+          {[
+            [-1.7, 1.5, -1.7],
+            [1.7, 1.5, -1.7],
+            [-1.7, 1.5, 1.7],
+            [1.7, 1.5, 1.7]
+          ].map((p, i) => (
+            <mesh key={i} position={p as [number, number, number]}>
+              <cylinderGeometry args={[0.06, 0.08, 2.8, 6]} />
+              <meshLambertMaterial color="#cbd5e1" />
+            </mesh>
+          ))}
+        </group>
+      )}
+
+      {/* Floating landmark badge */}
+      <Html position={[0, labelHeight, 0]} center distanceFactor={16}>
+        <button
+          type="button"
+          onClick={onSelect}
+          className={`flex items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-1 text-[11px] font-bold shadow-lg transition ${
+            isSelected
+              ? 'border-emerald-300 bg-emerald-500 text-slate-950'
+              : building.unlocked
+                ? 'border-white/25 bg-slate-950/90 text-white hover:bg-slate-800'
+                : 'border-slate-600 bg-slate-900/85 text-slate-300'
+          }`}
+        >
+          {!building.unlocked && <Lock className="h-3 w-3 text-slate-400" />}
+          <span>{label.name}</span>
+        </button>
+      </Html>
+    </group>
+  );
+}
+
+/** Signature Ibadan brown-roof neighborhood houses around the city perimeter */
+export function IbadanBrownRoofCluster({
+  position,
+  rotationY = 0
+}: {
+  position: [number, number, number];
+  rotationY?: number;
+}) {
+  return (
+    <group position={position} rotation={[0, rotationY, 0]}>
+      {[
+        { x: 0, z: 0, w: 1.5, h: 1.0, d: 1.3, wall: '#e7e5e4', roof: '#9a3412' },
+        { x: 1.8, z: 0.4, w: 1.3, h: 0.85, d: 1.2, wall: '#fef3c7', roof: '#7c2d12' },
+        { x: -1.6, z: 0.5, w: 1.2, h: 0.95, d: 1.1, wall: '#d6d3d1', roof: '#b45309' }
+      ].map((h, i) => (
+        <group key={i} position={[h.x, 0, h.z]}>
+          <mesh position={[0, h.h / 2, 0]}>
+            <boxGeometry args={[h.w, h.h, h.d]} />
+            <meshLambertMaterial color={h.wall} />
+          </mesh>
+          <mesh position={[0, h.h + 0.3, 0]} rotation={[0, Math.PI / 4, 0]}>
+            <coneGeometry args={[h.w * 0.82, 0.62, 4]} />
+            <meshLambertMaterial color={h.roof} />
+          </mesh>
+        </group>
+      ))}
+    </group>
+  );
+}
+
+/** Animated Ibadan Micra Taxi (Yellow & Maroon) cruising the main avenue */
+export function IbadanMicraTaxi({
+  axis,
+  laneOffset,
+  speed = 3.6,
+  range = 14
+}: {
+  axis: 'x' | 'z';
+  laneOffset: number;
+  speed?: number;
+  range?: number;
+}) {
+  const ref = useRef<Group>(null);
+  const posRef = useRef(-range + Math.random() * range * 2);
+
+  useFrame((_, delta) => {
+    const g = ref.current;
+    if (!g) return;
+    posRef.current += speed * delta;
+    if (posRef.current > range) posRef.current = -range;
+    if (posRef.current < -range) posRef.current = range;
+
+    if (axis === 'x') {
+      g.position.set(posRef.current, 0, laneOffset);
+      g.rotation.y = speed > 0 ? Math.PI / 2 : -Math.PI / 2;
+    } else {
+      g.position.set(laneOffset, 0, posRef.current);
+      g.rotation.y = speed > 0 ? 0 : Math.PI;
+    }
+  });
+
+  return (
+    <group ref={ref}>
+      {/* Yellow Micra lower body */}
+      <mesh position={[0, 0.36, 0]}>
+        <boxGeometry args={[0.88, 0.42, 1.55]} />
+        <meshLambertMaterial color="#facc15" />
+      </mesh>
+      {/* Classic Ibadan maroon/wine roof cabin */}
+      <mesh position={[0, 0.68, -0.05]}>
+        <boxGeometry args={[0.78, 0.32, 0.92]} />
+        <meshLambertMaterial color="#881337" />
+      </mesh>
+      {/* Windshield */}
+      <mesh position={[0, 0.66, 0.42]}>
+        <boxGeometry args={[0.7, 0.24, 0.05]} />
+        <meshLambertMaterial color="#38bdf8" />
+      </mesh>
+      {/* Wheels */}
+      {[
+        [-0.44, 0.16, 0.46],
+        [0.44, 0.16, 0.46],
+        [-0.44, 0.16, -0.46],
+        [0.44, 0.16, -0.46]
+      ].map((w, i) => (
+        <mesh key={i} position={w as [number, number, number]} rotation={[0, 0, Math.PI / 2]}>
+          <cylinderGeometry args={[0.16, 0.16, 0.12, 8]} />
+          <meshLambertMaterial color="#0f172a" />
+        </mesh>
+      ))}
+    </group>
+  );
+}
+
+/** Animated Yellow Keke Napep tricycle */
+export function KekeNapep({
+  axis,
+  laneOffset,
+  speed = -2.8,
+  range = 13
+}: {
+  axis: 'x' | 'z';
+  laneOffset: number;
+  speed?: number;
+  range?: number;
+}) {
+  const ref = useRef<Group>(null);
+  const posRef = useRef(-range + Math.random() * range * 2);
+
+  useFrame((_, delta) => {
+    const g = ref.current;
+    if (!g) return;
+    posRef.current += speed * delta;
+    if (posRef.current > range) posRef.current = -range;
+    if (posRef.current < -range) posRef.current = range;
+
+    if (axis === 'x') {
+      g.position.set(posRef.current, 0, laneOffset);
+      g.rotation.y = speed > 0 ? Math.PI / 2 : -Math.PI / 2;
+    } else {
+      g.position.set(laneOffset, 0, posRef.current);
+      g.rotation.y = speed > 0 ? 0 : Math.PI;
+    }
+  });
+
+  return (
+    <group ref={ref}>
+      <mesh position={[0, 0.35, 0]}>
+        <boxGeometry args={[0.72, 0.42, 1.15]} />
+        <meshLambertMaterial color="#fbbf24" />
+      </mesh>
+      <mesh position={[0, 0.76, -0.05]}>
+        <boxGeometry args={[0.7, 0.38, 0.95]} />
+        <meshLambertMaterial color="#1e293b" />
+      </mesh>
+      <mesh position={[0, 0.98, -0.05]}>
+        <boxGeometry args={[0.74, 0.08, 1.0]} />
+        <meshLambertMaterial color="#facc15" />
+      </mesh>
+    </group>
+  );
+}

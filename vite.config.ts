@@ -11,9 +11,9 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['favicon.svg', 'icons/icon-192.svg', 'icons/icon-512.svg'],
       manifest: {
-        name: 'Nigeria Decides: The Voter Challenge',
-        short_name: 'Nigeria Decides',
-        description: 'Offline-first civic education game for Nigerian voters. Independent educational app — not affiliated with INEC.',
+        name: 'Ibadan Life: The Voter Challenge',
+        short_name: 'Ibadan Life',
+        description: '3D Ibadan Life civic adventure & voter education game. Independent educational app — not affiliated with INEC.',
         theme_color: '#0B6E4F',
         background_color: '#071B15',
         display: 'standalone',

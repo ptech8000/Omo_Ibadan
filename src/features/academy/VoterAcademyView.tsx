@@ -23,6 +23,7 @@ interface VoterAcademyViewProps {
   questions: QuestionRecord[];
   sources: SourceRecord[];
   progress: ProgressRecord[];
+  initialCategory?: QuestionCategory | null;
 }
 
 const CATEGORIES: QuestionCategory[] = [
@@ -36,9 +37,12 @@ export function VoterAcademyView({
   lang,
   questions,
   sources,
-  progress
+  progress,
+  initialCategory = null
 }: VoterAcademyViewProps) {
-  const [activeCategory, setActiveCategory] = useState<QuestionCategory | null>(null);
+  const [activeCategory, setActiveCategory] = useState<QuestionCategory | null>(
+    initialCategory
+  );
   const [currentIndex, setCurrentIndex] = useState(0);
   const [selectedOption, setSelectedOption] = useState<number | null>(null);
   const [correctCount, setCorrectCount] = useState(0);

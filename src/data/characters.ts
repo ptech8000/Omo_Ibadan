@@ -1,4 +1,4 @@
-import type { AppScreen, LanguageCode } from '../types/domain';
+import type { AppScreen, LanguageCode, QuestionCategory } from '../types/domain';
 
 export type HeadgearStyle = 'afro' | 'cap' | 'gele' | 'hijab' | 'fade';
 
@@ -25,6 +25,7 @@ export interface TownNPC {
   rotationY: number;
   appearance: CharacterAppearance;
   actionScreen?: AppScreen;
+  academyCategory?: QuestionCategory;
   translations: Record<
     LanguageCode,
     {
@@ -39,10 +40,10 @@ export interface TownNPC {
 export const PLAYABLE_AVATARS: PlayableAvatar[] = [
   {
     id: 'avatar_ada',
-    name: 'Ada',
+    name: 'Tola',
     vibe: {
-      en: 'Campus Creator • Ankara Chic',
-      pcm: 'Campus Creator • Ankara Vibes'
+      en: 'UI Student • Bodija Vibes',
+      pcm: 'UI Student • Bodija Vibes'
     },
     appearance: {
       skinColor: '#7c4a2d',
@@ -57,8 +58,8 @@ export const PLAYABLE_AVATARS: PlayableAvatar[] = [
     id: 'avatar_tunde',
     name: 'Tunde',
     vibe: {
-      en: 'Lagos Hustler • Street Smart',
-      pcm: 'Lagos Guy • Street Smart'
+      en: 'Dugbe Hustler • Street Smart',
+      pcm: 'Dugbe Guy • Street Smart'
     },
     appearance: {
       skinColor: '#633721',
@@ -73,8 +74,8 @@ export const PLAYABLE_AVATARS: PlayableAvatar[] = [
     id: 'avatar_amina',
     name: 'Amina',
     vibe: {
-      en: 'Youth Advocate • Calm & Sharp',
-      pcm: 'Youth Advocate • Calm & Sharp'
+      en: 'Ring Road Advocate • Sharp',
+      pcm: 'Ring Road Advocate • Sharp'
     },
     appearance: {
       skinColor: '#8d5534',
@@ -89,8 +90,8 @@ export const PLAYABLE_AVATARS: PlayableAvatar[] = [
     id: 'avatar_chidi',
     name: 'Chidi',
     vibe: {
-      en: 'Tech Builder • First-Time Voter',
-      pcm: 'Tech Bro • First-Time Voter'
+      en: 'Bodija Tech Bro • First-Time Voter',
+      pcm: 'Bodija Tech Bro • First-Time Voter'
     },
     appearance: {
       skinColor: '#5c331c',
@@ -105,10 +106,12 @@ export const PLAYABLE_AVATARS: PlayableAvatar[] = [
 
 export const TOWN_NPCS: TownNPC[] = [
   {
-    id: 'npc_mama_ngozi',
-    name: 'Mama Ngozi',
-    position: [-1.1, 0, 1.35],
-    rotationY: 0.4,
+    id: 'npc_iya_basira',
+    name: 'Iya Basira',
+    position: [7.8, 0, 2.2],
+    rotationY: -1.4,
+    actionScreen: 'academy',
+    academyCategory: 'electoral_process',
     appearance: {
       skinColor: '#6f4026',
       outfitColor: '#e11d48',
@@ -119,25 +122,28 @@ export const TOWN_NPCS: TownNPC[] = [
     },
     translations: {
       en: {
-        role: 'Community Elder • Unity Square',
-        greeting: 'Welcome my pikin! Unity Town is alive today. Walk around and meet everybody!',
+        role: 'Amala & Market Leader • Bodija Market',
+        greeting: 'E kaabo my dear! Welcome to Bodija Market. Before you eat amala, come know your voter rights!',
         civicTip:
-          'Never sell your vote for quick cash—good roads, light, and schools last much longer than one-day money.'
+          'Never trade your vote for one-day money—good roads from Bodija to Dugbe last for years.',
+        cta: 'Bodija Voter Quiz'
       },
       pcm: {
-        role: 'Community Mama • Unity Square',
-        greeting: 'Welcome my pikin! Unity Town sweet today. Waka round greet everybody!',
+        role: 'Amala & Market Mama • Bodija Market',
+        greeting: 'E kaabo my pikin! Welcome to Bodija Market. Before you chop amala, sabi your voter rights!',
         civicTip:
-          'No ever sell your vote for small cash o—better road, light, and hospital last pass one-day money.'
+          'No ever sell your vote for quick cash o—better road from Bodija reach Dugbe last pass one-day money.',
+        cta: 'Bodija Voter Quiz'
       }
     }
   },
   {
-    id: 'npc_teacher_bello',
-    name: 'Teacher Bello',
-    position: [-2.2, 0, -1.1],
-    rotationY: 0.7,
+    id: 'npc_prof_adeyemi',
+    name: 'Prof. Adeyemi',
+    position: [-7.5, 0, -6.5],
+    rotationY: 0.75,
     actionScreen: 'academy',
+    academyCategory: 'democracy',
     appearance: {
       skinColor: '#7a492c',
       outfitColor: '#059669',
@@ -148,26 +154,26 @@ export const TOWN_NPCS: TownNPC[] = [
     },
     translations: {
       en: {
-        role: 'Civic Educator • Learning Centre',
-        greeting: 'Ready to sharpen your civic instincts? Step inside the Learning Centre!',
+        role: 'Civic Lecturer • UI Gate',
+        greeting: 'Welcome to the First and the Best! Ready to master how Nigeria’s democracy works?',
         civicTip:
-          'Knowing which tier of government handles roads, schools, or policing helps you ask the right leaders.',
-        cta: 'Enter Voter Academy'
+          'The Executive, Legislature, and Judiciary check each other so no single arm holds unchecked power.',
+        cta: 'Start UI Democracy Quiz'
       },
       pcm: {
-        role: 'Civic Teacher • Learning Centre',
-        greeting: 'You ready to sharpen your civic sense? Enter Learning Centre make we run am!',
+        role: 'Civic Lecturer • UI Gate',
+        greeting: 'Welcome to UI Gate! You ready to sabi how Nigeria democracy dey work well?',
         civicTip:
-          'When you sabi which tier of government get work for road, school, or hospital, nobody fit whine you.',
-        cta: 'Enter Voter Academy'
+          'Executive, Legislature, and Judiciary dey check each other so one arm no go carry all power.',
+        cta: 'Start UI Democracy Quiz'
       }
     }
   },
   {
     id: 'npc_officer_kemi',
     name: 'Officer Kemi',
-    position: [2.2, 0, -1.0],
-    rotationY: -0.7,
+    position: [7.2, 0, -5.8],
+    rotationY: -0.8,
     actionScreen: 'election_sim',
     appearance: {
       skinColor: '#60351f',
@@ -179,27 +185,28 @@ export const TOWN_NPCS: TownNPC[] = [
     },
     translations: {
       en: {
-        role: 'Fictional Polling Officer • Unit 04',
-        greeting: 'First time at a polling unit? No stress—practice every step right here with me!',
+        role: 'Fictional Polling Officer • Challenge Unit 04',
+        greeting: 'First time voting in Ibadan? Walk into Challenge Polling Unit 04 and practice all 6 steps!',
         civicTip:
-          'Remember: PVC check comes first, no phones inside the voting booth, and fold your ballot lengthwise.',
-        cta: 'Start Election Day Mission'
+          'PVC verification comes first, phones stay out of the voting booth, and fold your ballot lengthwise.',
+        cta: 'Play Election Day Sim'
       },
       pcm: {
-        role: 'Practice Polling Officer • Unit 04',
-        greeting: 'Na your first time for polling unit? No wahala—come practice every step with me!',
+        role: 'Practice Polling Officer • Challenge Unit 04',
+        greeting: 'Na your first time to vote for Ibadan? Enter Challenge Polling Unit 04 make we practice all 6 steps!',
         civicTip:
-          'Remember: PVC check na first, no camera inside voting booth, and fold your ballot paper lengthwise.',
-        cta: 'Start Election Day Practice'
+          'PVC check na first, no camera inside voting booth, and fold your ballot paper lengthwise.',
+        cta: 'Play Election Day Sim'
       }
     }
   },
   {
     id: 'npc_seyi',
     name: 'Seyi',
-    position: [-2.4, 0, 2.9],
-    rotationY: 0.9,
+    position: [-8.0, 0, 2.2],
+    rotationY: 1.4,
     actionScreen: 'academy',
+    academyCategory: 'misinformation',
     appearance: {
       skinColor: '#865031',
       outfitColor: '#0284c7',
@@ -210,18 +217,78 @@ export const TOWN_NPCS: TownNPC[] = [
     },
     translations: {
       en: {
-        role: 'Campus Journalist • Media Centre',
-        greeting: 'Hey! Before you forward that hot WhatsApp broadcast, let us verify it together.',
+        role: 'Dugbe Broadcaster • Cocoa House',
+        greeting: 'Live from Cocoa House, Dugbe! Got a suspicious WhatsApp forward? Let us fact-check it.',
         civicTip:
-          'Most election fake news uses old recycled videos and shouts "Forward urgently!"—always check official links.',
-        cta: 'Practice Fact-Checking'
+          'Messages shouting "Forward urgently!" with no official link are the #1 sign of election fake news.',
+        cta: 'Cocoa House Fact-Check'
       },
       pcm: {
-        role: 'Campus Journalist • Media Centre',
-        greeting: 'Guy! Before you forward dat hot WhatsApp broadcast, make we check whether e true.',
+        role: 'Dugbe Broadcaster • Cocoa House',
+        greeting: 'Live from Cocoa House, Dugbe! One suspicious WhatsApp broadcast enter your phone? Come verify am.',
         civicTip:
-          'Plenty election fake news dey recycle old video shout "Forward sharp sharp!"—check official page first.',
-        cta: 'Practice Fact-Checking'
+          'Broadcast wey dey shout "Forward sharp sharp!" without official link plenty time na fake news.',
+        cta: 'Cocoa House Fact-Check'
+      }
+    }
+  },
+  {
+    id: 'npc_baba_mapo',
+    name: 'Baba Mapo',
+    position: [0.2, 0, -8.8],
+    rotationY: 0,
+    actionScreen: 'academy',
+    academyCategory: 'governance',
+    appearance: {
+      skinColor: '#5c331c',
+      outfitColor: '#7c3aed',
+      accentColor: '#fde68a',
+      pantsColor: '#3b0764',
+      hairColor: '#e2e8f0',
+      headgear: 'cap'
+    },
+    translations: {
+      en: {
+        role: 'Civic Historian • Mapo Hall, Oja Oba',
+        greeting: 'Bawo ni! From Mapo Hill you can see all of Ibadan’s brown roofs. Let us talk public accountability!',
+        civicTip:
+          'Federal, State, and Local Governments each have distinct duties—tracking open budgets keeps leaders honest.',
+        cta: 'Mapo Governance Quiz'
+      },
+      pcm: {
+        role: 'Civic Elder • Mapo Hall, Oja Oba',
+        greeting: 'Bawo ni! From Mapo Hill you go see all Ibadan brown roofs. Come learn how public budget dey work!',
+        civicTip:
+          'Federal, State, and Local Government get their own work—when citizens check open budget, governance dey better.',
+        cta: 'Mapo Governance Quiz'
+      }
+    }
+  },
+  {
+    id: 'npc_tobi_micra',
+    name: 'Tobi (Micra)',
+    position: [2.4, 0, 2.3],
+    rotationY: -0.6,
+    appearance: {
+      skinColor: '#633721',
+      outfitColor: '#eab308',
+      accentColor: '#7f1d1d',
+      pantsColor: '#1e293b',
+      hairColor: '#171717',
+      headgear: 'fade'
+    },
+    translations: {
+      en: {
+        role: 'Ibadan Micra Driver • Ring Road Roundabout',
+        greeting: 'Challenge! Dugbe! UI! Bodija! Tap any landmark on the top bar or walk around Ibadan freely!',
+        civicTip:
+          'Peaceful roads and orderly queues start with every citizen respecting the rules on Election Day.'
+      },
+      pcm: {
+        role: 'Ibadan Micra Driver • Ring Road Roundabout',
+        greeting: 'Challenge! Dugbe! UI! Bodija! Enter! Tap any Ibadan landmark for top bar or waka round town!',
+        civicTip:
+          'Peaceful road and calm queue for polling unit dey start from every citizen wey follow rule.'
       }
     }
   }
