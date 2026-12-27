@@ -21,6 +21,10 @@ import {
   IbadanSkyAndWeather3D,
   type IbadanWeather
 } from './IbadanSkyAndWeather3D';
+import {
+  resolvePlayerCollisions,
+  type LiveVehicleCollider
+} from './collision';
 
 export interface DpadVector {
   x: number;
@@ -98,6 +102,7 @@ function PlayerWalker({
   targetPos,
   dpadVector,
   controlsRef,
+  vehiclesRef,
   onPlayerMove
 }: {
   avatar: PlayableAvatar;
@@ -106,6 +111,7 @@ function PlayerWalker({
   targetPos: [number, number] | null;
   dpadVector: DpadVector;
   controlsRef: React.RefObject<OrbitControlsImpl | null>;
+  vehiclesRef: React.RefObject<LiveVehicleCollider[]>;
   onPlayerMove?: (pos: [number, number]) => void;
 }) {
   const groupRef = useRef<Group>(null);
@@ -176,15 +182,21 @@ function PlayerWalker({
       }
     }
 
-    const nowMoving = Math.abs(dx) > 0.0005 || Math.abs(dz) > 0.0005;
-    if (nowMoving) {
-      const nextX = Math.max(-18.5, Math.min(18.5, group.position.x + dx));
-      const nextZ = Math.max(-18.5, Math.min(18.5, group.position.z + dz));
-      const actualDx = nextX - group.position.x;
-      const actualDz = nextZ - group.position.z;
-      group.position.x = nextX;
-      group.position.z = nextZ;
-      group.rotation.y = Math.atan2(dx, dz);
+    const desiredX = group.position.x + dx;
+    const desiredZ = group.position.z + dz;
+    const resolved = resolvePlayerCollisions(desiredX, desiredZ, vehiclesRef.current);
+
+    const actualDx = resolved.x - group.position.x;
+    const actualDz = resolved.z - group.position.z;
+    const actuallyMoved = Math.abs(actualDx) > 0.0005 || Math.abs(actualDz) > 0.0005;
+
+    if (actuallyMoved) {
+      group.position.x = resolved.x;
+      group.position.z = resolved.z;
+
+      if (Math.abs(dx) > 0.0005 || Math.abs(dz) > 0.0005) {
+        group.rotation.y = Math.atan2(dx, dz);
+      }
 
       // Smoothly move camera + orbit target with the player (Lagos Life style follow-cam)
       if (controlsRef.current) {
@@ -196,10 +208,16 @@ function PlayerWalker({
 
       if (onPlayerMove && clock.getElapsedTime() - lastReportRef.current > 0.25) {
         lastReportRef.current = clock.getElapsedTime();
-        onPlayerMove([nextX, nextZ]);
+        onPlayerMove([resolved.x, resolved.z]);
       }
     }
 
+    // Stop tap-to-walk if blocked right against a wall/car so character doesn't run in place
+    if (localTargetRef.current && resolved.blocked && !actuallyMoved) {
+      localTargetRef.current = null;
+    }
+
+    const nowMoving = (Math.abs(dx) > 0.0005 || Math.abs(dz) > 0.0005) && actuallyMoved;
     if (movingRef.current !== nowMoving) {
       movingRef.current = nowMoving;
       setIsMoving(nowMoving);
@@ -235,6 +253,7 @@ export function TownCanvas3D({
 }: TownCanvas3DProps) {
   const [walkTarget, setWalkTarget] = useState<[number, number] | null>(null);
   const controlsRef = useRef<OrbitControlsImpl | null>(null);
+  const vehiclesRef = useRef<LiveVehicleCollider[]>([]);
 
   useEffect(() => {
     if (externalWalkTarget) {
@@ -313,11 +332,11 @@ export function TownCanvas3D({
 
         <RingRoadRoundabout />
 
-        {/* Live Animated Ibadan Traffic (Micra Taxis & Keke Napep) */}
-        <IbadanMicraTaxi axis="x" laneOffset={0.85} speed={3.8} range={14.5} />
-        <IbadanMicraTaxi axis="x" laneOffset={-0.85} speed={-3.4} range={14.5} />
-        <KekeNapep axis="z" laneOffset={0.85} speed={2.9} range={14} />
-        <IbadanMicraTaxi axis="z" laneOffset={-0.85} speed={-3.5} range={14} />
+        {/* Live Animated Ibadan Traffic (Solid Colliders — Micra Taxis & Keke Napep) */}
+        <IbadanMicraTaxi id="micra_1" axis="x" laneOffset={0.85} speed={3.8} range={14.5} vehiclesRef={vehiclesRef} />
+        <IbadanMicraTaxi id="micra_2" axis="x" laneOffset={-0.85} speed={-3.4} range={14.5} vehiclesRef={vehiclesRef} />
+        <KekeNapep id="keke_1" axis="z" laneOffset={0.85} speed={2.9} range={14} vehiclesRef={vehiclesRef} />
+        <IbadanMicraTaxi id="micra_3" axis="z" laneOffset={-0.85} speed={-3.5} range={14} vehiclesRef={vehiclesRef} />
 
         {/* Playable User Character */}
         <PlayerWalker
@@ -327,6 +346,7 @@ export function TownCanvas3D({
           targetPos={walkTarget}
           dpadVector={dpadVector}
           controlsRef={controlsRef}
+          vehiclesRef={vehiclesRef}
           onPlayerMove={onPlayerMove}
         />
 

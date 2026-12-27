@@ -5,6 +5,7 @@ import { Lock } from 'lucide-react';
 import type { Group } from 'three';
 import type { LanguageCode } from '../../types/domain';
 import type { TownBuilding } from './townBuildings';
+import type { LiveVehicleCollider } from './collision';
 
 export function IbadanLandmarkMesh({
   building,
@@ -494,15 +495,19 @@ export function IbadanBrownRoofCluster({
 
 /** Animated Ibadan Micra Taxi (Yellow & Maroon) cruising the main avenue */
 export function IbadanMicraTaxi({
+  id,
   axis,
   laneOffset,
   speed = 3.6,
-  range = 14
+  range = 14,
+  vehiclesRef
 }: {
+  id: string;
   axis: 'x' | 'z';
   laneOffset: number;
   speed?: number;
   range?: number;
+  vehiclesRef?: React.RefObject<LiveVehicleCollider[]>;
 }) {
   const ref = useRef<Group>(null);
   const posRef = useRef(-range + Math.random() * range * 2);
@@ -514,12 +519,29 @@ export function IbadanMicraTaxi({
     if (posRef.current > range) posRef.current = -range;
     if (posRef.current < -range) posRef.current = range;
 
+    const vx = axis === 'x' ? posRef.current : laneOffset;
+    const vz = axis === 'x' ? laneOffset : posRef.current;
+
     if (axis === 'x') {
-      g.position.set(posRef.current, 0, laneOffset);
+      g.position.set(vx, 0, vz);
       g.rotation.y = speed > 0 ? Math.PI / 2 : -Math.PI / 2;
     } else {
-      g.position.set(laneOffset, 0, posRef.current);
+      g.position.set(vx, 0, vz);
       g.rotation.y = speed > 0 ? 0 : Math.PI;
+    }
+
+    if (vehiclesRef?.current) {
+      const halfW = axis === 'x' ? 0.92 : 0.56;
+      const halfD = axis === 'x' ? 0.56 : 0.92;
+      const existing = vehiclesRef.current.find((v) => v.id === id);
+      if (existing) {
+        existing.x = vx;
+        existing.z = vz;
+        existing.halfW = halfW;
+        existing.halfD = halfD;
+      } else {
+        vehiclesRef.current.push({ id, x: vx, z: vz, halfW, halfD });
+      }
     }
   });
 
@@ -558,15 +580,19 @@ export function IbadanMicraTaxi({
 
 /** Animated Yellow Keke Napep tricycle */
 export function KekeNapep({
+  id,
   axis,
   laneOffset,
   speed = -2.8,
-  range = 13
+  range = 13,
+  vehiclesRef
 }: {
+  id: string;
   axis: 'x' | 'z';
   laneOffset: number;
   speed?: number;
   range?: number;
+  vehiclesRef?: React.RefObject<LiveVehicleCollider[]>;
 }) {
   const ref = useRef<Group>(null);
   const posRef = useRef(-range + Math.random() * range * 2);
@@ -578,12 +604,29 @@ export function KekeNapep({
     if (posRef.current > range) posRef.current = -range;
     if (posRef.current < -range) posRef.current = range;
 
+    const vx = axis === 'x' ? posRef.current : laneOffset;
+    const vz = axis === 'x' ? laneOffset : posRef.current;
+
     if (axis === 'x') {
-      g.position.set(posRef.current, 0, laneOffset);
+      g.position.set(vx, 0, vz);
       g.rotation.y = speed > 0 ? Math.PI / 2 : -Math.PI / 2;
     } else {
-      g.position.set(laneOffset, 0, posRef.current);
+      g.position.set(vx, 0, vz);
       g.rotation.y = speed > 0 ? 0 : Math.PI;
+    }
+
+    if (vehiclesRef?.current) {
+      const halfW = axis === 'x' ? 0.7 : 0.48;
+      const halfD = axis === 'x' ? 0.48 : 0.7;
+      const existing = vehiclesRef.current.find((v) => v.id === id);
+      if (existing) {
+        existing.x = vx;
+        existing.z = vz;
+        existing.halfW = halfW;
+        existing.halfD = halfD;
+      } else {
+        vehiclesRef.current.push({ id, x: vx, z: vz, halfW, halfD });
+      }
     }
   });
 
