@@ -88,8 +88,12 @@ export interface LocalProfile {
   competitive_points: number;
   // Ibadan Life Simulation stats
   naira: number;
+  health: number; // 0-100 (0 = dead, must pay to revive at UCH Ibadan)
   energy: number; // 0-100
   hunger: number; // 0-100 (100 = full)
+  is_dead: boolean;
+  death_reason?: string;
+  death_count: number;
   day_number: number;
   time_slot: TimeSlot;
   home_id: string; // e.g. 'home_mokola_rent' | 'home_bodija_flat' | 'home_akobo_duplex' | 'home_jericho_mansion'
@@ -143,4 +147,6 @@ export type AppScreen =
   | 'work'
   | 'food_buka'
   | 'auto_mart'
-  | 'live_events';
+  | 'live_events'
+  | 'uch_hospital'
+  | 'life_scenario';

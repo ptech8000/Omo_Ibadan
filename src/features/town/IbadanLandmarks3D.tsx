@@ -418,6 +418,29 @@ export function IbadanLandmarkMesh({
         </group>
       )}
 
+      {/* 15. UCH IBADAN HOSPITAL (University College Hospital) */}
+      {building.landmarkType === 'uch_hospital' && (
+        <group>
+          <mesh position={[0, 1.1, 0]}>
+            <boxGeometry args={[2.8, 2.1, 1.8]} />
+            <meshLambertMaterial color="#f8fafc" />
+          </mesh>
+          <mesh position={[0, 2.28, 0]}>
+            <boxGeometry args={[3.0, 0.25, 2.0]} />
+            <meshLambertMaterial color="#dc2626" />
+          </mesh>
+          {/* Red medical cross on front */}
+          <mesh position={[0, 1.35, 0.93]}>
+            <boxGeometry args={[0.75, 0.22, 0.05]} />
+            <meshLambertMaterial color="#dc2626" />
+          </mesh>
+          <mesh position={[0, 1.35, 0.93]}>
+            <boxGeometry args={[0.22, 0.75, 0.05]} />
+            <meshLambertMaterial color="#dc2626" />
+          </mesh>
+        </group>
+      )}
+
       {/* Floating landmark badge */}
       <Html position={[0, labelHeight, 0]} center distanceFactor={16}>
         <button

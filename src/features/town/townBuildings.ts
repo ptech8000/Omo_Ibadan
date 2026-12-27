@@ -14,7 +14,8 @@ export type IbadanLandmarkType =
   | 'amala_buka'
   | 'auto_mart'
   | 'iwo_road_events'
-  | 'jericho_estate';
+  | 'jericho_estate'
+  | 'uch_hospital';
 
 export interface TownBuilding {
   id: string;
@@ -34,6 +35,30 @@ export interface TownBuilding {
 }
 
 export const TOWN_BUILDINGS: TownBuilding[] = [
+  {
+    id: 'bldg_uch_hospital',
+    landmarkType: 'uch_hospital',
+    position: [-5.8, 0, -5.8],
+    walkPoint: [-4.0, -4.4],
+    color: '#ef4444',
+    roofColor: '#991b1b',
+    unlocked: true,
+    targetScreen: 'uch_hospital',
+    translations: {
+      en: {
+        name: 'UCH Ibadan Hospital',
+        area: 'Queen Elizabeth Rd',
+        subtitle: 'Health Checkup (₦4,000) & Emergency Revival Centre',
+        cta: 'Visit UCH Clinic'
+      },
+      pcm: {
+        name: 'UCH Ibadan Hospital',
+        area: 'Queen Elizabeth Rd',
+        subtitle: 'Hospital Checkup (₦4,000) & Emergency Revive Centre',
+        cta: 'Enter UCH Clinic'
+      }
+    }
+  },
   {
     id: 'bldg_player_home',
     landmarkType: 'player_home',

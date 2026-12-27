@@ -9,11 +9,13 @@ import {
   Briefcase,
   Car,
   Flame,
+  Heart,
   HelpCircle,
   Home,
   Lock,
   Map,
   MapPin,
+  ShieldAlert,
   Sparkles,
   Sun,
   Sunset,
@@ -45,6 +47,11 @@ import {
   MyHomeView,
   WorkHubView
 } from './features/life/IbadanLifeModals';
+import {
+  DeathReviveOverlay,
+  RealLifeScenarioView,
+  UchHospitalView
+} from './features/life/SurvivalModals';
 
 const TownCanvas3D = lazy(() =>
   import('./features/town/TownCanvas3D').then((m) => ({ default: m.TownCanvas3D }))
@@ -81,7 +88,9 @@ type ActiveModal =
   | { type: 'work' }
   | { type: 'food_buka' }
   | { type: 'auto_mart' }
-  | { type: 'live_events' };
+  | { type: 'live_events' }
+  | { type: 'uch_hospital' }
+  | { type: 'life_scenario' };
 
 export function App() {
   const [ready, setReady] = useState(false);
@@ -165,7 +174,9 @@ export function App() {
       bldg.targetScreen === 'work' ||
       bldg.targetScreen === 'food_buka' ||
       bldg.targetScreen === 'auto_mart' ||
-      bldg.targetScreen === 'live_events'
+      bldg.targetScreen === 'live_events' ||
+      bldg.targetScreen === 'uch_hospital' ||
+      bldg.targetScreen === 'life_scenario'
     ) {
       setActiveModal({ type: bldg.targetScreen });
     }
@@ -214,6 +225,17 @@ export function App() {
           initialGraphics={profile.graphics_mode}
           initialAvatarId={profile.avatar_id}
           onComplete={() => setActiveModal(null)}
+        />
+      )}
+
+      {/* Death & Pay-to-Revive Emergency Overlay */}
+      {profile.is_dead && (
+        <DeathReviveOverlay
+          profile={profile}
+          onRevived={(msg) => {
+            setActiveModal(null);
+            showToast(msg);
+          }}
         />
       )}
 
@@ -305,11 +327,22 @@ export function App() {
               <div className="h-7 w-px bg-slate-800" />
 
               {/* Money & Needs */}
-              <div className="flex items-center gap-3 text-[11px] font-bold">
+              <div className="flex items-center gap-2.5 text-[11px] font-bold">
                 <span className="inline-flex items-center gap-1 text-amber-300">
                   <Wallet className="h-3.5 w-3.5" />
                   {formatNaira(profile.naira)}
                 </span>
+                <button
+                  type="button"
+                  onClick={() => setActiveModal({ type: 'uch_hospital' })}
+                  className={`inline-flex items-center gap-1 ${
+                    (profile.health ?? 100) <= 35 ? 'text-rose-400 animate-pulse' : 'text-rose-300'
+                  }`}
+                  title="Health (Tap for UCH Hospital)"
+                >
+                  <Heart className="h-3.5 w-3.5" />
+                  {profile.health ?? 100}%
+                </button>
                 <span className="inline-flex items-center gap-1 text-sky-300" title="Energy">
                   <Zap className="h-3.5 w-3.5" />
                   {profile.energy}%
@@ -370,6 +403,15 @@ export function App() {
               >
                 <Flame className="h-3.5 w-3.5 text-pink-400" />
                 <span>Events ({remainingEventsCount})</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setActiveModal({ type: 'life_scenario' })}
+                className="inline-flex items-center gap-1 rounded-xl border border-rose-500/50 bg-rose-950/85 px-2.5 py-2 text-[11px] font-bold text-rose-200 backdrop-blur-md hover:border-rose-400"
+              >
+                <ShieldAlert className="h-3.5 w-3.5 text-rose-400" />
+                <span>Street Life</span>
               </button>
 
               <button
@@ -596,6 +638,8 @@ export function App() {
                   {activeModal.type === 'food_buka' && 'Iya Basira Amala Buka'}
                   {activeModal.type === 'auto_mart' && 'Ring Road Auto Mart'}
                   {activeModal.type === 'live_events' && 'Iwo Road Live Ibadan Events'}
+                  {activeModal.type === 'uch_hospital' && 'UCH Ibadan Hospital & Clinic'}
+                  {activeModal.type === 'life_scenario' && 'Ibadan Real-Life Street Scenario'}
                   {activeModal.type === 'profile' && 'Agodi Civic Profile & Avatar'}
                   {activeModal.type === 'help' && "Bower's Tower — Official Sources & Neutrality"}
                 </span>
@@ -648,6 +692,12 @@ export function App() {
                     }
                   }}
                 />
+              )}
+              {activeModal.type === 'uch_hospital' && (
+                <UchHospitalView profile={profile} onToast={showToast} />
+              )}
+              {activeModal.type === 'life_scenario' && (
+                <RealLifeScenarioView profile={profile} onToast={showToast} />
               )}
               {activeModal.type === 'profile' && (
                 <ProfileView

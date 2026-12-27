@@ -15,6 +15,10 @@ import {
   IBADAN_JOBS,
   IBADAN_LIVE_EVENTS
 } from '../../data/ibadanLife';
+import type { ScenarioChoice } from '../../data/ibadanScenarios';
+
+export const UCH_REVIVE_COST = 10000;
+export const UCH_CLINIC_COST = 4000;
 
 export const ACHIEVEMENTS: AchievementDefinition[] = [
   {
@@ -439,6 +443,99 @@ export async function buyOrSelectCar(carId: string): Promise<{ ok: boolean; reas
   return { ok: true };
 }
 
+/** Apply real-life Ibadan scenario choice — can heal, reward, injure, or kill the player! */
+export async function applyScenarioChoice(choice: ScenarioChoice): Promise<{
+  died: boolean;
+  deathReason?: string;
+  nextHealth: number;
+}> {
+  const profile = await db.profile.get('local_guest');
+  if (!profile) return { died: false, nextHealth: 100 };
+
+  const lang = profile.preferred_language;
+  const nextHealth = Math.max(0, Math.min(100, (profile.health ?? 100) + choice.healthDelta));
+  const nextEnergy = Math.max(0, Math.min(100, profile.energy + choice.energyDelta));
+  const nextHunger = Math.max(0, Math.min(100, profile.hunger + choice.hungerDelta));
+  const nextNaira = Math.max(0, profile.naira + choice.nairaDelta);
+  const nextXp = profile.civic_xp + Math.max(0, choice.xpDelta);
+  const died = nextHealth <= 0;
+  const deathReason =
+    choice.translations[lang].deathReason ??
+    'Health dropped to 0% during a dangerous Ibadan street encounter.';
+
+  await db.profile.put({
+    ...profile,
+    health: nextHealth,
+    energy: nextEnergy,
+    hunger: nextHunger,
+    naira: nextNaira,
+    civic_xp: nextXp,
+    civic_level: computeCivicLevel(nextXp),
+    is_dead: died,
+    death_reason: died ? deathReason : undefined,
+    death_count: died ? (profile.death_count ?? 0) + 1 : (profile.death_count ?? 0),
+    updated_at: new Date().toISOString()
+  });
+
+  return { died, deathReason: died ? deathReason : undefined, nextHealth };
+}
+
+/** Visit UCH Ibadan Clinic while alive to restore Health */
+export async function visitUchClinic(): Promise<{ ok: boolean; reason?: string }> {
+  const profile = await db.profile.get('local_guest');
+  if (!profile) return { ok: false, reason: 'No profile' };
+  if (profile.naira < UCH_CLINIC_COST) {
+    return { ok: false, reason: `Requires ₦${UCH_CLINIC_COST.toLocaleString('en-NG')} for UCH checkup.` };
+  }
+  await db.profile.put({
+    ...profile,
+    naira: profile.naira - UCH_CLINIC_COST,
+    health: 100,
+    energy: Math.min(100, profile.energy + 20),
+    updated_at: new Date().toISOString()
+  });
+  return { ok: true };
+}
+
+/** Pay ₦10,000 at UCH Ibadan to revive with 100% Health & keep all assets */
+export async function payToRevive(): Promise<{ ok: boolean; reason?: string }> {
+  const profile = await db.profile.get('local_guest');
+  if (!profile) return { ok: false, reason: 'No profile' };
+  if (profile.naira < UCH_REVIVE_COST) {
+    return { ok: false, reason: `You need ₦${UCH_REVIVE_COST.toLocaleString('en-NG')} for emergency UCH revival.` };
+  }
+
+  await db.profile.put({
+    ...profile,
+    naira: profile.naira - UCH_REVIVE_COST,
+    health: 100,
+    energy: 80,
+    hunger: 80,
+    is_dead: false,
+    death_reason: undefined,
+    updated_at: new Date().toISOString()
+  });
+  return { ok: true };
+}
+
+/** Fallback if broke (< ₦10,000): Community Emergency Fund revives you with 50% Health and ₦0 wallet */
+export async function emergencyCommunityRevive(): Promise<{ ok: boolean }> {
+  const profile = await db.profile.get('local_guest');
+  if (!profile) return { ok: false };
+
+  await db.profile.put({
+    ...profile,
+    naira: 0,
+    health: 50,
+    energy: 50,
+    hunger: 50,
+    is_dead: false,
+    death_reason: undefined,
+    updated_at: new Date().toISOString()
+  });
+  return { ok: true };
+}
+
 export async function resetLocalProgress() {
   const now = new Date().toISOString();
   await db.transaction('rw', [db.profile, db.progress, db.achievements, db.syncQueue], async () => {
@@ -449,8 +546,12 @@ export async function resetLocalProgress() {
         civic_xp: 0,
         civic_level: 1,
         naira: 25000,
+        health: 100,
         energy: 100,
         hunger: 90,
+        is_dead: false,
+        death_reason: undefined,
+        death_count: 0,
         day_number: 1,
         time_slot: 'morning',
         home_id: 'home_mokola_rent',

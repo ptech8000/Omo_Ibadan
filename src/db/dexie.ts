@@ -63,8 +63,12 @@ export async function initializeOfflineData(): Promise<LocalProfile> {
   const defaultLifeFields = {
     avatar_id: 'avatar_ada',
     naira: 25000,
+    health: 100,
     energy: 100,
     hunger: 90,
+    is_dead: false,
+    death_reason: undefined as string | undefined,
+    death_count: 0,
     day_number: 1,
     time_slot: 'morning' as const,
     home_id: 'home_mokola_rent',
@@ -97,7 +101,7 @@ export async function initializeOfflineData(): Promise<LocalProfile> {
         updated_at: now
       };
 
-  if (!existingProfile || existingProfile.naira === undefined) {
+  if (!existingProfile || existingProfile.naira === undefined || existingProfile.health === undefined) {
     await db.profile.put(profile);
   }
 
