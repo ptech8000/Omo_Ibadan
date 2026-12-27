@@ -171,6 +171,70 @@ function IbadanStreetLamps({ lampsOn }: { lampsOn: boolean }) {
   );
 }
 
+/** Soft low-poly clouds drifting slowly across the Ibadan sky */
+function IbadanClouds({ isNight }: { isNight: boolean }) {
+  const ref = useRef<THREE.Group>(null);
+  useFrame((_, delta) => {
+    if (ref.current) ref.current.rotation.y += delta * 0.015;
+  });
+  if (isNight) return null;
+
+  const clouds: [number, number, number][] = [
+    [-16, 15, -14],
+    [14, 16.5, -16],
+    [-18, 15.5, 10],
+    [17, 16, 12],
+    [0, 17.5, -20]
+  ];
+
+  return (
+    <group ref={ref}>
+      {clouds.map(([x, y, z], i) => (
+        <group key={i} position={[x, y, z]}>
+          <mesh>
+            <dodecahedronGeometry args={[1.6, 1]} />
+            <meshBasicMaterial color="#ffffff" transparent opacity={0.78} />
+          </mesh>
+          <mesh position={[1.4, -0.2, 0.2]}>
+            <dodecahedronGeometry args={[1.15, 1]} />
+            <meshBasicMaterial color="#ffffff" transparent opacity={0.75} />
+          </mesh>
+          <mesh position={[-1.3, -0.25, -0.1]}>
+            <dodecahedronGeometry args={[1.1, 1]} />
+            <meshBasicMaterial color="#ffffff" transparent opacity={0.75} />
+          </mesh>
+        </group>
+      ))}
+    </group>
+  );
+}
+
+/** Subtle starry night sky over Ibadan */
+function IbadanNightStars({ isNight }: { isNight: boolean }) {
+  const positions = useMemo(() => {
+    const count = 90;
+    const arr = new Float32Array(count * 3);
+    for (let i = 0; i < count; i++) {
+      const ang = Math.random() * Math.PI * 2;
+      const r = 24 + Math.random() * 20;
+      arr[i * 3] = Math.cos(ang) * r;
+      arr[i * 3 + 1] = 16 + Math.random() * 14;
+      arr[i * 3 + 2] = Math.sin(ang) * r;
+    }
+    return arr;
+  }, []);
+
+  if (!isNight) return null;
+  return (
+    <points>
+      <bufferGeometry>
+        <bufferAttribute attach="attributes-position" args={[positions, 3]} />
+      </bufferGeometry>
+      <pointsMaterial color="#e0f2fe" size={0.28} transparent opacity={0.85} />
+    </points>
+  );
+}
+
 export function IbadanSkyAndWeather3D({
   gameMinutes,
   weather
@@ -226,6 +290,8 @@ export function IbadanSkyAndWeather3D({
         </mesh>
       )}
 
+      <IbadanClouds isNight={light.isNight} />
+      <IbadanNightStars isNight={light.isNight} />
       <IbadanStreetLamps lampsOn={lampsOn} />
       {weather === 'rain' && <IbadanRainStreaks />}
     </>

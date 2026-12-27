@@ -16,6 +16,7 @@ import {
   Lock,
   Map,
   MapPin,
+  Menu,
   Moon,
   ShieldAlert,
   Smartphone,
@@ -182,6 +183,7 @@ export function App() {
   const [walkTarget, setWalkTarget] = useState<[number, number] | null>(null);
   const [teleportTarget, setTeleportTarget] = useState<[number, number] | null>(null);
   const [phoneOpen, setPhoneOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
   const [playerPos, setPlayerPos] = useState<[number, number]>([0, 4.6]);
   const [dpad, setDpad] = useState<DpadVector>({ x: 0, z: 0 });
   const [gameMinutes, setGameMinutes] = useState<number>(() => getRealWorldMinutes());
@@ -806,13 +808,15 @@ export function App() {
               </div>
             </div>
 
-            {/* Right Quick Action Bar (Home, Work, Food, Cars, Live Events + Settings) */}
-            <div className="pointer-events-auto flex flex-wrap items-center gap-1.5">
+            {/* Right Clean Primary Pill Dock + Collapsible Menu (Uncluttered Viewport) */}
+            <div className="pointer-events-auto relative flex items-center gap-1.5">
               <button
                 type="button"
-                onClick={() => setPhoneOpen(true)}
-                className="inline-flex items-center gap-1 rounded-xl border border-emerald-400/60 bg-emerald-950/90 px-2.5 py-2 text-[11px] font-extrabold text-emerald-300 backdrop-blur-md hover:border-emerald-300"
-                title="Open Ibadan Smartphone (Ride-Hailing, Delivery, Bank & News)"
+                onClick={() => {
+                  setMenuOpen(false);
+                  setPhoneOpen(true);
+                }}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-400/60 bg-emerald-950/90 px-3 py-2 text-[11px] font-extrabold text-emerald-300 shadow-lg backdrop-blur-md transition hover:border-emerald-300"
               >
                 <Smartphone className="h-3.5 w-3.5" />
                 <span>Phone</span>
@@ -820,11 +824,14 @@ export function App() {
 
               <button
                 type="button"
-                onClick={() => setActiveModal({ type: 'my_home' })}
-                className={`inline-flex items-center gap-1 rounded-xl border px-2.5 py-2 text-[11px] font-bold backdrop-blur-md ${
+                onClick={() => {
+                  setMenuOpen(false);
+                  setActiveModal({ type: 'my_home' });
+                }}
+                className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-[11px] font-bold shadow-lg backdrop-blur-md transition ${
                   rentDueNow
                     ? 'border-rose-400 bg-rose-600 text-white animate-pulse'
-                    : 'border-slate-700/90 bg-slate-950/85 text-teal-300 hover:border-teal-400'
+                    : 'border-slate-700/90 bg-slate-950/88 text-teal-300 hover:border-teal-400'
                 }`}
               >
                 <Home className="h-3.5 w-3.5" />
@@ -833,8 +840,11 @@ export function App() {
 
               <button
                 type="button"
-                onClick={() => setActiveModal({ type: 'work' })}
-                className="inline-flex items-center gap-1 rounded-xl border border-slate-700/90 bg-slate-950/85 px-2.5 py-2 text-[11px] font-bold text-sky-300 backdrop-blur-md hover:border-sky-400"
+                onClick={() => {
+                  setMenuOpen(false);
+                  setActiveModal({ type: 'work' });
+                }}
+                className="hidden items-center gap-1.5 rounded-xl border border-slate-700/90 bg-slate-950/88 px-3 py-2 text-[11px] font-bold text-sky-300 shadow-lg backdrop-blur-md transition hover:border-sky-400 sm:inline-flex"
               >
                 <Briefcase className="h-3.5 w-3.5" />
                 <span>Work</span>
@@ -842,87 +852,133 @@ export function App() {
 
               <button
                 type="button"
-                onClick={() => setActiveModal({ type: 'food_buka' })}
-                className="inline-flex items-center gap-1 rounded-xl border border-slate-700/90 bg-slate-950/85 px-2.5 py-2 text-[11px] font-bold text-orange-300 backdrop-blur-md hover:border-orange-400"
-              >
-                <Utensils className="h-3.5 w-3.5" />
-                <span>Food</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setActiveModal({ type: 'auto_mart' })}
-                className="inline-flex items-center gap-1 rounded-xl border border-slate-700/90 bg-slate-950/85 px-2.5 py-2 text-[11px] font-bold text-amber-300 backdrop-blur-md hover:border-amber-400"
-              >
-                <Car className="h-3.5 w-3.5" />
-                <span>Cars</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setActiveModal({ type: 'live_events' })}
-                className="inline-flex items-center gap-1 rounded-xl border border-pink-500/50 bg-pink-950/85 px-2.5 py-2 text-[11px] font-bold text-pink-200 backdrop-blur-md hover:border-pink-400"
-              >
-                <Flame className="h-3.5 w-3.5 text-pink-400" />
-                <span>Events ({remainingEventsCount})</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => triggerInWorldScenario()}
-                className="inline-flex items-center gap-1 rounded-xl border border-rose-500/50 bg-rose-950/85 px-2.5 py-2 text-[11px] font-bold text-rose-200 backdrop-blur-md hover:border-rose-400"
+                onClick={() => {
+                  setMenuOpen(false);
+                  triggerInWorldScenario();
+                }}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-rose-500/50 bg-rose-950/88 px-3 py-2 text-[11px] font-bold text-rose-200 shadow-lg backdrop-blur-md transition hover:border-rose-400"
               >
                 <ShieldAlert className="h-3.5 w-3.5 text-rose-400" />
-                <span>Street Life</span>
+                <span className="hidden sm:inline">Street Life</span>
               </button>
 
               <button
                 type="button"
-                onClick={toggleLanguage}
-                className="rounded-xl border border-slate-700/90 bg-slate-950/85 px-2 py-2 text-[11px] font-bold text-slate-200 backdrop-blur-md"
+                onClick={() => setMenuOpen((o) => !o)}
+                className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-[11px] font-bold shadow-lg backdrop-blur-md transition ${
+                  menuOpen
+                    ? 'border-amber-400 bg-amber-400 text-slate-950'
+                    : 'border-slate-700/90 bg-slate-950/88 text-slate-200 hover:border-slate-500'
+                }`}
+                title="City Menu & Settings"
               >
-                {lang === 'en' ? 'EN' : 'PCM'}
+                <Menu className="h-4 w-4" />
+                <span>Menu</span>
               </button>
 
-              <button
-                type="button"
-                onClick={() => {
-                  const next = !soundMuted;
-                  setMutedState(next);
-                  setSoundMuted(next);
-                }}
-                className="rounded-xl border border-slate-700/90 bg-slate-950/85 p-2 text-slate-200 backdrop-blur-md"
-                title={soundMuted ? 'Unmute Sound Effects' : 'Mute Sound Effects'}
-              >
-                {soundMuted ? <VolumeX className="h-4 w-4 text-slate-400" /> : <Volume2 className="h-4 w-4 text-emerald-300" />}
-              </button>
+              {menuOpen && (
+                <div className="animate-modal-pop absolute right-0 top-12 z-50 w-56 rounded-2xl border border-slate-700/90 bg-slate-950/95 p-2 shadow-2xl backdrop-blur-xl">
+                  <div className="grid grid-cols-2 gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setMenuOpen(false);
+                        setActiveModal({ type: 'work' });
+                      }}
+                      className="flex items-center gap-2 rounded-xl bg-slate-900 px-3 py-2 text-xs font-bold text-sky-300 hover:bg-slate-800"
+                    >
+                      <Briefcase className="h-3.5 w-3.5" /> Work
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setMenuOpen(false);
+                        setActiveModal({ type: 'food_buka' });
+                      }}
+                      className="flex items-center gap-2 rounded-xl bg-slate-900 px-3 py-2 text-xs font-bold text-orange-300 hover:bg-slate-800"
+                    >
+                      <Utensils className="h-3.5 w-3.5" /> Food
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setMenuOpen(false);
+                        setActiveModal({ type: 'auto_mart' });
+                      }}
+                      className="flex items-center gap-2 rounded-xl bg-slate-900 px-3 py-2 text-xs font-bold text-amber-300 hover:bg-slate-800"
+                    >
+                      <Car className="h-3.5 w-3.5" /> Cars
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setMenuOpen(false);
+                        setActiveModal({ type: 'live_events' });
+                      }}
+                      className="flex items-center gap-2 rounded-xl bg-slate-900 px-3 py-2 text-xs font-bold text-pink-300 hover:bg-slate-800"
+                    >
+                      <Flame className="h-3.5 w-3.5" /> Events ({remainingEventsCount})
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setMenuOpen(false);
+                        setActiveModal({ type: 'profile' });
+                      }}
+                      className="flex items-center gap-2 rounded-xl bg-slate-900 px-3 py-2 text-xs font-bold text-slate-200 hover:bg-slate-800"
+                    >
+                      <User className="h-3.5 w-3.5" /> Profile
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setMenuOpen(false);
+                        setActiveModal({ type: 'help' });
+                      }}
+                      className="flex items-center gap-2 rounded-xl bg-slate-900 px-3 py-2 text-xs font-bold text-slate-200 hover:bg-slate-800"
+                    >
+                      <HelpCircle className="h-3.5 w-3.5" /> Sources
+                    </button>
+                  </div>
 
-              <button
-                type="button"
-                onClick={toggleGraphics}
-                className="rounded-xl border border-slate-700/90 bg-slate-950/85 p-2 text-emerald-300 backdrop-blur-md"
-                title="Switch 3D / 2D Lite"
-              >
-                {shouldUse3D ? <Map className="h-4 w-4" /> : <Box className="h-4 w-4" />}
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setActiveModal({ type: 'profile' })}
-                className="rounded-xl border border-slate-700/90 bg-slate-950/85 p-2 text-slate-200 backdrop-blur-md"
-                title="Profile & Badges"
-              >
-                <User className="h-4 w-4" />
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setActiveModal({ type: 'help' })}
-                className="rounded-xl border border-slate-700/90 bg-slate-950/85 p-2 text-slate-200 backdrop-blur-md"
-                title="Official Sources"
-              >
-                <HelpCircle className="h-4 w-4" />
-              </button>
+                  <div className="mt-2 flex items-center justify-between gap-1.5 border-t border-slate-800 pt-2">
+                    <button
+                      type="button"
+                      onClick={toggleLanguage}
+                      className="flex-1 rounded-xl bg-slate-900 py-1.5 text-[11px] font-bold text-slate-200 hover:bg-slate-800"
+                    >
+                      {lang === 'en' ? 'EN → Pidgin' : 'Pidgin → EN'}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const next = !soundMuted;
+                        setMutedState(next);
+                        setSoundMuted(next);
+                      }}
+                      className="rounded-xl bg-slate-900 p-1.5 text-slate-200 hover:bg-slate-800"
+                      title={soundMuted ? 'Unmute Sound' : 'Mute Sound'}
+                    >
+                      {soundMuted ? (
+                        <VolumeX className="h-4 w-4 text-slate-400" />
+                      ) : (
+                        <Volume2 className="h-4 w-4 text-emerald-300" />
+                      )}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setMenuOpen(false);
+                        toggleGraphics();
+                      }}
+                      className="rounded-xl bg-slate-900 p-1.5 text-emerald-300 hover:bg-slate-800"
+                      title="Switch 3D / 2D Lite"
+                    >
+                      {shouldUse3D ? <Map className="h-4 w-4" /> : <Box className="h-4 w-4" />}
+                    </button>
+                  </div>
+                </div>
+              )}
             </div>
           </div>
 

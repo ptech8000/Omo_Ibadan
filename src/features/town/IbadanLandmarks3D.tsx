@@ -983,18 +983,48 @@ export function KekeNapep({
 
   return (
     <group ref={ref}>
-      <mesh position={[0, 0.35, 0]}>
-        <boxGeometry args={[0.72, 0.42, 1.15]} />
-        <meshLambertMaterial color="#fbbf24" />
+      {/* Iconic Nigerian Yellow Keke Napep 3-Wheeler */}
+      <mesh position={[0, 0.34, 0]} castShadow>
+        <boxGeometry args={[0.78, 0.36, 1.24]} />
+        <meshStandardMaterial color="#facc15" roughness={0.4} metalness={0.15} />
       </mesh>
-      <mesh position={[0, 0.76, -0.05]}>
-        <boxGeometry args={[0.7, 0.38, 0.95]} />
-        <meshLambertMaterial color="#1e293b" />
+      {/* Rounded front nose */}
+      <mesh position={[0, 0.42, 0.62]} castShadow>
+        <cylinderGeometry args={[0.36, 0.38, 0.46, 10]} />
+        <meshStandardMaterial color="#facc15" roughness={0.4} />
       </mesh>
-      <mesh position={[0, 0.98, -0.05]}>
-        <boxGeometry args={[0.74, 0.08, 1.0]} />
-        <meshLambertMaterial color="#facc15" />
+      {/* Single center headlight */}
+      <mesh position={[0, 0.42, 0.99]}>
+        <cylinderGeometry args={[0.09, 0.09, 0.04, 10]} />
+        <meshStandardMaterial color="#fef9c3" emissive="#fef08a" emissiveIntensity={0.8} />
       </mesh>
+      {/* Front windshield */}
+      <mesh position={[0, 0.72, 0.56]} rotation={[-0.2, 0, 0]}>
+        <boxGeometry args={[0.66, 0.34, 0.05]} />
+        <meshStandardMaterial color="#38bdf8" roughness={0.2} metalness={0.5} />
+      </mesh>
+      {/* Open passenger canopy pillars & black/yellow roof */}
+      <mesh position={[0, 0.96, -0.04]} castShadow>
+        <boxGeometry args={[0.8, 0.09, 1.15]} />
+        <meshStandardMaterial color="#1e293b" />
+      </mesh>
+      {[-0.36, 0.36].map((px, i) => (
+        <mesh key={i} position={[px, 0.72, -0.52]}>
+          <boxGeometry args={[0.05, 0.44, 0.05]} />
+          <meshStandardMaterial color="#1e293b" />
+        </mesh>
+      ))}
+      {/* 3 Wheels (1 front, 2 rear) */}
+      {[
+        [0, 0.14, 0.68],
+        [-0.4, 0.14, -0.4],
+        [0.4, 0.14, -0.4]
+      ].map((w, i) => (
+        <mesh key={i} position={w as [number, number, number]} rotation={[0, 0, Math.PI / 2]}>
+          <cylinderGeometry args={[0.14, 0.14, 0.1, 10]} />
+          <meshStandardMaterial color="#0f172a" />
+        </mesh>
+      ))}
     </group>
   );
 }
