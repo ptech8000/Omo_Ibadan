@@ -346,21 +346,18 @@ export async function buyAndEatFood(foodId: string): Promise<{ ok: boolean; reas
   return { ok: true };
 }
 
-/** Sleep at home: wake up next morning with restored energy */
+/** Sleep/rest at home: restores energy without artificially skipping real 24-hour calendar days */
 export async function sleepAtHome(): Promise<{ ok: boolean; rentOverdue: boolean }> {
   const profile = await db.profile.get('local_guest');
   if (!profile) return { ok: false, rentOverdue: false };
 
   const home = getHomeById(profile.home_id);
-  const nextDay = profile.day_number + 1;
-  const rentOverdue = profile.is_renting && nextDay >= profile.rent_due_day;
+  const rentOverdue = profile.is_renting && profile.day_number >= profile.rent_due_day;
 
   await db.profile.put({
     ...profile,
-    day_number: nextDay,
-    time_slot: 'morning',
     energy: Math.max(profile.energy, home.energyRestore),
-    hunger: Math.max(15, profile.hunger - 12),
+    hunger: Math.max(15, profile.hunger - 8),
     updated_at: new Date().toISOString()
   });
 

@@ -116,6 +116,16 @@ type ActiveModal =
   | { type: 'first_health' }
   | { type: 'civic_arena' };
 
+function getRealWorldMinutes(): number {
+  const now = new Date();
+  return now.getHours() * 60 + now.getMinutes();
+}
+
+function getTodayDateKey(): string {
+  const now = new Date();
+  return `${now.getFullYear()}-${now.getMonth() + 1}-${now.getDate()}`;
+}
+
 function formatGameClock(totalMinutes: number): string {
   const mins = Math.floor(totalMinutes) % 1440;
   const h24 = Math.floor(mins / 60);
@@ -158,8 +168,9 @@ export function App() {
   const [walkTarget, setWalkTarget] = useState<[number, number] | null>(null);
   const [playerPos, setPlayerPos] = useState<[number, number]>([0, 4.6]);
   const [dpad, setDpad] = useState<DpadVector>({ x: 0, z: 0 });
-  const [gameMinutes, setGameMinutes] = useState<number>(450); // 7:30 AM natural morning start
+  const [gameMinutes, setGameMinutes] = useState<number>(() => getRealWorldMinutes());
   const [weather, setWeather] = useState<IbadanWeather>('clear');
+  const lastDateKeyRef = useRef<string>(getTodayDateKey());
   const gameMinutesRef = useRef(gameMinutes);
   const weatherRef = useRef(weather);
   gameMinutesRef.current = gameMinutes;
@@ -184,31 +195,35 @@ export function App() {
 
   const profile = useLiveQuery(() => db.profile.get('local_guest'), []);
 
-  // Natural continuous 24-hour Ibadan day/night cycle (+4 in-game mins per real second)
+  // Natural real-world 24-hour Ibadan day/night cycle (synced directly to local 24h clock)
   useEffect(() => {
     if (!ready || !profile?.onboarding_completed || profile.is_dead) return;
     let tickCount = 0;
 
-    const timer = window.setInterval(() => {
+    const syncRealClock = () => {
       tickCount += 1;
-      setGameMinutes((prev) => {
-        const next = prev + 4;
-        const rolledMidnight = next >= 1440;
-        const wrapped = next % 1440;
+      const realMins = getRealWorldMinutes();
+      setGameMinutes(realMins);
 
-        // Every 20 real seconds, gently drain hunger/energy & sync natural time slot
-        if (rolledMidnight || tickCount % 20 === 0) {
-          applyNaturalLifeTick({
-            timeSlot: getSlotFromMinutes(wrapped),
-            incrementDay: rolledMidnight,
-            hungerDrain: activeModal ? 0 : 2,
-            energyDrain: activeModal ? 0 : 1
-          });
-        }
-        return wrapped;
-      });
-    }, 1000);
+      const todayKey = getTodayDateKey();
+      const crossedMidnight = todayKey !== lastDateKeyRef.current;
+      if (crossedMidnight) {
+        lastDateKeyRef.current = todayKey;
+      }
 
+      // Every 45 real seconds (or at real midnight), sync time slot & gentle passive needs
+      if (crossedMidnight || tickCount % 9 === 0) {
+        applyNaturalLifeTick({
+          timeSlot: getSlotFromMinutes(realMins),
+          incrementDay: crossedMidnight,
+          hungerDrain: activeModal ? 0 : 1,
+          energyDrain: activeModal ? 0 : 1
+        });
+      }
+    };
+
+    syncRealClock();
+    const timer = window.setInterval(syncRealClock, 5000);
     return () => window.clearInterval(timer);
   }, [ready, profile?.onboarding_completed, profile?.is_dead, activeModal]);
 
@@ -379,11 +394,10 @@ export function App() {
         const res = await sleepAtHome();
         setHomeActivity('idle');
         if (res.ok) {
-          setGameMinutes(420);
           showToast(
             res.rentOverdue
-              ? `Good morning! Day ${profile.day_number + 1} — Energy restored, rent is due!`
-              : `Good morning! Day ${profile.day_number + 1} in Ibadan — Energy restored!`
+              ? 'Rested in bed! Energy restored — remember your rent is due!'
+              : 'Rested well in bed! Your Energy is fully restored.'
           );
         }
       }, 3400);
@@ -824,7 +838,7 @@ export function App() {
                 <div className="flex items-center gap-3 px-3 py-1.5 text-xs font-extrabold text-emerald-300">
                   <span className="h-2.5 w-2.5 animate-ping rounded-full bg-emerald-400" />
                   <span>
-                    {homeActivity === 'sleeping' && 'Sleeping in bed... waking up at 7:00 AM'}
+                    {homeActivity === 'sleeping' && 'Resting & sleeping in bed to restore Energy...'}
                     {homeActivity === 'watching_tv' && 'Sitting on sofa watching Ibadan Civic TV...'}
                     {homeActivity === 'cooking' && 'Cooking a hot meal on the gas cooker...'}
                     {homeActivity === 'bathing' && 'Taking a refreshing shower in the bathroom...'}
@@ -1033,9 +1047,6 @@ export function App() {
                       : undefined
                   }
                   onToast={(msg) => {
-                    if (msg.startsWith('Good morning!')) {
-                      setGameMinutes(420); // Natural 7:00 AM morning wake-up
-                    }
                     showToast(msg);
                   }}
                 />
