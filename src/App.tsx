@@ -1220,6 +1220,7 @@ export function App() {
               {activeModal.type === 'live_events' && (
                 <LiveEventsView
                   profile={profile}
+                  onToast={showToast}
                   onLaunchEvent={(actionType, category) => {
                     if (actionType === 'academy') {
                       setActiveModal({ type: 'academy', category });

@@ -33,6 +33,7 @@ import {
   buyHouse,
   buyMallOrWellnessItem,
   buyOrSelectCar,
+  claimDailyBonusChest,
   payHomeRent,
   performWorkShift,
   sleepAtHome
@@ -535,19 +536,89 @@ export function AutoMartView({
   );
 }
 
-/** 5. IWO ROAD LIVE EVENTS & CHALLENGES */
+/** 5. IWO ROAD LIVE EVENTS & DAILY IBADAN GOALS CHEST */
 export function LiveEventsView({
   profile,
-  onLaunchEvent
+  onLaunchEvent,
+  onToast
 }: {
   profile: LocalProfile;
   onLaunchEvent: (actionType: 'academy' | 'election_sim' | 'work', category?: QuestionCategory) => void;
+  onToast?: (msg: string) => void;
 }) {
   const lang = profile.preferred_language;
   const doneIds = new Set(profile.completed_event_ids ?? []);
+  const d = new Date();
+  const todayKey = `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+  const isToday = profile.daily_date_key === todayKey;
+  const goals = [
+    { id: 'work', label: 'Complete 1 Work Shift (City or Home Laptop)', done: isToday && Boolean(profile.daily_worked) },
+    { id: 'eat', label: 'Eat a Meal (Item7Go, Iya Basira, or Home Kitchen)', done: isToday && Boolean(profile.daily_ate) },
+    { id: 'civic', label: 'Complete 1 Civic Quiz, Election Sim, or Arena Blitz', done: isToday && Boolean(profile.daily_civic) },
+    { id: 'synergy', label: 'Reach Peak First Health Synergy (+25%)', done: hasPeakHealthSynergy(profile) }
+  ];
+  const doneGoalsCount = goals.filter((g) => g.done).length;
+  const alreadyClaimed = isToday && Boolean(profile.daily_claimed);
+  const [claimErr, setClaimErr] = useState<string | null>(null);
+
+  const handleClaim = async () => {
+    setClaimErr(null);
+    const res = await claimDailyBonusChest();
+    if (!res.ok) {
+      setClaimErr(res.reason ?? 'Complete 3 goals first.');
+    } else {
+      onToast?.('Daily Ibadan Bonus Chest claimed! +₦25,000 & +100 Civic XP!');
+    }
+  };
 
   return (
     <div className="space-y-4">
+      {/* Daily Ibadan Goals Chest */}
+      <div className="rounded-3xl border border-amber-500/35 bg-amber-950/25 p-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <div className="text-sm font-extrabold text-white">
+              Today’s Ibadan Daily Goals ({doneGoalsCount}/4)
+            </div>
+            <div className="text-xs text-amber-200/80">
+              Finish any 3 goals today to claim +₦25,000 & +100 Civic XP!
+            </div>
+          </div>
+          {alreadyClaimed ? (
+            <span className="rounded-full bg-emerald-500/20 px-3 py-1 text-xs font-bold text-emerald-300">
+              ✓ Claimed Today
+            </span>
+          ) : (
+            <button
+              type="button"
+              disabled={doneGoalsCount < 3}
+              onClick={handleClaim}
+              className="rounded-xl bg-amber-400 px-3.5 py-2 text-xs font-extrabold text-slate-950 hover:bg-amber-300 disabled:bg-slate-700 disabled:text-slate-400"
+            >
+              Claim +₦25,000 Chest
+            </button>
+          )}
+        </div>
+        {claimErr && <p className="mt-2 text-xs text-rose-300">{claimErr}</p>}
+        <div className="mt-3 grid gap-2 sm:grid-cols-2">
+          {goals.map((g) => (
+            <div
+              key={g.id}
+              className={`flex items-center gap-2 rounded-xl border px-3 py-2 text-xs ${
+                g.done
+                  ? 'border-emerald-500/40 bg-emerald-950/30 text-emerald-200'
+                  : 'border-slate-800 bg-slate-900/70 text-slate-300'
+              }`}
+            >
+              <CheckCircle2
+                className={`h-4 w-4 shrink-0 ${g.done ? 'text-emerald-400' : 'text-slate-600'}`}
+              />
+              <span>{g.label}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+
       <div className="flex items-center gap-2.5 rounded-2xl border border-pink-500/30 bg-pink-950/30 p-4">
         <Flame className="h-5 w-5 text-pink-400" />
         <div>

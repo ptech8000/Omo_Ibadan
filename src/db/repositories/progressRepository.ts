@@ -93,6 +93,34 @@ function nextTimeSlot(current: TimeSlot, day: number): { time_slot: TimeSlot; da
   return { time_slot: TIME_ORDER[idx + 1], day_number: day };
 }
 
+function getTodayKey(): string {
+  const d = new Date();
+  return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+}
+
+function withDailyFlag(
+  profile: {
+    daily_date_key?: string;
+    daily_worked?: boolean;
+    daily_ate?: boolean;
+    daily_civic?: boolean;
+    daily_claimed?: boolean;
+  },
+  flag?: 'daily_worked' | 'daily_ate' | 'daily_civic' | 'daily_claimed'
+) {
+  const today = getTodayKey();
+  const sameDay = profile.daily_date_key === today;
+  const base = {
+    daily_date_key: today,
+    daily_worked: sameDay ? Boolean(profile.daily_worked) : false,
+    daily_ate: sameDay ? Boolean(profile.daily_ate) : false,
+    daily_civic: sameDay ? Boolean(profile.daily_civic) : false,
+    daily_claimed: sameDay ? Boolean(profile.daily_claimed) : false
+  };
+  if (flag) base[flag] = true;
+  return base;
+}
+
 function createEventId(): string {
   if (typeof crypto !== 'undefined' && 'randomUUID' in crypto) {
     return crypto.randomUUID();
@@ -170,6 +198,7 @@ export async function recordQuizCompletion(params: {
         civic_level: computeCivicLevel(nextXp),
         naira: profile.naira + nairaEarned,
         completed_event_ids: completedEvents,
+        ...withDailyFlag(profile, 'daily_civic'),
         updated_at: now
       });
     }
@@ -245,6 +274,7 @@ export async function recordMissionCompletion(params: {
         civic_level: computeCivicLevel(nextXp),
         naira: profile.naira + nairaEarned,
         completed_event_ids: completedEvents,
+        ...withDailyFlag(profile, 'daily_civic'),
         updated_at: now
       });
     }
@@ -321,6 +351,7 @@ export async function performWorkShift(jobId: string): Promise<{
     time_slot: nextTime.time_slot,
     day_number: nextTime.day_number,
     completed_event_ids: completedEvents,
+    ...withDailyFlag(profile, 'daily_worked'),
     updated_at: new Date().toISOString()
   });
 
@@ -341,6 +372,7 @@ export async function buyAndEatFood(foodId: string): Promise<{ ok: boolean; reas
     naira: profile.naira - food.price,
     hunger: Math.min(100, profile.hunger + food.hungerRestore),
     energy: Math.min(100, profile.energy + food.energyRestore),
+    ...withDailyFlag(profile, 'daily_ate'),
     updated_at: new Date().toISOString()
   });
 
@@ -605,6 +637,7 @@ export async function workFromHomeLaptop(): Promise<{
     civic_level: computeCivicLevel(nextXp),
     energy: Math.max(0, profile.energy - 20),
     hunger: Math.max(0, profile.hunger - 15),
+    ...withDailyFlag(profile, 'daily_worked'),
     updated_at: new Date().toISOString()
   });
 
@@ -676,6 +709,7 @@ export async function cookHomeMeal(): Promise<{ ok: boolean; reason?: string }> 
     naira: profile.naira - 1000,
     hunger: Math.min(100, profile.hunger + 45),
     energy: Math.min(100, profile.energy + 20),
+    ...withDailyFlag(profile, 'daily_ate'),
     updated_at: new Date().toISOString()
   });
   return { ok: true };
@@ -700,11 +734,41 @@ export async function recordArenaBlitzCompletion(params: {
       civic_xp: nextXp,
       civic_level: computeCivicLevel(nextXp),
       competitive_points: (profile.competitive_points ?? 0) + params.arenaScore,
+      ...withDailyFlag(profile, 'daily_civic'),
       updated_at: new Date().toISOString()
     });
   }
 
   return { nairaEarned, xpEarned };
+}
+
+/** Claim Daily Ibadan Bonus Chest (+₦25,000 + 100 XP) once at least 3 daily goals are done */
+export async function claimDailyBonusChest(): Promise<{ ok: boolean; reason?: string }> {
+  const profile = await db.profile.get('local_guest');
+  if (!profile) return { ok: false, reason: 'No profile' };
+  const daily = withDailyFlag(profile);
+  if (daily.daily_claimed) return { ok: false, reason: 'Already claimed today! Come back tomorrow.' };
+
+  const count =
+    (daily.daily_worked ? 1 : 0) +
+    (daily.daily_ate ? 1 : 0) +
+    (daily.daily_civic ? 1 : 0) +
+    (hasPeakHealthSynergy(profile) ? 1 : 0);
+
+  if (count < 3) {
+    return { ok: false, reason: `Complete at least 3 daily goals first (${count}/3 done).` };
+  }
+
+  const nextXp = profile.civic_xp + 100;
+  await db.profile.put({
+    ...profile,
+    naira: profile.naira + 25000,
+    civic_xp: nextXp,
+    civic_level: computeCivicLevel(nextXp),
+    ...withDailyFlag(profile, 'daily_claimed'),
+    updated_at: new Date().toISOString()
+  });
+  return { ok: true };
 }
 
 /** Gentle natural time-of-day, passive needs, & Dynamic Health Synergy drain tick */
