@@ -27,15 +27,21 @@ import { formatNaira } from '../../data/ibadanLife';
 /** 1. REAL-LIFE IBADAN SCENARIO ENGINE */
 export function RealLifeScenarioView({
   profile,
+  initialScenarioId,
   onToast
 }: {
   profile: LocalProfile;
+  initialScenarioId?: string;
   onToast: (msg: string) => void;
 }) {
   const lang = profile.preferred_language;
-  const [scenarioIdx, setScenarioIdx] = useState(() =>
-    Math.floor(Math.random() * IBADAN_REAL_LIFE_SCENARIOS.length)
-  );
+  const [scenarioIdx, setScenarioIdx] = useState(() => {
+    if (initialScenarioId) {
+      const found = IBADAN_REAL_LIFE_SCENARIOS.findIndex((s) => s.id === initialScenarioId);
+      if (found >= 0) return found;
+    }
+    return Math.floor(Math.random() * IBADAN_REAL_LIFE_SCENARIOS.length);
+  });
   const [pickedChoice, setPickedChoice] = useState<ScenarioChoice | null>(null);
 
   const scenario: RealLifeScenario = IBADAN_REAL_LIFE_SCENARIOS[scenarioIdx];

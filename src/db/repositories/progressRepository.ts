@@ -536,6 +536,26 @@ export async function emergencyCommunityRevive(): Promise<{ ok: boolean }> {
   return { ok: true };
 }
 
+/** Gentle natural time-of-day & passive needs tick */
+export async function applyNaturalLifeTick(params: {
+  timeSlot: TimeSlot;
+  incrementDay?: boolean;
+  hungerDrain?: number;
+  energyDrain?: number;
+}) {
+  const profile = await db.profile.get('local_guest');
+  if (!profile || profile.is_dead) return;
+
+  await db.profile.put({
+    ...profile,
+    time_slot: params.timeSlot,
+    day_number: params.incrementDay ? profile.day_number + 1 : profile.day_number,
+    hunger: Math.max(5, profile.hunger - (params.hungerDrain ?? 0)),
+    energy: Math.max(5, profile.energy - (params.energyDrain ?? 0)),
+    updated_at: new Date().toISOString()
+  });
+}
+
 export async function resetLocalProgress() {
   const now = new Date().toISOString();
   await db.transaction('rw', [db.profile, db.progress, db.achievements, db.syncQueue], async () => {

@@ -17,6 +17,10 @@ import {
   IbadanMicraTaxi,
   KekeNapep
 } from './IbadanLandmarks3D';
+import {
+  IbadanSkyAndWeather3D,
+  type IbadanWeather
+} from './IbadanSkyAndWeather3D';
 
 export interface DpadVector {
   x: number;
@@ -32,7 +36,8 @@ interface TownCanvas3DProps {
   selectedNpcId: string | null;
   externalWalkTarget: [number, number] | null;
   dpadVector: DpadVector;
-  timeOfDay: 'day' | 'sunset';
+  gameMinutes: number;
+  weather: IbadanWeather;
   onSelectBuilding: (building: TownBuilding) => void;
   onSelectNpc: (npc: TownNPC) => void;
   onPlayerMove?: (pos: [number, number]) => void;
@@ -222,7 +227,8 @@ export function TownCanvas3D({
   selectedNpcId,
   externalWalkTarget,
   dpadVector,
-  timeOfDay,
+  gameMinutes,
+  weather,
   onSelectBuilding,
   onSelectNpc,
   onPlayerMove
@@ -247,31 +253,14 @@ export function TownCanvas3D({
     onSelectBuilding(bldg);
   };
 
-  const isSunset = timeOfDay === 'sunset';
-
   return (
-    <div
-      className={`relative h-full w-full overflow-hidden ${
-        isSunset
-          ? 'bg-gradient-to-b from-orange-950 via-amber-950/90 to-slate-950'
-          : 'bg-gradient-to-b from-sky-800 via-sky-900 to-emerald-950'
-      }`}
-    >
+    <div className="relative h-full w-full overflow-hidden bg-slate-950">
       <Canvas
         dpr={[1, 1.5]}
         camera={{ position: [0, 9.2, 14.5], fov: 46 }}
         gl={{ antialias: true, powerPreference: 'low-power' }}
       >
-        <ambientLight intensity={isSunset ? 0.55 : 0.85} />
-        <hemisphereLight
-          args={isSunset ? ['#fdba74', '#451a03', 0.7] : ['#bae6fd', '#14532d', 0.65]}
-        />
-        <directionalLight
-          position={isSunset ? [-12, 8, 10] : [10, 16, 10]}
-          intensity={isSunset ? 1.15 : 1.0}
-          color={isSunset ? '#fed7aa' : '#ffffff'}
-        />
-        <fog attach="fog" args={[isSunset ? '#431407' : '#0c4a6e', 24, 52]} />
+        <IbadanSkyAndWeather3D gameMinutes={gameMinutes} weather={weather} />
 
         {/* Clickable Ibadan ground plane (laterite-warm green terrain) */}
         <mesh

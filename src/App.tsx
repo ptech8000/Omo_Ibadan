@@ -1,4 +1,4 @@
-import { Component, lazy, Suspense, type ReactNode, useEffect, useMemo, useState } from 'react';
+import { Component, lazy, Suspense, type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import {
   ArrowDown,
@@ -8,6 +8,7 @@ import {
   Box,
   Briefcase,
   Car,
+  CloudRain,
   Flame,
   Heart,
   HelpCircle,
@@ -15,18 +16,18 @@ import {
   Lock,
   Map,
   MapPin,
+  Moon,
   ShieldAlert,
   Sparkles,
   Sun,
-  Sunset,
   User,
   Utensils,
   Wallet,
   X,
   Zap
 } from 'lucide-react';
-import { CIVIC_LEVELS, db, initializeOfflineData } from './db/dexie';
-import type { QuestionCategory } from './types/domain';
+import { db, initializeOfflineData } from './db/dexie';
+import type { QuestionCategory, TimeSlot } from './types/domain';
 import { t } from './i18n/strings';
 import { OnboardingModal } from './features/onboarding/OnboardingModal';
 import { VoterAcademyView } from './features/academy/VoterAcademyView';
@@ -37,8 +38,12 @@ import { TownMap2D } from './features/town/TownMap2D';
 import { TOWN_BUILDINGS, type TownBuilding } from './features/town/townBuildings';
 import { getAvatarById, TOWN_NPCS, type TownNPC } from './data/characters';
 import { CharacterPortrait } from './components/characters/CharacterPortrait';
-import { updateProfileSettings } from './db/repositories/progressRepository';
+import {
+  applyNaturalLifeTick,
+  updateProfileSettings
+} from './db/repositories/progressRepository';
 import type { DpadVector } from './features/town/TownCanvas3D';
+import type { IbadanWeather } from './features/town/IbadanSkyAndWeather3D';
 import { formatNaira, getCarById, IBADAN_LIVE_EVENTS } from './data/ibadanLife';
 import {
   AutoMartView,
@@ -90,7 +95,42 @@ type ActiveModal =
   | { type: 'auto_mart' }
   | { type: 'live_events' }
   | { type: 'uch_hospital' }
-  | { type: 'life_scenario' };
+  | { type: 'life_scenario'; scenarioId?: string; isNatural?: boolean };
+
+function formatGameClock(totalMinutes: number): string {
+  const mins = Math.floor(totalMinutes) % 1440;
+  const h24 = Math.floor(mins / 60);
+  const m = mins % 60;
+  const suffix = h24 >= 12 ? 'PM' : 'AM';
+  const h12 = h24 % 12 === 0 ? 12 : h24 % 12;
+  return `${h12}:${m.toString().padStart(2, '0')} ${suffix}`;
+}
+
+function getSlotFromMinutes(totalMinutes: number): TimeSlot {
+  const h = (totalMinutes % 1440) / 60;
+  if (h >= 5 && h < 12) return 'morning';
+  if (h >= 12 && h < 17) return 'afternoon';
+  if (h >= 17 && h < 20) return 'evening';
+  return 'night';
+}
+
+function pickNaturalScenarioId(gameMinutes: number, weather: IbadanWeather): string {
+  const h = (gameMinutes % 1440) / 60;
+  if (weather === 'rain') {
+    return 'scn_flood';
+  }
+  if (h >= 20 || h < 5.5) {
+    return Math.random() < 0.5 ? 'scn_gen_fumes' : 'scn_night_shortcut';
+  }
+  const daytimePool = [
+    'scn_iwo_micra',
+    'scn_malaria',
+    'scn_dugbe_scam',
+    'scn_spoilt_food',
+    'scn_community_borehole'
+  ];
+  return daytimePool[Math.floor(Math.random() * daytimePool.length)];
+}
 
 export function App() {
   const [ready, setReady] = useState(false);
@@ -98,7 +138,12 @@ export function App() {
   const [selectedBuilding, setSelectedBuilding] = useState<TownBuilding | null>(null);
   const [walkTarget, setWalkTarget] = useState<[number, number] | null>(null);
   const [dpad, setDpad] = useState<DpadVector>({ x: 0, z: 0 });
-  const [timeOfDay, setTimeOfDay] = useState<'day' | 'sunset'>('day');
+  const [gameMinutes, setGameMinutes] = useState<number>(450); // 7:30 AM natural morning start
+  const [weather, setWeather] = useState<IbadanWeather>('clear');
+  const gameMinutesRef = useRef(gameMinutes);
+  const weatherRef = useRef(weather);
+  gameMinutesRef.current = gameMinutes;
+  weatherRef.current = weather;
   const [activeModal, setActiveModal] = useState<ActiveModal>(null);
   const [toast, setToast] = useState<string | null>(null);
 
@@ -112,6 +157,62 @@ export function App() {
   };
 
   const profile = useLiveQuery(() => db.profile.get('local_guest'), []);
+
+  // Natural continuous 24-hour Ibadan day/night cycle (+4 in-game mins per real second)
+  useEffect(() => {
+    if (!ready || !profile?.onboarding_completed || profile.is_dead) return;
+    let tickCount = 0;
+
+    const timer = window.setInterval(() => {
+      tickCount += 1;
+      setGameMinutes((prev) => {
+        const next = prev + 4;
+        const rolledMidnight = next >= 1440;
+        const wrapped = next % 1440;
+
+        // Every 20 real seconds, gently drain hunger/energy & sync natural time slot
+        if (rolledMidnight || tickCount % 20 === 0) {
+          applyNaturalLifeTick({
+            timeSlot: getSlotFromMinutes(wrapped),
+            incrementDay: rolledMidnight,
+            hungerDrain: activeModal ? 0 : 2,
+            energyDrain: activeModal ? 0 : 1
+          });
+        }
+        return wrapped;
+      });
+    }, 1000);
+
+    return () => window.clearInterval(timer);
+  }, [ready, profile?.onboarding_completed, profile?.is_dead, activeModal]);
+
+  // Natural Ibadan weather shifts (Clear -> Rain -> Harmattan) every ~50s
+  useEffect(() => {
+    if (!ready || !profile?.onboarding_completed || profile.is_dead) return;
+    const weatherTimer = window.setInterval(() => {
+      const r = Math.random();
+      const nextWeather: IbadanWeather = r < 0.62 ? 'clear' : r < 0.86 ? 'rain' : 'harmattan';
+      setWeather((curr) => {
+        if (curr !== nextWeather) {
+          if (nextWeather === 'rain') showToast('Natural weather: Ibadan rain has started falling!');
+          if (nextWeather === 'harmattan') showToast('Natural weather: Golden Harmattan breeze across Ibadan.');
+          if (nextWeather === 'clear') showToast('Natural weather: Skies are clear over Ibadan.');
+        }
+        return nextWeather;
+      });
+    }, 50000);
+    return () => window.clearInterval(weatherTimer);
+  }, [ready, profile?.onboarding_completed, profile?.is_dead]);
+
+  // Natural spontaneous Ibadan street events while exploring (time-of-day & weather aware)
+  useEffect(() => {
+    if (!ready || !profile?.onboarding_completed || profile.is_dead || activeModal !== null) return;
+    const eventTimer = window.setTimeout(() => {
+      const scenarioId = pickNaturalScenarioId(gameMinutesRef.current, weatherRef.current);
+      setActiveModal({ type: 'life_scenario', scenarioId, isNatural: true });
+    }, 42000);
+    return () => window.clearTimeout(eventTimer);
+  }, [ready, profile?.onboarding_completed, profile?.is_dead, activeModal]);
   const questions = useLiveQuery(() => db.questions.toArray(), []) ?? [];
   const sources = useLiveQuery(() => db.sources.toArray(), []) ?? [];
   const missions = useLiveQuery(() => db.missions.toArray(), []) ?? [];
@@ -142,8 +243,6 @@ export function App() {
   const lang = profile.preferred_language;
   const playerAvatar = getAvatarById(profile.avatar_id);
   const activeCar = getCarById(profile.active_car_id);
-  const currentTier =
-    CIVIC_LEVELS.find((lvl) => lvl.level === profile.civic_level) ?? CIVIC_LEVELS[0];
   const rentDueNow = profile.is_renting && profile.day_number >= profile.rent_due_day;
   const remainingEventsCount = IBADAN_LIVE_EVENTS.filter(
     (e) => !(profile.completed_event_ids ?? []).includes(e.id)
@@ -213,8 +312,8 @@ export function App() {
     onPointerCancel: () => setDpad({ x: 0, z: 0 })
   });
 
-  const effectiveTimeOfDay =
-    profile.time_slot === 'evening' || profile.time_slot === 'night' ? 'sunset' : timeOfDay;
+  const currentHour = (gameMinutes % 1440) / 60;
+  const isNightNow = currentHour < 5.8 || currentHour >= 18.8;
 
   return (
     <div className="relative h-screen w-screen overflow-hidden bg-slate-950 text-slate-50 select-none">
@@ -278,7 +377,8 @@ export function App() {
                 selectedNpcId={selectedNpc?.id ?? null}
                 externalWalkTarget={walkTarget}
                 dpadVector={dpad}
-                timeOfDay={effectiveTimeOfDay}
+                gameMinutes={gameMinutes}
+                weather={weather}
                 onSelectBuilding={handleSelectLandmark}
                 onSelectNpc={handleSelectNpc}
               />
@@ -318,8 +418,19 @@ export function App() {
                       Lv.{profile.civic_level}
                     </span>
                   </div>
-                  <div className="text-[10px] text-slate-300">
-                    Day {profile.day_number} ({profile.time_slot}) • {currentTier[lang]}
+                  <div className="flex items-center gap-1.5 text-[10px] text-slate-300">
+                    <span>
+                      Day {profile.day_number} • {formatGameClock(gameMinutes)}
+                    </span>
+                    <span className="inline-flex items-center gap-0.5 text-amber-300">
+                      {weather === 'rain' ? (
+                        <CloudRain className="h-3 w-3 text-sky-300" />
+                      ) : isNightNow ? (
+                        <Moon className="h-3 w-3 text-indigo-300" />
+                      ) : (
+                        <Sun className="h-3 w-3 text-amber-300" />
+                      )}
+                    </span>
                   </div>
                 </div>
               </button>
@@ -421,21 +532,6 @@ export function App() {
               >
                 {lang === 'en' ? 'EN' : 'PCM'}
               </button>
-
-              {shouldUse3D && (
-                <button
-                  type="button"
-                  onClick={() => setTimeOfDay((v) => (v === 'day' ? 'sunset' : 'day'))}
-                  className="rounded-xl border border-slate-700/90 bg-slate-950/85 p-2 text-amber-300 backdrop-blur-md"
-                  title="Toggle Day / Sunset"
-                >
-                  {effectiveTimeOfDay === 'day' ? (
-                    <Sunset className="h-4 w-4" />
-                  ) : (
-                    <Sun className="h-4 w-4" />
-                  )}
-                </button>
-              )}
 
               <button
                 type="button"
@@ -668,7 +764,15 @@ export function App() {
                 <ElectionSimulatorView lang={lang} mission={missions[0]} />
               )}
               {activeModal.type === 'my_home' && (
-                <MyHomeView profile={profile} onToast={showToast} />
+                <MyHomeView
+                  profile={profile}
+                  onToast={(msg) => {
+                    if (msg.startsWith('Good morning!')) {
+                      setGameMinutes(420); // Natural 7:00 AM morning wake-up
+                    }
+                    showToast(msg);
+                  }}
+                />
               )}
               {activeModal.type === 'work' && (
                 <WorkHubView profile={profile} onToast={showToast} />
@@ -697,7 +801,11 @@ export function App() {
                 <UchHospitalView profile={profile} onToast={showToast} />
               )}
               {activeModal.type === 'life_scenario' && (
-                <RealLifeScenarioView profile={profile} onToast={showToast} />
+                <RealLifeScenarioView
+                  profile={profile}
+                  initialScenarioId={activeModal.scenarioId}
+                  onToast={showToast}
+                />
               )}
               {activeModal.type === 'profile' && (
                 <ProfileView
