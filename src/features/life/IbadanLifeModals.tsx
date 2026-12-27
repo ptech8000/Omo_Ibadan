@@ -1,0 +1,534 @@
+import { useState } from 'react';
+import {
+  BedDouble,
+  Briefcase,
+  Car,
+  CheckCircle2,
+  Flame,
+  Home,
+  Sparkles,
+  Utensils,
+  Wallet
+} from 'lucide-react';
+import type { LocalProfile, QuestionCategory } from '../../types/domain';
+import {
+  formatNaira,
+  getCarById,
+  getHomeById,
+  IBADAN_CARS,
+  IBADAN_FOODS,
+  IBADAN_HOMES,
+  IBADAN_JOBS,
+  IBADAN_LIVE_EVENTS
+} from '../../data/ibadanLife';
+import {
+  buyAndEatFood,
+  buyHouse,
+  buyOrSelectCar,
+  payHomeRent,
+  performWorkShift,
+  sleepAtHome
+} from '../../db/repositories/progressRepository';
+
+interface FeedbackProps {
+  onToast: (message: string) => void;
+}
+
+/** 1. PLAYER HOME — Sleep, Pay Rent, & Buy Houses in Ibadan */
+export function MyHomeView({
+  profile,
+  onToast
+}: { profile: LocalProfile } & FeedbackProps) {
+  const lang = profile.preferred_language;
+  const currentHome = getHomeById(profile.home_id);
+  const rentDueNow = profile.is_renting && profile.day_number >= profile.rent_due_day;
+  const [error, setError] = useState<string | null>(null);
+
+  const handleSleep = async () => {
+    setError(null);
+    const res = await sleepAtHome();
+    if (res.ok) {
+      onToast(
+        res.rentOverdue
+          ? `Good morning! Day ${profile.day_number + 1} — Energy restored, rent is due!`
+          : `Good morning! Day ${profile.day_number + 1} in Ibadan — Energy restored!`
+      );
+    }
+  };
+
+  const handlePayRent = async () => {
+    setError(null);
+    const res = await payHomeRent();
+    if (!res.ok) {
+      setError(res.reason ?? 'Could not pay rent');
+    } else {
+      onToast(`Rent paid (${formatNaira(currentHome.rentPerCycle)})! Next rent due Day ${Math.max(profile.day_number, profile.rent_due_day) + 3}.`);
+    }
+  };
+
+  const handleBuyHouse = async (homeId: string, name: string, price: number) => {
+    setError(null);
+    const res = await buyHouse(homeId);
+    if (!res.ok) {
+      setError(res.reason ?? 'Cannot purchase');
+    } else {
+      onToast(`Congratulations! You bought ${name} (${formatNaira(price)}) — No more rent!`);
+    }
+  };
+
+  return (
+    <div className="space-y-5">
+      {/* Current Residence Card */}
+      <div className="rounded-3xl border border-emerald-500/30 bg-emerald-950/30 p-5">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/20 px-2.5 py-0.5 text-[11px] font-bold text-emerald-300">
+              <Home className="h-3.5 w-3.5" />
+              {profile.is_renting ? 'RENTED APARTMENT' : 'OWNED PROPERTY'}
+            </span>
+            <h3 className="mt-2 text-lg font-bold text-white">
+              {currentHome.translations[lang].name}
+            </h3>
+            <p className="text-xs text-slate-300">{currentHome.area}</p>
+          </div>
+          <div className="text-right">
+            <div className="text-xs text-slate-400">Wallet</div>
+            <div className="text-xl font-extrabold text-amber-300">
+              {formatNaira(profile.naira)}
+            </div>
+          </div>
+        </div>
+
+        <div className="mt-4 flex flex-wrap gap-2.5">
+          <button
+            type="button"
+            onClick={handleSleep}
+            className="inline-flex items-center gap-2 rounded-xl bg-emerald-500 px-4 py-2.5 text-xs font-extrabold text-slate-950 hover:bg-emerald-400"
+          >
+            <BedDouble className="h-4 w-4" />
+            <span>
+              {lang === 'en'
+                ? `Sleep & Wake Up (Day ${profile.day_number + 1}, +${currentHome.energyRestore}% Energy)`
+                : `Sleep Wake Up Tomorrow (Day ${profile.day_number + 1})`}
+            </span>
+          </button>
+
+          {profile.is_renting && (
+            <button
+              type="button"
+              onClick={handlePayRent}
+              className={`inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-extrabold transition ${
+                rentDueNow
+                  ? 'bg-rose-500 text-white hover:bg-rose-400'
+                  : 'border border-amber-400/50 bg-amber-500/15 text-amber-200 hover:bg-amber-500/25'
+              }`}
+            >
+              <Wallet className="h-4 w-4" />
+              <span>
+                Pay Rent ({formatNaira(currentHome.rentPerCycle)}) • Due Day {profile.rent_due_day}
+              </span>
+            </button>
+          )}
+        </div>
+      </div>
+
+      {error && (
+        <div className="rounded-xl border border-rose-500/40 bg-rose-950/50 px-4 py-2.5 text-xs font-semibold text-rose-200">
+          {error}
+        </div>
+      )}
+
+      {/* Real Estate Upgrade List */}
+      <div className="space-y-2.5">
+        <h4 className="text-sm font-bold text-white">
+          {lang === 'en' ? 'Ibadan Real Estate (Buy a House — End Rent Forever)' : 'Buy Your Own House for Ibadan (No More Rent)'}
+        </h4>
+        <div className="grid gap-3 sm:grid-cols-2">
+          {IBADAN_HOMES.filter((h) => !h.isRental).map((h) => {
+            const owned = profile.home_id === h.id;
+            return (
+              <div
+                key={h.id}
+                className="flex flex-col justify-between rounded-2xl border border-slate-800 bg-slate-900 p-4"
+              >
+                <div>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-sm font-bold text-white">
+                      {h.translations[lang].name}
+                    </span>
+                    <span className="rounded-full bg-slate-800 px-2 py-0.5 text-[10px] text-slate-300">
+                      {h.area}
+                    </span>
+                  </div>
+                  <p className="mt-1 text-xs text-slate-400">{h.translations[lang].desc}</p>
+                </div>
+
+                <div className="mt-4 flex items-center justify-between">
+                  <span className="text-sm font-extrabold text-amber-300">
+                    {formatNaira(h.price)}
+                  </span>
+                  {owned ? (
+                    <span className="inline-flex items-center gap-1 text-xs font-bold text-emerald-400">
+                      <CheckCircle2 className="h-4 w-4" /> Owned
+                    </span>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => handleBuyHouse(h.id, h.translations[lang].name, h.price)}
+                      className="rounded-xl bg-emerald-500 px-3.5 py-1.5 text-xs font-bold text-slate-950 hover:bg-emerald-400"
+                    >
+                      Buy House
+                    </button>
+                  )}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** 2. WORK HUB — Go to Work in Ibadan & Make Money */
+export function WorkHubView({
+  profile,
+  onToast
+}: { profile: LocalProfile } & FeedbackProps) {
+  const lang = profile.preferred_language;
+  const activeCar = getCarById(profile.active_car_id);
+  const [error, setError] = useState<string | null>(null);
+
+  const handleWork = async (jobId: string) => {
+    setError(null);
+    const res = await performWorkShift(jobId);
+    if (!res.ok) {
+      setError(res.reason ?? 'Unable to start shift');
+    } else {
+      onToast(
+        `Shift complete! Earned +${formatNaira(res.nairaEarned ?? 0)} and +${res.xpEarned ?? 0} Civic XP!`
+      );
+    }
+  };
+
+  return (
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-slate-800 bg-slate-900 p-4">
+        <div className="flex items-center gap-2.5">
+          <Briefcase className="h-5 w-5 text-sky-400" />
+          <div>
+            <div className="text-sm font-bold text-white">Ibadan Daily Jobs & Hustle</div>
+            <div className="text-xs text-slate-400">
+              Active ride bonus ({activeCar.translations[lang].name}): +
+              {formatNaira(activeCar.jobBonusNaira)} / shift
+            </div>
+          </div>
+        </div>
+        <div className="text-xs font-bold text-emerald-300">
+          Energy {profile.energy}% • Hunger {profile.hunger}%
+        </div>
+      </div>
+
+      {error && (
+        <div className="rounded-xl border border-rose-500/40 bg-rose-950/50 px-4 py-2.5 text-xs font-semibold text-rose-200">
+          {error}
+        </div>
+      )}
+
+      <div className="grid gap-3 sm:grid-cols-2">
+        {IBADAN_JOBS.map((job) => {
+          const locked = profile.civic_level < job.minLevel;
+          return (
+            <div
+              key={job.id}
+              className={`flex flex-col justify-between rounded-2xl border p-4 ${
+                locked
+                  ? 'border-slate-800 bg-slate-900/50 opacity-70'
+                  : 'border-slate-800 bg-slate-900'
+              }`}
+            >
+              <div>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-sm font-bold text-white">
+                    {job.translations[lang].title}
+                  </span>
+                  <span className="rounded-full bg-slate-800 px-2 py-0.5 text-[10px] text-slate-300">
+                    Lv.{job.minLevel}+
+                  </span>
+                </div>
+                <p className="mt-0.5 text-[11px] font-medium text-sky-300">
+                  {job.locationName}
+                </p>
+                <p className="mt-1.5 text-xs text-slate-400">{job.translations[lang].desc}</p>
+              </div>
+
+              <div className="mt-4 space-y-2.5">
+                <div className="flex items-center justify-between text-xs">
+                  <span className="font-extrabold text-amber-300">
+                    +{formatNaira(job.payNaira + activeCar.jobBonusNaira)} • +{job.xpReward} XP
+                  </span>
+                  <span className="text-slate-400">
+                    -{job.energyCost} ⚡ / -{job.hungerCost} 🍲
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  disabled={locked}
+                  onClick={() => handleWork(job.id)}
+                  className="w-full rounded-xl bg-sky-500 px-4 py-2 text-xs font-extrabold text-slate-950 transition hover:bg-sky-400 disabled:bg-slate-700 disabled:text-slate-400"
+                >
+                  {locked ? `Unlock at Civic Level ${job.minLevel}` : 'Work Shift'}
+                </button>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+/** 3. IYA BASIRA AMALA BUKA — Buy & Eat Ibadan Food */
+export function FoodBukaView({
+  profile,
+  onToast
+}: { profile: LocalProfile } & FeedbackProps) {
+  const lang = profile.preferred_language;
+  const [error, setError] = useState<string | null>(null);
+
+  const handleEat = async (foodId: string, name: string) => {
+    setError(null);
+    const res = await buyAndEatFood(foodId);
+    if (!res.ok) {
+      setError(res.reason ?? 'Not enough ₦');
+    } else {
+      onToast(`Delicious! You ate ${name} — Hunger & Energy restored!`);
+    }
+  };
+
+  return (
+    <div className="space-y-4">
+      <div className="flex items-center justify-between rounded-2xl border border-orange-500/30 bg-orange-950/30 p-4">
+        <div className="flex items-center gap-2.5">
+          <Utensils className="h-5 w-5 text-orange-400" />
+          <div>
+            <div className="text-sm font-bold text-white">Iya Basira Amala Buka</div>
+            <div className="text-xs text-orange-200/80">
+              Hunger: {profile.hunger}% • Energy: {profile.energy}%
+            </div>
+          </div>
+        </div>
+        <div className="text-base font-extrabold text-amber-300">
+          {formatNaira(profile.naira)}
+        </div>
+      </div>
+
+      {error && (
+        <div className="rounded-xl border border-rose-500/40 bg-rose-950/50 px-4 py-2.5 text-xs font-semibold text-rose-200">
+          {error}
+        </div>
+      )}
+
+      <div className="grid gap-3 sm:grid-cols-2">
+        {IBADAN_FOODS.map((food) => (
+          <div
+            key={food.id}
+            className="flex flex-col justify-between rounded-2xl border border-slate-800 bg-slate-900 p-4"
+          >
+            <div>
+              <h4 className="text-sm font-bold text-white">{food.translations[lang].name}</h4>
+              <p className="mt-1 text-xs text-slate-400">{food.translations[lang].desc}</p>
+            </div>
+            <div className="mt-4 flex items-center justify-between">
+              <span className="text-sm font-extrabold text-amber-300">
+                {formatNaira(food.price)}
+              </span>
+              <button
+                type="button"
+                onClick={() => handleEat(food.id, food.translations[lang].name)}
+                className="rounded-xl bg-orange-500 px-4 py-2 text-xs font-extrabold text-slate-950 hover:bg-orange-400"
+              >
+                Buy & Eat
+              </button>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/** 4. RING ROAD AUTO MART — Buy & Equip Ibadan Rides */
+export function AutoMartView({
+  profile,
+  onToast
+}: { profile: LocalProfile } & FeedbackProps) {
+  const lang = profile.preferred_language;
+  const [error, setError] = useState<string | null>(null);
+  const owned = profile.owned_cars ?? ['car_foot'];
+
+  const handleCar = async (carId: string, name: string, alreadyOwned: boolean) => {
+    setError(null);
+    const res = await buyOrSelectCar(carId);
+    if (!res.ok) {
+      setError(res.reason ?? 'Cannot purchase');
+    } else {
+      onToast(
+        alreadyOwned
+          ? `Switched to ${name}!`
+          : `New ride unlocked! You bought ${name} — faster speed across Ibadan!`
+      );
+    }
+  };
+
+  return (
+    <div className="space-y-4">
+      <div className="flex items-center justify-between rounded-2xl border border-amber-500/30 bg-amber-950/30 p-4">
+        <div className="flex items-center gap-2.5">
+          <Car className="h-5 w-5 text-amber-400" />
+          <div>
+            <div className="text-sm font-bold text-white">Ring Road Auto Mart</div>
+            <div className="text-xs text-slate-300">
+              Own rides to move faster around 3D Ibadan & earn higher shift bonuses!
+            </div>
+          </div>
+        </div>
+        <div className="text-base font-extrabold text-amber-300">
+          {formatNaira(profile.naira)}
+        </div>
+      </div>
+
+      {error && (
+        <div className="rounded-xl border border-rose-500/40 bg-rose-950/50 px-4 py-2.5 text-xs font-semibold text-rose-200">
+          {error}
+        </div>
+      )}
+
+      <div className="grid gap-3 sm:grid-cols-2">
+        {IBADAN_CARS.map((car) => {
+          const isOwned = owned.includes(car.id);
+          const isActive = profile.active_car_id === car.id;
+          return (
+            <div
+              key={car.id}
+              className={`flex flex-col justify-between rounded-2xl border p-4 ${
+                isActive
+                  ? 'border-emerald-400 bg-emerald-950/30'
+                  : 'border-slate-800 bg-slate-900'
+              }`}
+            >
+              <div>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-sm font-bold text-white">
+                    {car.translations[lang].name}
+                  </span>
+                  <span
+                    className="h-3 w-3 rounded-full"
+                    style={{ backgroundColor: car.color }}
+                  />
+                </div>
+                <p className="mt-1 text-xs text-slate-400">{car.translations[lang].desc}</p>
+              </div>
+              <div className="mt-4 flex items-center justify-between">
+                <span className="text-sm font-extrabold text-amber-300">
+                  {car.price === 0 ? 'Free' : formatNaira(car.price)}
+                </span>
+                <button
+                  type="button"
+                  disabled={isActive}
+                  onClick={() => handleCar(car.id, car.translations[lang].name, isOwned)}
+                  className={`rounded-xl px-4 py-1.5 text-xs font-extrabold ${
+                    isActive
+                      ? 'bg-emerald-500/20 text-emerald-300'
+                      : isOwned
+                        ? 'bg-slate-700 text-white hover:bg-slate-600'
+                        : 'bg-amber-400 text-slate-950 hover:bg-amber-300'
+                  }`}
+                >
+                  {isActive ? 'Equipped' : isOwned ? 'Use Ride' : 'Buy Ride'}
+                </button>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+/** 5. IWO ROAD LIVE EVENTS & CHALLENGES */
+export function LiveEventsView({
+  profile,
+  onLaunchEvent
+}: {
+  profile: LocalProfile;
+  onLaunchEvent: (actionType: 'academy' | 'election_sim' | 'work', category?: QuestionCategory) => void;
+}) {
+  const lang = profile.preferred_language;
+  const doneIds = new Set(profile.completed_event_ids ?? []);
+
+  return (
+    <div className="space-y-4">
+      <div className="flex items-center gap-2.5 rounded-2xl border border-pink-500/30 bg-pink-950/30 p-4">
+        <Flame className="h-5 w-5 text-pink-400" />
+        <div>
+          <div className="text-sm font-bold text-white">Live Ibadan Events & Challenges</div>
+          <div className="text-xs text-pink-200/80">
+            Complete live city challenges to earn massive ₦ Naira & Civic XP payouts!
+          </div>
+        </div>
+      </div>
+
+      <div className="space-y-3">
+        {IBADAN_LIVE_EVENTS.map((evt) => {
+          const completed = doneIds.has(evt.id);
+          return (
+            <div
+              key={evt.id}
+              className={`rounded-2xl border p-4 ${
+                completed
+                  ? 'border-emerald-500/30 bg-emerald-950/20'
+                  : 'border-slate-800 bg-slate-900'
+              }`}
+            >
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div className="space-y-1">
+                  <div className="flex items-center gap-2">
+                    <span className="rounded-full bg-pink-500/20 px-2 py-0.5 text-[10px] font-extrabold text-pink-300">
+                      {evt.badgeTag}
+                    </span>
+                    <span className="text-xs text-slate-400">{evt.landmarkName}</span>
+                  </div>
+                  <h4 className="text-sm font-bold text-white">
+                    {evt.translations[lang].title}
+                  </h4>
+                  <p className="text-xs text-slate-300">{evt.translations[lang].desc}</p>
+                </div>
+
+                <div className="flex flex-col items-end gap-2">
+                  <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/15 px-2.5 py-1 text-xs font-extrabold text-amber-300">
+                    <Sparkles className="h-3.5 w-3.5" />
+                    +{formatNaira(evt.rewardNaira)} • +{evt.rewardXp} XP
+                  </span>
+                  {completed ? (
+                    <span className="inline-flex items-center gap-1 text-xs font-bold text-emerald-400">
+                      <CheckCircle2 className="h-4 w-4" /> Reward Claimed!
+                    </span>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => onLaunchEvent(evt.actionType, evt.category)}
+                      className="rounded-xl bg-emerald-500 px-4 py-2 text-xs font-extrabold text-slate-950 hover:bg-emerald-400"
+                    >
+                      {evt.translations[lang].cta}
+                    </button>
+                  )}
+                </div>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}

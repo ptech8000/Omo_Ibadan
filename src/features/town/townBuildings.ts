@@ -8,7 +8,13 @@ export type IbadanLandmarkType =
   | 'polling_unit'
   | 'bowers_tower'
   | 'agodi_gardens'
-  | 'adamasingba_stadium';
+  | 'adamasingba_stadium'
+  | 'player_home'
+  | 'oluyole_work'
+  | 'amala_buka'
+  | 'auto_mart'
+  | 'iwo_road_events'
+  | 'jericho_estate';
 
 export interface TownBuilding {
   id: string;
@@ -29,10 +35,154 @@ export interface TownBuilding {
 
 export const TOWN_BUILDINGS: TownBuilding[] = [
   {
+    id: 'bldg_player_home',
+    landmarkType: 'player_home',
+    position: [-5.8, 0, 5.8],
+    walkPoint: [-4.0, 4.4],
+    color: '#14b8a6',
+    roofColor: '#9a3412',
+    unlocked: true,
+    targetScreen: 'my_home',
+    translations: {
+      en: {
+        name: 'Your Home',
+        area: 'Mokola / Sango',
+        subtitle: 'Wake up, sleep to restore energy, pay rent, or buy a house',
+        cta: 'Enter Home'
+      },
+      pcm: {
+        name: 'Your House',
+        area: 'Mokola / Sango',
+        subtitle: 'Sleep recover energy, pay rent, or buy your own Ibadan house',
+        cta: 'Enter House'
+      }
+    }
+  },
+  {
+    id: 'bldg_oluyole_work',
+    landmarkType: 'oluyole_work',
+    position: [-15.2, 0, -3.5],
+    walkPoint: [-12.2, -3.5],
+    color: '#3b82f6',
+    roofColor: '#1e3a8a',
+    unlocked: true,
+    targetScreen: 'work',
+    translations: {
+      en: {
+        name: 'Oluyole Work Hub',
+        area: 'Oluyole / Dugbe',
+        subtitle: 'Go to work, complete shifts & earn ₦ Naira every day',
+        cta: 'Go to Work'
+      },
+      pcm: {
+        name: 'Oluyole Work Hub',
+        area: 'Oluyole / Dugbe',
+        subtitle: 'Go work, hustle shifts & make ₦ Naira every day',
+        cta: 'Go Work'
+      }
+    }
+  },
+  {
+    id: 'bldg_amala_buka',
+    landmarkType: 'amala_buka',
+    position: [6.0, 0, 5.8],
+    walkPoint: [4.2, 4.4],
+    color: '#f97316',
+    roofColor: '#7c2d12',
+    unlocked: true,
+    targetScreen: 'food_buka',
+    translations: {
+      en: {
+        name: 'Iya Basira Amala Buka',
+        area: 'Bodija / Mokola',
+        subtitle: 'Buy & eat hot Amala, Jollof, Suya & Zobo to refill Hunger',
+        cta: 'Buy Food & Eat'
+      },
+      pcm: {
+        name: 'Iya Basira Amala Joint',
+        area: 'Bodija / Mokola',
+        subtitle: 'Buy hot Amala, Jollof, Suya & Zobo fill belle & energy',
+        cta: 'Chop Food'
+      }
+    }
+  },
+  {
+    id: 'bldg_auto_mart',
+    landmarkType: 'auto_mart',
+    position: [15.5, 0, -3.8],
+    walkPoint: [12.4, -3.8],
+    color: '#eab308',
+    roofColor: '#854d0e',
+    unlocked: true,
+    targetScreen: 'auto_mart',
+    translations: {
+      en: {
+        name: 'Ring Road Auto Mart',
+        area: 'Ring Road',
+        subtitle: 'Buy Keke Napep, Ibadan Micra, Corolla, or Luxury SUV',
+        cta: 'Buy a Ride'
+      },
+      pcm: {
+        name: 'Ring Road Car Stand',
+        area: 'Ring Road',
+        subtitle: 'Buy Keke Napep, Ibadan Micra, Corolla, or Big SUV',
+        cta: 'Buy Motor'
+      }
+    }
+  },
+  {
+    id: 'bldg_iwo_road',
+    landmarkType: 'iwo_road_events',
+    position: [15.2, 0, 7.2],
+    walkPoint: [12.2, 6.2],
+    color: '#ec4899',
+    roofColor: '#831843',
+    unlocked: true,
+    targetScreen: 'live_events',
+    translations: {
+      en: {
+        name: 'Iwo Road Live Hub',
+        area: 'Iwo Road Interchange',
+        subtitle: 'Live Ibadan Events & Bonus Challenges (+₦20,000 rewards)',
+        cta: 'View Live Events'
+      },
+      pcm: {
+        name: 'Iwo Road Live Events',
+        area: 'Iwo Road Interchange',
+        subtitle: 'Live Ibadan Events & Challenges (+₦20,000 bonus)',
+        cta: 'See Live Events'
+      }
+    }
+  },
+  {
+    id: 'bldg_jericho_estate',
+    landmarkType: 'jericho_estate',
+    position: [-15.2, 0, 7.5],
+    walkPoint: [-12.2, 6.4],
+    color: '#8b5cf6',
+    roofColor: '#4c1d95',
+    unlocked: true,
+    targetScreen: 'my_home',
+    translations: {
+      en: {
+        name: 'Jericho GRA & Akobo',
+        area: 'Jericho / Akobo Estates',
+        subtitle: 'Buy your own flat, duplex, or villa — end rent forever!',
+        cta: 'Browse Houses'
+      },
+      pcm: {
+        name: 'Jericho GRA & Akobo',
+        area: 'Jericho / Akobo Estates',
+        subtitle: 'Buy your own flat, duplex, or mansion — no more rent!',
+        cta: 'Buy House'
+      }
+    }
+  },
+  {
     id: 'bldg_ui_gate',
     landmarkType: 'ui_gate',
-    position: [-10.5, 0, -9.5],
-    walkPoint: [-8.2, -7.0],
+    position: [-10.5, 0, -11.5],
+    walkPoint: [-8.2, -8.8],
     color: '#10b981',
     roofColor: '#7c2d12',
     unlocked: true,
@@ -42,13 +192,13 @@ export const TOWN_BUILDINGS: TownBuilding[] = [
       en: {
         name: 'UI Gate & Trenchard',
         area: 'University of Ibadan',
-        subtitle: 'Voter Academy — Democracy & Rights',
+        subtitle: 'Voter Academy — Democracy & Rights (+₦ & XP rewards)',
         cta: 'Enter UI Academy'
       },
       pcm: {
         name: 'UI Gate & Trenchard',
         area: 'University of Ibadan',
-        subtitle: 'Voter Academy — Democracy & Your Rights',
+        subtitle: 'Voter Academy — Democracy & Rights (+₦ & XP reward)',
         cta: 'Enter UI Academy'
       }
     }
@@ -56,8 +206,8 @@ export const TOWN_BUILDINGS: TownBuilding[] = [
   {
     id: 'bldg_polling',
     landmarkType: 'polling_unit',
-    position: [10.0, 0, -8.5],
-    walkPoint: [7.6, -6.2],
+    position: [10.5, 0, -11.2],
+    walkPoint: [8.0, -8.6],
     color: '#f59e0b',
     roofColor: '#065f46',
     unlocked: true,
@@ -66,13 +216,13 @@ export const TOWN_BUILDINGS: TownBuilding[] = [
       en: {
         name: 'Challenge Polling Unit 04',
         area: 'Challenge / Ring Road',
-        subtitle: 'Fictional Election Day Simulator (6 Steps)',
+        subtitle: 'Fictional Election Day Simulator (+₦15,000 + 120 XP)',
         cta: 'Start Election Sim'
       },
       pcm: {
         name: 'Challenge Polling Unit 04',
         area: 'Challenge / Ring Road',
-        subtitle: 'Practice Election Day Walkthrough (6 Steps)',
+        subtitle: 'Practice Election Day Walkthrough (+₦15,000 + 120 XP)',
         cta: 'Start Election Practice'
       }
     }
@@ -80,8 +230,8 @@ export const TOWN_BUILDINGS: TownBuilding[] = [
   {
     id: 'bldg_cocoa_house',
     landmarkType: 'cocoa_house',
-    position: [-11.5, 0, 2.0],
-    walkPoint: [-8.5, 2.0],
+    position: [-10.8, 0, 1.8],
+    walkPoint: [-8.2, 1.8],
     color: '#d97706',
     roofColor: '#92400e',
     unlocked: true,
@@ -91,13 +241,13 @@ export const TOWN_BUILDINGS: TownBuilding[] = [
       en: {
         name: 'Cocoa House',
         area: 'Dugbe Central',
-        subtitle: 'Media Hub — Spotting Fake News & Misinformation',
+        subtitle: 'Media Hub — Spotting Fake News (+₦ & XP rewards)',
         cta: 'Enter Fact-Check Lab'
       },
       pcm: {
         name: 'Cocoa House',
         area: 'Dugbe Central',
-        subtitle: 'Media Hub — Catch WhatsApp Fake News',
+        subtitle: 'Media Hub — Catch WhatsApp Fake News (+₦ & XP)',
         cta: 'Enter Fact-Check Lab'
       }
     }
@@ -105,8 +255,8 @@ export const TOWN_BUILDINGS: TownBuilding[] = [
   {
     id: 'bldg_mapo_hall',
     landmarkType: 'mapo_hall',
-    position: [0, 0, -12.5],
-    walkPoint: [0, -9.2],
+    position: [0, 0, -14.2],
+    walkPoint: [0, -10.8],
     color: '#f8fafc',
     roofColor: '#9a3412',
     unlocked: true,
@@ -116,13 +266,13 @@ export const TOWN_BUILDINGS: TownBuilding[] = [
       en: {
         name: 'Mapo Hall',
         area: 'Oja Oba Hill',
-        subtitle: 'Governance, Public Budgets & Accountability',
+        subtitle: 'Governance & Open Budgets (+₦ & XP rewards)',
         cta: 'Enter Mapo Hall'
       },
       pcm: {
         name: 'Mapo Hall',
         area: 'Oja Oba Hill',
-        subtitle: 'Government Work, Public Money & Accountability',
+        subtitle: 'Government Work & Public Money (+₦ & XP)',
         cta: 'Enter Mapo Hall'
       }
     }
@@ -130,8 +280,8 @@ export const TOWN_BUILDINGS: TownBuilding[] = [
   {
     id: 'bldg_bodija_market',
     landmarkType: 'bodija_market',
-    position: [11.2, 0, 2.4],
-    walkPoint: [8.2, 2.4],
+    position: [10.8, 0, 1.8],
+    walkPoint: [8.0, 1.8],
     color: '#ef4444',
     roofColor: '#b45309',
     unlocked: true,
@@ -155,8 +305,8 @@ export const TOWN_BUILDINGS: TownBuilding[] = [
   {
     id: 'bldg_bowers_tower',
     landmarkType: 'bowers_tower',
-    position: [-9.5, 0, 11.0],
-    walkPoint: [-7.0, 8.6],
+    position: [-9.8, 0, 13.5],
+    walkPoint: [-7.4, 11.0],
     color: '#e2e8f0',
     roofColor: '#7c2d12',
     unlocked: true,
@@ -179,8 +329,8 @@ export const TOWN_BUILDINGS: TownBuilding[] = [
   {
     id: 'bldg_agodi_gardens',
     landmarkType: 'agodi_gardens',
-    position: [0, 0, 11.5],
-    walkPoint: [0, 8.5],
+    position: [0, 0, 13.8],
+    walkPoint: [0, 10.6],
     color: '#22c55e',
     roofColor: '#15803d',
     unlocked: true,
@@ -203,8 +353,8 @@ export const TOWN_BUILDINGS: TownBuilding[] = [
   {
     id: 'bldg_adamasingba',
     landmarkType: 'adamasingba_stadium',
-    position: [10.0, 0, 11.0],
-    walkPoint: [7.4, 8.5],
+    position: [10.0, 0, 13.5],
+    walkPoint: [7.5, 10.8],
     color: '#f43f5e',
     roofColor: '#881337',
     unlocked: false,

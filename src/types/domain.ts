@@ -74,6 +74,8 @@ export interface MissionRecord {
   steps: MissionStep[];
 }
 
+export type TimeSlot = 'morning' | 'afternoon' | 'evening' | 'night';
+
 export interface LocalProfile {
   id: string; // 'local_guest' until upgraded
   display_name: string;
@@ -84,6 +86,18 @@ export interface LocalProfile {
   civic_xp: number;
   civic_level: 1 | 2 | 3 | 4 | 5;
   competitive_points: number;
+  // Ibadan Life Simulation stats
+  naira: number;
+  energy: number; // 0-100
+  hunger: number; // 0-100 (100 = full)
+  day_number: number;
+  time_slot: TimeSlot;
+  home_id: string; // e.g. 'home_mokola_rent' | 'home_bodija_flat' | 'home_akobo_duplex' | 'home_jericho_mansion'
+  is_renting: boolean;
+  rent_due_day: number;
+  owned_cars: string[]; // ['car_foot', ...]
+  active_car_id: string;
+  completed_event_ids: string[];
   created_at: string;
   updated_at: string;
 }
@@ -124,4 +138,9 @@ export type AppScreen =
   | 'academy'
   | 'election_sim'
   | 'profile'
-  | 'help';
+  | 'help'
+  | 'my_home'
+  | 'work'
+  | 'food_buka'
+  | 'auto_mart'
+  | 'live_events';

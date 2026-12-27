@@ -27,6 +27,7 @@ interface TownCanvas3DProps {
   lang: LanguageCode;
   playerAvatar: PlayableAvatar;
   playerName: string;
+  speedMultiplier?: number;
   selectedBuildingId: string | null;
   selectedNpcId: string | null;
   externalWalkTarget: [number, number] | null;
@@ -88,6 +89,7 @@ function RingRoadRoundabout() {
 function PlayerWalker({
   avatar,
   playerName,
+  speedMultiplier = 1,
   targetPos,
   dpadVector,
   controlsRef,
@@ -95,6 +97,7 @@ function PlayerWalker({
 }: {
   avatar: PlayableAvatar;
   playerName: string;
+  speedMultiplier?: number;
   targetPos: [number, number] | null;
   dpadVector: DpadVector;
   controlsRef: React.RefObject<OrbitControlsImpl | null>;
@@ -134,7 +137,7 @@ function PlayerWalker({
     const group = groupRef.current;
     if (!group) return;
 
-    const speed = 4.6;
+    const speed = 4.6 * speedMultiplier;
     let dx = 0;
     let dz = 0;
 
@@ -170,8 +173,8 @@ function PlayerWalker({
 
     const nowMoving = Math.abs(dx) > 0.0005 || Math.abs(dz) > 0.0005;
     if (nowMoving) {
-      const nextX = Math.max(-14.5, Math.min(14.5, group.position.x + dx));
-      const nextZ = Math.max(-14.5, Math.min(14.5, group.position.z + dz));
+      const nextX = Math.max(-18.5, Math.min(18.5, group.position.x + dx));
+      const nextZ = Math.max(-18.5, Math.min(18.5, group.position.z + dz));
       const actualDx = nextX - group.position.x;
       const actualDz = nextZ - group.position.z;
       group.position.x = nextX;
@@ -214,6 +217,7 @@ export function TownCanvas3D({
   lang,
   playerAvatar,
   playerName,
+  speedMultiplier = 1,
   selectedBuildingId,
   selectedNpcId,
   externalWalkTarget,
@@ -277,22 +281,22 @@ export function TownCanvas3D({
             e.stopPropagation();
             const pt = e.point;
             setWalkTarget([
-              Math.max(-14, Math.min(14, pt.x)),
-              Math.max(-14, Math.min(14, pt.z))
+              Math.max(-18, Math.min(18, pt.x)),
+              Math.max(-18, Math.min(18, pt.z))
             ]);
           }}
         >
-          <circleGeometry args={[23, 32]} />
+          <circleGeometry args={[28, 36]} />
           <meshLambertMaterial color="#166534" />
         </mesh>
 
         {/* Main Ibadan Cross-City Boulevards (Dugbe-Bodija & Mapo-Agodi) */}
         <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.02, 0]}>
-          <planeGeometry args={[3.2, 30]} />
+          <planeGeometry args={[3.4, 38]} />
           <meshLambertMaterial color="#334155" />
         </mesh>
         <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.02, 0]}>
-          <planeGeometry args={[30, 3.2]} />
+          <planeGeometry args={[38, 3.4]} />
           <meshLambertMaterial color="#334155" />
         </mesh>
 
@@ -330,6 +334,7 @@ export function TownCanvas3D({
         <PlayerWalker
           avatar={playerAvatar}
           playerName={playerName}
+          speedMultiplier={speedMultiplier}
           targetPos={walkTarget}
           dpadVector={dpadVector}
           controlsRef={controlsRef}

@@ -6,7 +6,11 @@ import {
   ArrowRight,
   ArrowUp,
   Box,
+  Briefcase,
+  Car,
+  Flame,
   HelpCircle,
+  Home,
   Lock,
   Map,
   MapPin,
@@ -14,9 +18,10 @@ import {
   Sun,
   Sunset,
   User,
-  Wifi,
-  WifiOff,
-  X
+  Utensils,
+  Wallet,
+  X,
+  Zap
 } from 'lucide-react';
 import { CIVIC_LEVELS, db, initializeOfflineData } from './db/dexie';
 import type { QuestionCategory } from './types/domain';
@@ -32,6 +37,14 @@ import { getAvatarById, TOWN_NPCS, type TownNPC } from './data/characters';
 import { CharacterPortrait } from './components/characters/CharacterPortrait';
 import { updateProfileSettings } from './db/repositories/progressRepository';
 import type { DpadVector } from './features/town/TownCanvas3D';
+import { formatNaira, getCarById, IBADAN_LIVE_EVENTS } from './data/ibadanLife';
+import {
+  AutoMartView,
+  FoodBukaView,
+  LiveEventsView,
+  MyHomeView,
+  WorkHubView
+} from './features/life/IbadanLifeModals';
 
 const TownCanvas3D = lazy(() =>
   import('./features/town/TownCanvas3D').then((m) => ({ default: m.TownCanvas3D }))
@@ -63,32 +76,31 @@ type ActiveModal =
   | { type: 'academy'; category?: QuestionCategory }
   | { type: 'election_sim' }
   | { type: 'profile' }
-  | { type: 'help' };
+  | { type: 'help' }
+  | { type: 'my_home' }
+  | { type: 'work' }
+  | { type: 'food_buka' }
+  | { type: 'auto_mart' }
+  | { type: 'live_events' };
 
 export function App() {
   const [ready, setReady] = useState(false);
-  const [isOnline, setIsOnline] = useState(() =>
-    typeof navigator !== 'undefined' ? navigator.onLine : true
-  );
-  const [selectedNpc, setSelectedNpc] = useState<TownNPC | null>(TOWN_NPCS[5]); // Tobi (Micra) welcomes you
+  const [selectedNpc, setSelectedNpc] = useState<TownNPC | null>(TOWN_NPCS[5]);
   const [selectedBuilding, setSelectedBuilding] = useState<TownBuilding | null>(null);
   const [walkTarget, setWalkTarget] = useState<[number, number] | null>(null);
   const [dpad, setDpad] = useState<DpadVector>({ x: 0, z: 0 });
   const [timeOfDay, setTimeOfDay] = useState<'day' | 'sunset'>('day');
   const [activeModal, setActiveModal] = useState<ActiveModal>(null);
+  const [toast, setToast] = useState<string | null>(null);
 
   useEffect(() => {
     initializeOfflineData().then(() => setReady(true));
-
-    const handleOnline = () => setIsOnline(true);
-    const handleOffline = () => setIsOnline(false);
-    window.addEventListener('online', handleOnline);
-    window.addEventListener('offline', handleOffline);
-    return () => {
-      window.removeEventListener('online', handleOnline);
-      window.removeEventListener('offline', handleOffline);
-    };
   }, []);
+
+  const showToast = (msg: string) => {
+    setToast(msg);
+    setTimeout(() => setToast((curr) => (curr === msg ? null : curr)), 4000);
+  };
 
   const profile = useLiveQuery(() => db.profile.get('local_guest'), []);
   const questions = useLiveQuery(() => db.questions.toArray(), []) ?? [];
@@ -120,17 +132,13 @@ export function App() {
 
   const lang = profile.preferred_language;
   const playerAvatar = getAvatarById(profile.avatar_id);
+  const activeCar = getCarById(profile.active_car_id);
   const currentTier =
     CIVIC_LEVELS.find((lvl) => lvl.level === profile.civic_level) ?? CIVIC_LEVELS[0];
-  const nextTier = CIVIC_LEVELS.find((lvl) => lvl.level === profile.civic_level + 1);
-  const xpPct = nextTier
-    ? Math.min(
-        100,
-        Math.round(
-          ((profile.civic_xp - currentTier.minXp) / (nextTier.minXp - currentTier.minXp)) * 100
-        )
-      )
-    : 100;
+  const rentDueNow = profile.is_renting && profile.day_number >= profile.rent_due_day;
+  const remainingEventsCount = IBADAN_LIVE_EVENTS.filter(
+    (e) => !(profile.completed_event_ids ?? []).includes(e.id)
+  ).length;
 
   const handleSelectLandmark = (bldg: TownBuilding) => {
     setSelectedBuilding(bldg);
@@ -149,12 +157,17 @@ export function App() {
     if (!bldg.unlocked || !bldg.targetScreen) return;
     if (bldg.targetScreen === 'academy') {
       setActiveModal({ type: 'academy', category: bldg.academyCategory });
-    } else if (bldg.targetScreen === 'election_sim') {
-      setActiveModal({ type: 'election_sim' });
-    } else if (bldg.targetScreen === 'profile') {
-      setActiveModal({ type: 'profile' });
-    } else if (bldg.targetScreen === 'help') {
-      setActiveModal({ type: 'help' });
+    } else if (
+      bldg.targetScreen === 'election_sim' ||
+      bldg.targetScreen === 'profile' ||
+      bldg.targetScreen === 'help' ||
+      bldg.targetScreen === 'my_home' ||
+      bldg.targetScreen === 'work' ||
+      bldg.targetScreen === 'food_buka' ||
+      bldg.targetScreen === 'auto_mart' ||
+      bldg.targetScreen === 'live_events'
+    ) {
+      setActiveModal({ type: bldg.targetScreen });
     }
   };
 
@@ -189,6 +202,9 @@ export function App() {
     onPointerCancel: () => setDpad({ x: 0, z: 0 })
   });
 
+  const effectiveTimeOfDay =
+    profile.time_slot === 'evening' || profile.time_slot === 'night' ? 'sunset' : timeOfDay;
+
   return (
     <div className="relative h-screen w-screen overflow-hidden bg-slate-950 text-slate-50 select-none">
       {/* Onboarding Modal */}
@@ -201,12 +217,19 @@ export function App() {
         />
       )}
 
-      {/* FULL-VIEWPORT 3D IBADAN WORLD (or 2D Lite Fallback) */}
+      {/* Reward / Activity Toast */}
+      {toast && (
+        <div className="fixed left-1/2 top-20 z-50 -translate-x-1/2 rounded-2xl border border-emerald-400/50 bg-emerald-950/95 px-4 py-2.5 text-center text-xs font-bold text-emerald-100 shadow-2xl backdrop-blur-md">
+          {toast}
+        </div>
+      )}
+
+      {/* FULL-VIEWPORT 3D IBADAN WORLD */}
       <div className="absolute inset-0">
         {shouldUse3D ? (
           <WebGLErrorBoundary
             fallback={
-              <div className="h-full overflow-y-auto px-4 pb-44 pt-28">
+              <div className="h-full overflow-y-auto px-4 pb-48 pt-36">
                 <TownMap2D
                   lang={lang}
                   selectedBuildingId={selectedBuilding?.id ?? null}
@@ -228,18 +251,19 @@ export function App() {
                 lang={lang}
                 playerAvatar={playerAvatar}
                 playerName={profile.display_name}
+                speedMultiplier={activeCar.walkSpeedMultiplier}
                 selectedBuildingId={selectedBuilding?.id ?? null}
                 selectedNpcId={selectedNpc?.id ?? null}
                 externalWalkTarget={walkTarget}
                 dpadVector={dpad}
-                timeOfDay={timeOfDay}
+                timeOfDay={effectiveTimeOfDay}
                 onSelectBuilding={handleSelectLandmark}
                 onSelectNpc={handleSelectNpc}
               />
             </Suspense>
           </WebGLErrorBoundary>
         ) : (
-          <div className="h-full overflow-y-auto px-4 pb-48 pt-32">
+          <div className="h-full overflow-y-auto px-4 pb-48 pt-36">
             <div className="mx-auto max-w-4xl">
               <TownMap2D
                 lang={lang}
@@ -254,74 +278,136 @@ export function App() {
       </div>
 
       {/* TOP LAGOS-LIFE STYLE GAME HUD */}
-      <header className="pointer-events-none fixed inset-x-0 top-0 z-20 p-3 sm:p-4">
-        <div className="mx-auto flex max-w-6xl flex-col gap-2.5">
+      <header className="pointer-events-none fixed inset-x-0 top-0 z-20 p-2.5 sm:p-4">
+        <div className="mx-auto flex max-w-6xl flex-col gap-2">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            {/* Player Stats HUD Pill */}
-            <button
-              type="button"
-              onClick={() => setActiveModal({ type: 'profile' })}
-              className="pointer-events-auto flex items-center gap-3 rounded-2xl border border-emerald-500/30 bg-slate-950/85 px-3 py-2 text-left shadow-xl backdrop-blur-md transition hover:border-emerald-400"
-            >
-              <CharacterPortrait appearance={playerAvatar.appearance} size="sm" />
-              <div className="min-w-[120px]">
-                <div className="flex items-center gap-1.5">
-                  <span className="text-xs font-extrabold text-white">{profile.display_name}</span>
-                  <span className="rounded-full bg-emerald-500/20 px-1.5 py-0.5 text-[10px] font-bold text-emerald-300">
-                    Lv.{profile.civic_level}
-                  </span>
+            {/* Player Stats HUD Pill (Avatar, Wallet ₦, Energy, Hunger, Day) */}
+            <div className="pointer-events-auto flex flex-wrap items-center gap-2.5 rounded-2xl border border-emerald-500/30 bg-slate-950/88 px-3 py-2 shadow-xl backdrop-blur-md">
+              <button
+                type="button"
+                onClick={() => setActiveModal({ type: 'profile' })}
+                className="flex items-center gap-2.5 text-left"
+              >
+                <CharacterPortrait appearance={playerAvatar.appearance} size="sm" />
+                <div>
+                  <div className="flex items-center gap-1.5">
+                    <span className="text-xs font-extrabold text-white">{profile.display_name}</span>
+                    <span className="rounded-full bg-emerald-500/20 px-1.5 py-0.5 text-[10px] font-bold text-emerald-300">
+                      Lv.{profile.civic_level}
+                    </span>
+                  </div>
+                  <div className="text-[10px] text-slate-300">
+                    Day {profile.day_number} ({profile.time_slot}) • {currentTier[lang]}
+                  </div>
                 </div>
-                <div className="text-[10px] text-slate-300">
-                  {currentTier[lang]} • {profile.civic_xp} XP
-                </div>
-                <div className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-slate-800">
-                  <div
-                    className="h-full rounded-full bg-gradient-to-r from-emerald-400 to-amber-300"
-                    style={{ width: `${Math.max(xpPct, 8)}%` }}
-                  />
-                </div>
-              </div>
-            </button>
+              </button>
 
-            {/* Right Quick Controls */}
+              <div className="h-7 w-px bg-slate-800" />
+
+              {/* Money & Needs */}
+              <div className="flex items-center gap-3 text-[11px] font-bold">
+                <span className="inline-flex items-center gap-1 text-amber-300">
+                  <Wallet className="h-3.5 w-3.5" />
+                  {formatNaira(profile.naira)}
+                </span>
+                <span className="inline-flex items-center gap-1 text-sky-300" title="Energy">
+                  <Zap className="h-3.5 w-3.5" />
+                  {profile.energy}%
+                </span>
+                <span className="inline-flex items-center gap-1 text-orange-300" title="Hunger">
+                  <Utensils className="h-3.5 w-3.5" />
+                  {profile.hunger}%
+                </span>
+              </div>
+            </div>
+
+            {/* Right Quick Action Bar (Home, Work, Food, Cars, Live Events + Settings) */}
             <div className="pointer-events-auto flex flex-wrap items-center gap-1.5">
               <button
                 type="button"
-                onClick={toggleLanguage}
-                className="rounded-xl border border-slate-700/90 bg-slate-950/85 px-2.5 py-2 text-[11px] font-bold text-amber-300 backdrop-blur-md hover:border-amber-400"
-                title="Switch Language"
+                onClick={() => setActiveModal({ type: 'my_home' })}
+                className={`inline-flex items-center gap-1 rounded-xl border px-2.5 py-2 text-[11px] font-bold backdrop-blur-md ${
+                  rentDueNow
+                    ? 'border-rose-400 bg-rose-600 text-white animate-pulse'
+                    : 'border-slate-700/90 bg-slate-950/85 text-teal-300 hover:border-teal-400'
+                }`}
               >
-                {lang === 'en' ? 'EN / Pidgin' : 'Pidgin / EN'}
+                <Home className="h-3.5 w-3.5" />
+                <span>{rentDueNow ? 'Rent Due!' : 'Home'}</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setActiveModal({ type: 'work' })}
+                className="inline-flex items-center gap-1 rounded-xl border border-slate-700/90 bg-slate-950/85 px-2.5 py-2 text-[11px] font-bold text-sky-300 backdrop-blur-md hover:border-sky-400"
+              >
+                <Briefcase className="h-3.5 w-3.5" />
+                <span>Work</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setActiveModal({ type: 'food_buka' })}
+                className="inline-flex items-center gap-1 rounded-xl border border-slate-700/90 bg-slate-950/85 px-2.5 py-2 text-[11px] font-bold text-orange-300 backdrop-blur-md hover:border-orange-400"
+              >
+                <Utensils className="h-3.5 w-3.5" />
+                <span>Food</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setActiveModal({ type: 'auto_mart' })}
+                className="inline-flex items-center gap-1 rounded-xl border border-slate-700/90 bg-slate-950/85 px-2.5 py-2 text-[11px] font-bold text-amber-300 backdrop-blur-md hover:border-amber-400"
+              >
+                <Car className="h-3.5 w-3.5" />
+                <span>Cars</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setActiveModal({ type: 'live_events' })}
+                className="inline-flex items-center gap-1 rounded-xl border border-pink-500/50 bg-pink-950/85 px-2.5 py-2 text-[11px] font-bold text-pink-200 backdrop-blur-md hover:border-pink-400"
+              >
+                <Flame className="h-3.5 w-3.5 text-pink-400" />
+                <span>Events ({remainingEventsCount})</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={toggleLanguage}
+                className="rounded-xl border border-slate-700/90 bg-slate-950/85 px-2 py-2 text-[11px] font-bold text-slate-200 backdrop-blur-md"
+              >
+                {lang === 'en' ? 'EN' : 'PCM'}
               </button>
 
               {shouldUse3D && (
                 <button
                   type="button"
                   onClick={() => setTimeOfDay((v) => (v === 'day' ? 'sunset' : 'day'))}
-                  className="rounded-xl border border-slate-700/90 bg-slate-950/85 p-2 text-amber-300 backdrop-blur-md hover:border-amber-400"
-                  title="Toggle Day / Ibadan Sunset"
+                  className="rounded-xl border border-slate-700/90 bg-slate-950/85 p-2 text-amber-300 backdrop-blur-md"
+                  title="Toggle Day / Sunset"
                 >
-                  {timeOfDay === 'day' ? <Sunset className="h-4 w-4" /> : <Sun className="h-4 w-4" />}
+                  {effectiveTimeOfDay === 'day' ? (
+                    <Sunset className="h-4 w-4" />
+                  ) : (
+                    <Sun className="h-4 w-4" />
+                  )}
                 </button>
               )}
 
               <button
                 type="button"
                 onClick={toggleGraphics}
-                className="inline-flex items-center gap-1 rounded-xl border border-slate-700/90 bg-slate-950/85 px-2.5 py-2 text-[11px] font-semibold text-slate-200 backdrop-blur-md hover:border-emerald-400"
+                className="rounded-xl border border-slate-700/90 bg-slate-950/85 p-2 text-emerald-300 backdrop-blur-md"
+                title="Switch 3D / 2D Lite"
               >
-                {shouldUse3D ? (
-                  <Map className="h-3.5 w-3.5 text-emerald-400" />
-                ) : (
-                  <Box className="h-3.5 w-3.5 text-emerald-400" />
-                )}
-                <span className="hidden sm:inline">{shouldUse3D ? '2D Lite' : '3D City'}</span>
+                {shouldUse3D ? <Map className="h-4 w-4" /> : <Box className="h-4 w-4" />}
               </button>
 
               <button
                 type="button"
                 onClick={() => setActiveModal({ type: 'profile' })}
-                className="rounded-xl border border-slate-700/90 bg-slate-950/85 p-2 text-slate-200 backdrop-blur-md hover:border-emerald-400"
+                className="rounded-xl border border-slate-700/90 bg-slate-950/85 p-2 text-slate-200 backdrop-blur-md"
                 title="Profile & Badges"
               >
                 <User className="h-4 w-4" />
@@ -330,26 +416,15 @@ export function App() {
               <button
                 type="button"
                 onClick={() => setActiveModal({ type: 'help' })}
-                className="rounded-xl border border-slate-700/90 bg-slate-950/85 p-2 text-slate-200 backdrop-blur-md hover:border-emerald-400"
-                title="Official Sources & Neutrality"
+                className="rounded-xl border border-slate-700/90 bg-slate-950/85 p-2 text-slate-200 backdrop-blur-md"
+                title="Official Sources"
               >
                 <HelpCircle className="h-4 w-4" />
               </button>
-
-              <span
-                className={`hidden items-center gap-1 rounded-xl border px-2.5 py-2 text-[11px] font-semibold backdrop-blur-md md:inline-flex ${
-                  isOnline
-                    ? 'border-emerald-500/30 bg-slate-950/80 text-emerald-300'
-                    : 'border-amber-500/30 bg-slate-950/80 text-amber-300'
-                }`}
-              >
-                {isOnline ? <Wifi className="h-3.5 w-3.5" /> : <WifiOff className="h-3.5 w-3.5" />}
-                <span>{isOnline ? 'Offline Ready' : 'Offline'}</span>
-              </span>
             </div>
           </div>
 
-          {/* IBADAN LANDMARKS FAST-TRAVEL BAR */}
+          {/* WHOLE-OF-IBADAN LANDMARK FAST-TRAVEL BAR */}
           <div className="pointer-events-auto flex items-center gap-1.5 overflow-x-auto pb-1">
             {TOWN_BUILDINGS.map((bldg) => {
               const active = selectedBuilding?.id === bldg.id;
@@ -373,10 +448,9 @@ export function App() {
         </div>
       </header>
 
-      {/* BOTTOM HUD: TOUCH D-PAD (Left) + LIVE DIALOGUE / LANDMARK CARD (Center/Right) */}
+      {/* BOTTOM HUD: TOUCH D-PAD + LIVE DIALOGUE / LANDMARK CARD */}
       <div className="pointer-events-none fixed inset-x-0 bottom-0 z-20 p-3 sm:p-4">
         <div className="mx-auto flex max-w-6xl items-end justify-between gap-3">
-          {/* Touch D-Pad for walking around 3D Ibadan */}
           {shouldUse3D && (
             <div className="pointer-events-auto grid grid-cols-3 gap-1 rounded-2xl border border-slate-700/80 bg-slate-950/75 p-1.5 backdrop-blur-md">
               <div />
@@ -398,7 +472,7 @@ export function App() {
                 <ArrowLeft className="h-4 w-4" />
               </button>
               <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-500/15 text-[9px] font-bold text-emerald-300">
-                WALK
+                {activeCar.walkSpeedMultiplier > 1 ? `${activeCar.walkSpeedMultiplier}x` : 'WALK'}
               </div>
               <button
                 type="button"
@@ -507,7 +581,7 @@ export function App() {
         </div>
       </div>
 
-      {/* IN-WORLD OVERLAY MODAL (Keeps you inside 3D Ibadan Life!) */}
+      {/* IN-WORLD OVERLAY MODAL */}
       {activeModal && (
         <div className="fixed inset-0 z-40 flex items-center justify-center bg-slate-950/75 p-3 backdrop-blur-md sm:p-6">
           <div className="flex max-h-[90vh] w-full max-w-3xl flex-col overflow-hidden rounded-3xl border border-emerald-500/30 bg-slate-950 shadow-2xl">
@@ -517,6 +591,11 @@ export function App() {
                 <span className="text-sm font-bold text-white">
                   {activeModal.type === 'academy' && 'Ibadan Civic Academy'}
                   {activeModal.type === 'election_sim' && 'Challenge Polling Unit 04 — Simulator'}
+                  {activeModal.type === 'my_home' && 'Your Ibadan Home & Real Estate'}
+                  {activeModal.type === 'work' && 'Oluyole & Dugbe Work Hub'}
+                  {activeModal.type === 'food_buka' && 'Iya Basira Amala Buka'}
+                  {activeModal.type === 'auto_mart' && 'Ring Road Auto Mart'}
+                  {activeModal.type === 'live_events' && 'Iwo Road Live Ibadan Events'}
                   {activeModal.type === 'profile' && 'Agodi Civic Profile & Avatar'}
                   {activeModal.type === 'help' && "Bower's Tower — Official Sources & Neutrality"}
                 </span>
@@ -527,7 +606,7 @@ export function App() {
                 className="inline-flex items-center gap-1 rounded-xl border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs font-bold text-slate-200 hover:border-emerald-400 hover:text-white"
               >
                 <X className="h-4 w-4" />
-                <span>{lang === 'en' ? 'Back to Ibadan' : 'Back to Ibadan'}</span>
+                <span>Back to Ibadan</span>
               </button>
             </div>
 
@@ -543,6 +622,32 @@ export function App() {
               )}
               {activeModal.type === 'election_sim' && (
                 <ElectionSimulatorView lang={lang} mission={missions[0]} />
+              )}
+              {activeModal.type === 'my_home' && (
+                <MyHomeView profile={profile} onToast={showToast} />
+              )}
+              {activeModal.type === 'work' && (
+                <WorkHubView profile={profile} onToast={showToast} />
+              )}
+              {activeModal.type === 'food_buka' && (
+                <FoodBukaView profile={profile} onToast={showToast} />
+              )}
+              {activeModal.type === 'auto_mart' && (
+                <AutoMartView profile={profile} onToast={showToast} />
+              )}
+              {activeModal.type === 'live_events' && (
+                <LiveEventsView
+                  profile={profile}
+                  onLaunchEvent={(actionType, category) => {
+                    if (actionType === 'academy') {
+                      setActiveModal({ type: 'academy', category });
+                    } else if (actionType === 'election_sim') {
+                      setActiveModal({ type: 'election_sim' });
+                    } else {
+                      setActiveModal({ type: 'work' });
+                    }
+                  }}
+                />
               )}
               {activeModal.type === 'profile' && (
                 <ProfileView

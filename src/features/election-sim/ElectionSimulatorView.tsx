@@ -13,6 +13,7 @@ import { recordMissionCompletion } from '../../db/repositories/progressRepositor
 import { DisclaimerBanner } from '../../components/disclaimer/DisclaimerBanner';
 import { TOWN_NPCS } from '../../data/characters';
 import { CharacterPortrait } from '../../components/characters/CharacterPortrait';
+import { formatNaira } from '../../data/ibadanLife';
 
 interface ElectionSimulatorViewProps {
   lang: LanguageCode;
@@ -23,7 +24,12 @@ export function ElectionSimulatorView({ lang, mission }: ElectionSimulatorViewPr
   const [stepIdx, setStepIdx] = useState(0);
   const [selectedChoice, setSelectedChoice] = useState<number | null>(null);
   const [correctSteps, setCorrectSteps] = useState(0);
-  const [summary, setSummary] = useState<{ xpEarned: number; percent: number } | null>(null);
+  const [summary, setSummary] = useState<{
+    xpEarned: number;
+    nairaEarned: number;
+    percent: number;
+    eventBonusTitle: string | null;
+  } | null>(null);
 
   if (!mission) {
     return (
@@ -79,22 +85,34 @@ export function ElectionSimulatorView({ lang, mission }: ElectionSimulatorViewPr
           <h2 className="mt-4 text-2xl font-bold text-white">{t(lang, 'missionComplete')}</h2>
           <p className="mt-1 text-sm text-slate-400">{copy.title}</p>
 
-          <div className="mt-6 grid grid-cols-2 gap-3">
-            <div className="rounded-2xl border border-slate-800 bg-slate-950/70 p-4">
+          <div className="mt-6 grid grid-cols-3 gap-2.5">
+            <div className="rounded-2xl border border-slate-800 bg-slate-950/70 p-3.5">
               <div className="text-xs text-slate-400">Accuracy</div>
-              <div className="mt-1 text-3xl font-extrabold text-white">{summary.percent}%</div>
-              <div className="text-xs text-slate-400">
+              <div className="mt-1 text-2xl font-extrabold text-white">{summary.percent}%</div>
+              <div className="text-[11px] text-slate-400">
                 {correctSteps}/{steps.length} steps
               </div>
             </div>
-            <div className="rounded-2xl border border-emerald-500/25 bg-emerald-950/30 p-4">
+            <div className="rounded-2xl border border-emerald-500/25 bg-emerald-950/30 p-3.5">
               <div className="text-xs text-emerald-300">{t(lang, 'xpEarned')}</div>
-              <div className="mt-1 text-3xl font-extrabold text-emerald-400">
+              <div className="mt-1 text-2xl font-extrabold text-emerald-400">
                 +{summary.xpEarned}
               </div>
-              <div className="text-xs text-emerald-300/80">Civic XP</div>
+              <div className="text-[11px] text-emerald-300/80">Civic XP</div>
+            </div>
+            <div className="rounded-2xl border border-amber-500/25 bg-amber-950/30 p-3.5">
+              <div className="text-xs text-amber-300">Reward</div>
+              <div className="mt-1 text-2xl font-extrabold text-amber-300">
+                +{formatNaira(summary.nairaEarned)}
+              </div>
+              <div className="text-[11px] text-amber-200/80">Wallet</div>
             </div>
           </div>
+          {summary.eventBonusTitle && (
+            <div className="mt-3 rounded-xl border border-pink-500/30 bg-pink-950/30 px-3 py-2 text-xs font-bold text-pink-200">
+              Live Event Bonus Claimed: {summary.eventBonusTitle}!
+            </div>
+          )}
 
           <button
             type="button"

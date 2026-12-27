@@ -60,23 +60,44 @@ export async function initializeOfflineData(): Promise<LocalProfile> {
   const existingProfile = await db.profile.get('local_guest');
   const now = new Date().toISOString();
 
+  const defaultLifeFields = {
+    avatar_id: 'avatar_ada',
+    naira: 25000,
+    energy: 100,
+    hunger: 90,
+    day_number: 1,
+    time_slot: 'morning' as const,
+    home_id: 'home_mokola_rent',
+    is_renting: true,
+    rent_due_day: 3,
+    owned_cars: ['car_foot'],
+    active_car_id: 'car_foot',
+    completed_event_ids: [] as string[]
+  };
+
   const profile: LocalProfile = existingProfile
-    ? { ...existingProfile, avatar_id: existingProfile.avatar_id || 'avatar_ada' }
+    ? {
+        ...defaultLifeFields,
+        ...existingProfile,
+        avatar_id: existingProfile.avatar_id || 'avatar_ada',
+        owned_cars: existingProfile.owned_cars?.length ? existingProfile.owned_cars : ['car_foot'],
+        completed_event_ids: existingProfile.completed_event_ids ?? []
+      }
     : {
         id: 'local_guest',
         display_name: 'Civic Learner',
-        avatar_id: 'avatar_ada',
         preferred_language: 'en',
         graphics_mode: 'auto',
         onboarding_completed: false,
         civic_xp: 0,
         civic_level: 1,
         competitive_points: 0,
+        ...defaultLifeFields,
         created_at: now,
         updated_at: now
       };
 
-  if (!existingProfile || !existingProfile.avatar_id) {
+  if (!existingProfile || existingProfile.naira === undefined) {
     await db.profile.put(profile);
   }
 

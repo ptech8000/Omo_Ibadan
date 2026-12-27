@@ -17,6 +17,7 @@ import type {
 } from '../../types/domain';
 import { CATEGORY_META, t } from '../../i18n/strings';
 import { recordQuizCompletion } from '../../db/repositories/progressRepository';
+import { formatNaira } from '../../data/ibadanLife';
 
 interface VoterAcademyViewProps {
   lang: LanguageCode;
@@ -46,7 +47,12 @@ export function VoterAcademyView({
   const [currentIndex, setCurrentIndex] = useState(0);
   const [selectedOption, setSelectedOption] = useState<number | null>(null);
   const [correctCount, setCorrectCount] = useState(0);
-  const [result, setResult] = useState<{ xpEarned: number; percent: number } | null>(null);
+  const [result, setResult] = useState<{
+    xpEarned: number;
+    nairaEarned: number;
+    percent: number;
+    eventBonusTitle: string | null;
+  } | null>(null);
 
   const sourceMap = useMemo(
     () => new Map(sources.map((s) => [s.id, s])),
@@ -166,22 +172,34 @@ export function VoterAcademyView({
           {CATEGORY_META[activeCategory][lang].title}
         </p>
 
-        <div className="mt-6 grid grid-cols-2 gap-3">
-          <div className="rounded-2xl border border-slate-800 bg-slate-950/70 p-4">
+        <div className="mt-6 grid grid-cols-3 gap-2.5">
+          <div className="rounded-2xl border border-slate-800 bg-slate-950/70 p-3.5">
             <div className="text-xs text-slate-400">Score</div>
-            <div className="mt-1 text-3xl font-extrabold text-white">{result.percent}%</div>
-            <div className="text-xs text-slate-400">
+            <div className="mt-1 text-2xl font-extrabold text-white">{result.percent}%</div>
+            <div className="text-[11px] text-slate-400">
               {correctCount}/{activeQuestions.length}
             </div>
           </div>
-          <div className="rounded-2xl border border-emerald-500/25 bg-emerald-950/30 p-4">
+          <div className="rounded-2xl border border-emerald-500/25 bg-emerald-950/30 p-3.5">
             <div className="text-xs text-emerald-300">{t(lang, 'xpEarned')}</div>
-            <div className="mt-1 text-3xl font-extrabold text-emerald-400">
+            <div className="mt-1 text-2xl font-extrabold text-emerald-400">
               +{result.xpEarned}
             </div>
-            <div className="text-xs text-emerald-300/80">Civic XP</div>
+            <div className="text-[11px] text-emerald-300/80">Civic XP</div>
+          </div>
+          <div className="rounded-2xl border border-amber-500/25 bg-amber-950/30 p-3.5">
+            <div className="text-xs text-amber-300">Reward</div>
+            <div className="mt-1 text-2xl font-extrabold text-amber-300">
+              +{formatNaira(result.nairaEarned)}
+            </div>
+            <div className="text-[11px] text-amber-200/80">Wallet</div>
           </div>
         </div>
+        {result.eventBonusTitle && (
+          <div className="mt-3 rounded-xl border border-pink-500/30 bg-pink-950/30 px-3 py-2 text-xs font-bold text-pink-200">
+            Live Event Bonus Claimed: {result.eventBonusTitle}!
+          </div>
+        )}
 
         <div className="mt-6 flex flex-col gap-3 sm:flex-row">
           <button

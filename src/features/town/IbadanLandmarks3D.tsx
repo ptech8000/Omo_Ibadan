@@ -297,6 +297,127 @@ export function IbadanLandmarkMesh({
         </group>
       )}
 
+      {/* 9. PLAYER HOME (Mokola Apartment / Owned House) */}
+      {building.landmarkType === 'player_home' && (
+        <group>
+          <mesh position={[0, 0.85, 0]}>
+            <boxGeometry args={[2.3, 1.6, 1.9]} />
+            <meshLambertMaterial color="#fef3c7" />
+          </mesh>
+          <mesh position={[0, 2.0, 0]} rotation={[0, Math.PI / 4, 0]}>
+            <coneGeometry args={[1.95, 0.85, 4]} />
+            <meshLambertMaterial color="#9a3412" />
+          </mesh>
+          <mesh position={[0, 0.52, 0.97]}>
+            <boxGeometry args={[0.5, 0.85, 0.06]} />
+            <meshLambertMaterial color="#0f766e" />
+          </mesh>
+          {/* Porch veranda */}
+          <mesh position={[0, 0.15, 1.25]}>
+            <boxGeometry args={[1.8, 0.2, 0.65]} />
+            <meshLambertMaterial color="#cbd5e1" />
+          </mesh>
+        </group>
+      )}
+
+      {/* 10. OLUYOLE WORK HUB (Modern Office Complex) */}
+      {building.landmarkType === 'oluyole_work' && (
+        <group>
+          <mesh position={[0, 1.5, 0]}>
+            <boxGeometry args={[2.6, 2.9, 1.8]} />
+            <meshLambertMaterial color="#1d4ed8" />
+          </mesh>
+          <mesh position={[0, 1.5, 0.92]}>
+            <boxGeometry args={[2.2, 2.2, 0.06]} />
+            <meshLambertMaterial color="#93c5fd" />
+          </mesh>
+          <mesh position={[0, 3.1, 0]}>
+            <boxGeometry args={[1.8, 0.35, 1.4]} />
+            <meshLambertMaterial color="#1e3a8a" />
+          </mesh>
+        </group>
+      )}
+
+      {/* 11. IYA BASIRA AMALA BUKA (Warm Food Spot) */}
+      {building.landmarkType === 'amala_buka' && (
+        <group>
+          <mesh position={[0, 0.72, 0]}>
+            <boxGeometry args={[2.4, 1.35, 1.8]} />
+            <meshLambertMaterial color="#fed7aa" />
+          </mesh>
+          <mesh position={[0, 1.65, 0]} rotation={[0, Math.PI / 4, 0]}>
+            <coneGeometry args={[2.0, 0.7, 4]} />
+            <meshLambertMaterial color="#ea580c" />
+          </mesh>
+          {/* Outdoor eating tables */}
+          {[-0.7, 0.7].map((x) => (
+            <mesh key={x} position={[x, 0.35, 1.35]}>
+              <cylinderGeometry args={[0.35, 0.35, 0.5, 8]} />
+              <meshLambertMaterial color="#92400e" />
+            </mesh>
+          ))}
+        </group>
+      )}
+
+      {/* 12. RING ROAD AUTO MART (Car Dealership Showroom) */}
+      {building.landmarkType === 'auto_mart' && (
+        <group>
+          <mesh position={[0, 0.95, -0.4]}>
+            <boxGeometry args={[2.8, 1.8, 1.4]} />
+            <meshLambertMaterial color="#334155" />
+          </mesh>
+          <mesh position={[0, 1.95, -0.4]}>
+            <boxGeometry args={[3.0, 0.25, 1.6]} />
+            <meshLambertMaterial color="#eab308" />
+          </mesh>
+          {/* Display cars outside */}
+          <mesh position={[-0.75, 0.35, 1.0]}>
+            <boxGeometry args={[0.9, 0.45, 1.3]} />
+            <meshLambertMaterial color="#facc15" />
+          </mesh>
+          <mesh position={[0.75, 0.4, 1.0]}>
+            <boxGeometry args={[0.95, 0.55, 1.4]} />
+            <meshLambertMaterial color="#a855f7" />
+          </mesh>
+        </group>
+      )}
+
+      {/* 13. IWO ROAD LIVE EVENTS HUB (Interchange & Stage) */}
+      {building.landmarkType === 'iwo_road_events' && (
+        <group>
+          <mesh position={[0, 0.35, 0]}>
+            <cylinderGeometry args={[2.1, 2.3, 0.55, 16]} />
+            <meshLambertMaterial color="#831843" />
+          </mesh>
+          <mesh position={[0, 1.5, -0.6]}>
+            <boxGeometry args={[2.6, 1.9, 0.35]} />
+            <meshLambertMaterial color="#ec4899" />
+          </mesh>
+          <mesh position={[0, 2.55, -0.6]}>
+            <boxGeometry args={[2.8, 0.35, 0.5]} />
+            <meshLambertMaterial color="#fde047" />
+          </mesh>
+        </group>
+      )}
+
+      {/* 14. JERICHO GRA & AKOBO LUXURY ESTATE */}
+      {building.landmarkType === 'jericho_estate' && (
+        <group>
+          <mesh position={[0, 1.15, 0]}>
+            <boxGeometry args={[2.9, 2.2, 2.1]} />
+            <meshLambertMaterial color="#f8fafc" />
+          </mesh>
+          <mesh position={[0, 2.4, 0]}>
+            <boxGeometry args={[3.1, 0.28, 2.3]} />
+            <meshLambertMaterial color="#6d28d9" />
+          </mesh>
+          <mesh position={[0, 1.2, 1.08]}>
+            <boxGeometry args={[1.6, 0.7, 0.12]} />
+            <meshLambertMaterial color="#c4b5fd" />
+          </mesh>
+        </group>
+      )}
+
       {/* Floating landmark badge */}
       <Html position={[0, labelHeight, 0]} center distanceFactor={16}>
         <button
