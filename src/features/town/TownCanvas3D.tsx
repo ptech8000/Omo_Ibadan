@@ -7,6 +7,7 @@ import type { LanguageCode } from '../../types/domain';
 import { TOWN_BUILDINGS, type TownBuilding } from './townBuildings';
 import {
   TOWN_NPCS,
+  type CharacterAppearance,
   type PlayableAvatar,
   type TownNPC
 } from '../../data/characters';
@@ -58,6 +59,53 @@ interface TownCanvas3DProps {
   onSelectBuilding: (building: TownBuilding) => void;
   onSelectNpc: (npc: TownNPC) => void;
   onPlayerMove?: (pos: [number, number]) => void;
+}
+
+/** Lively Ibadan pedestrian strolling peacefully along a boulevard sidewalk */
+function StrollingPedestrian({
+  axis,
+  sidewalkOffset,
+  minCoord,
+  maxCoord,
+  speed,
+  appearance
+}: {
+  axis: 'x' | 'z';
+  sidewalkOffset: number;
+  minCoord: number;
+  maxCoord: number;
+  speed: number;
+  appearance: CharacterAppearance;
+}) {
+  const ref = useRef<Group>(null);
+  const posRef = useRef((minCoord + maxCoord) / 2);
+  const dirRef = useRef(1);
+
+  useFrame((_, delta) => {
+    const g = ref.current;
+    if (!g) return;
+    posRef.current += dirRef.current * speed * delta;
+    if (posRef.current > maxCoord) {
+      posRef.current = maxCoord;
+      dirRef.current = -1;
+    } else if (posRef.current < minCoord) {
+      posRef.current = minCoord;
+      dirRef.current = 1;
+    }
+    if (axis === 'x') {
+      g.position.set(posRef.current, 0.08, sidewalkOffset);
+      g.rotation.y = dirRef.current > 0 ? Math.PI / 2 : -Math.PI / 2;
+    } else {
+      g.position.set(sidewalkOffset, 0.08, posRef.current);
+      g.rotation.y = dirRef.current > 0 ? 0 : Math.PI;
+    }
+  });
+
+  return (
+    <group ref={ref}>
+      <Character3D appearance={appearance} isMoving showLabel={false} />
+    </group>
+  );
 }
 
 function StylizedTree({ position }: { position: [number, number, number] }) {
@@ -348,6 +396,68 @@ export function TownCanvas3D({
             />
           </group>
         ))}
+
+        {/* Strolling Ibadan Pedestrians on Sidewalks (makes city feel alive!) */}
+        <StrollingPedestrian
+          axis="z"
+          sidewalkOffset={2.15}
+          minCoord={5.2}
+          maxCoord={13.5}
+          speed={1.35}
+          appearance={{
+            skinColor: '#7c4a2d',
+            outfitColor: '#ec4899',
+            accentColor: '#fef08a',
+            pantsColor: '#1e293b',
+            hairColor: '#171717',
+            headgear: 'gele'
+          }}
+        />
+        <StrollingPedestrian
+          axis="z"
+          sidewalkOffset={-2.15}
+          minCoord={-13.5}
+          maxCoord={-5.2}
+          speed={1.5}
+          appearance={{
+            skinColor: '#5c331c',
+            outfitColor: '#0ea5e9',
+            accentColor: '#ffffff',
+            pantsColor: '#0f172a',
+            hairColor: '#171717',
+            headgear: 'cap'
+          }}
+        />
+        <StrollingPedestrian
+          axis="x"
+          sidewalkOffset={-2.15}
+          minCoord={5.2}
+          maxCoord={13.5}
+          speed={1.25}
+          appearance={{
+            skinColor: '#8d5534',
+            outfitColor: '#f59e0b',
+            accentColor: '#065f46',
+            pantsColor: '#1e293b',
+            hairColor: '#171717',
+            headgear: 'hijab'
+          }}
+        />
+        <StrollingPedestrian
+          axis="x"
+          sidewalkOffset={2.15}
+          minCoord={-13.5}
+          maxCoord={-5.2}
+          speed={1.45}
+          appearance={{
+            skinColor: '#633721',
+            outfitColor: '#10b981',
+            accentColor: '#fde047',
+            pantsColor: '#0f172a',
+            hairColor: '#171717',
+            headgear: 'fade'
+          }}
+        />
 
         {/* 15 Iconic Ibadan Landmarks & Upgraded Player Home */}
         {TOWN_BUILDINGS.map((bldg) => (

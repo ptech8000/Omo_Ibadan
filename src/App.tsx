@@ -47,7 +47,8 @@ import {
   sleepAtHome,
   takeHomeShower,
   updateProfileSettings,
-  watchHomeTv
+  watchHomeTv,
+  workFromHomeLaptop
 } from './db/repositories/progressRepository';
 import {
   IBADAN_REAL_LIFE_SCENARIOS,
@@ -435,6 +436,30 @@ export function App() {
           showToast(res.reason ?? 'Need ₦1,000 to cook at home.');
         } else {
           showToast('Cooked & ate a hot home meal! +45 Hunger, +20 Energy.');
+        }
+      }, 3200);
+      return;
+    }
+
+    if (item === 'laptop') {
+      if (!(profile.owned_furniture ?? []).includes('furn_laptop')) {
+        showToast('Buy the Executive Desk & Tech Laptop in Home Upgrades first!');
+        return;
+      }
+      if (profile.energy < 20 || profile.hunger < 15) {
+        showToast('Rest in bed or cook a meal before working a remote shift!');
+        return;
+      }
+      setHomeActivity('working_remote');
+      window.setTimeout(async () => {
+        const res = await workFromHomeLaptop();
+        setHomeActivity('idle');
+        if (!res.ok) {
+          showToast(res.reason ?? 'Could not complete remote shift.');
+        } else {
+          showToast(
+            `Remote Ibadan tech shift complete! Earned +${formatNaira(res.nairaEarned ?? 0)} & +${res.xpEarned ?? 0} XP!`
+          );
         }
       }, 3200);
       return;
@@ -900,6 +925,7 @@ export function App() {
                     {homeActivity === 'watching_tv' && 'Sitting on sofa watching Ibadan Civic TV...'}
                     {homeActivity === 'cooking' && 'Cooking a hot meal on the gas cooker...'}
                     {homeActivity === 'bathing' && 'Taking a refreshing shower in the bathroom...'}
+                    {homeActivity === 'working_remote' && 'Working a remote Ibadan tech shift at your laptop...'}
                   </span>
                 </div>
               ) : (
@@ -932,6 +958,15 @@ export function App() {
                   >
                     🚿 Take Bath
                   </button>
+                  {(profile.owned_furniture ?? []).includes('furn_laptop') && (
+                    <button
+                      type="button"
+                      onClick={() => handleRoomInteract('laptop')}
+                      className="rounded-xl bg-indigo-400 px-3.5 py-2 text-xs font-extrabold text-slate-950 hover:bg-indigo-300"
+                    >
+                      💻 Remote Work
+                    </button>
+                  )}
                 </>
               )}
             </div>

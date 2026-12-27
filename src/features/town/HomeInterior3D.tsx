@@ -7,8 +7,8 @@ import type { PlayableAvatar } from '../../data/characters';
 import { Character3D } from './Character3D';
 import type { DpadVector } from './TownCanvas3D';
 
-export type RoomInteractableId = 'tv' | 'bed' | 'kitchen' | 'bathroom' | 'exit_door';
-export type HomeActivity = 'idle' | 'sleeping' | 'watching_tv' | 'cooking' | 'bathing';
+export type RoomInteractableId = 'tv' | 'bed' | 'kitchen' | 'bathroom' | 'laptop' | 'exit_door';
+export type HomeActivity = 'idle' | 'sleeping' | 'watching_tv' | 'cooking' | 'bathing' | 'working_remote';
 
 interface HomeInterior3DProps {
   playerAvatar: PlayableAvatar;
@@ -296,6 +296,17 @@ function IndoorPlayer({
       return;
     }
 
+    if (activeActivity === 'working_remote') {
+      // Seated at the Executive Laptop Desk typing!
+      g.position.lerp(new THREE.Vector3(3.9, 0.25, 2.05), 0.18);
+      g.rotation.set(0, Math.PI, 0);
+      if (!movingRef.current) {
+        movingRef.current = true;
+        setIsMoving(true);
+      }
+      return;
+    }
+
     g.rotation.x = 0;
     g.rotation.z = 0;
     g.position.y = 0.05;
@@ -363,7 +374,9 @@ function IndoorPlayer({
           ? '🍳 Cooking...'
           : activeActivity === 'bathing'
             ? '🚿 Showering...'
-            : playerName;
+            : activeActivity === 'working_remote'
+              ? '💻 Remote Tech Work...'
+              : playerName;
 
   return (
     <group ref={groupRef} position={[0.8, 0.05, 1.8]}>
@@ -692,7 +705,13 @@ export function HomeInterior3D({
 
         {/* --- BOUGHT 3D FURNITURE & APPLIANCES --- */}
         {hasLaptop && (
-          <group position={[3.9, 0, 1.4]}>
+          <group
+            position={[3.9, 0, 1.4]}
+            onClick={(e) => {
+              e.stopPropagation();
+              triggerSpot('laptop', [3.9, 2.1]);
+            }}
+          >
             <mesh position={[0, 0.48, 0]} castShadow>
               <boxGeometry args={[1.3, 0.08, 0.8]} />
               <meshStandardMaterial color="#78350f" />
@@ -711,8 +730,19 @@ export function HomeInterior3D({
             </mesh>
             <mesh position={[0, 0.7, -0.09]} rotation={[-0.2, 0, 0]}>
               <boxGeometry args={[0.46, 0.3, 0.03]} />
-              <meshStandardMaterial color="#38bdf8" emissive="#0ea5e9" emissiveIntensity={0.8} />
+              <meshStandardMaterial color="#38bdf8" emissive="#0ea5e9" emissiveIntensity={activeActivity === 'working_remote' ? 1.6 : 0.8} />
             </mesh>
+            {showLabels && activeActivity === 'idle' && (
+              <Html position={[0, 1.45, 0]} center distanceFactor={10} zIndexRange={[1, 10]}>
+                <button
+                  type="button"
+                  onClick={() => triggerSpot('laptop', [3.9, 2.1])}
+                  className="whitespace-nowrap rounded-full border border-sky-400/60 bg-slate-950/90 px-2.5 py-0.5 text-[10px] font-bold text-sky-300 shadow"
+                >
+                  💻 Remote Work (+₦18k)
+                </button>
+              </Html>
+            )}
           </group>
         )}
 

@@ -578,6 +578,39 @@ export async function buyMallOrWellnessItem(itemId: string): Promise<{
   };
 }
 
+/** Work a Remote Ibadan Tech Shift right from your 3D Home Laptop Desk */
+export async function workFromHomeLaptop(): Promise<{
+  ok: boolean;
+  reason?: string;
+  nairaEarned?: number;
+  xpEarned?: number;
+}> {
+  const profile = await db.profile.get('local_guest');
+  if (!profile) return { ok: false, reason: 'No profile' };
+  if (!(profile.owned_furniture ?? []).includes('furn_laptop')) {
+    return { ok: false, reason: 'Buy the Executive Desk & Tech Laptop first!' };
+  }
+  if (profile.energy < 20) return { ok: false, reason: 'Too tired! Sleep in bed first.' };
+  if (profile.hunger < 15) return { ok: false, reason: 'Too hungry! Cook a meal first.' };
+
+  const synergy = hasPeakHealthSynergy(profile) ? 1.25 : 1.0;
+  const nairaEarned = Math.round(18000 * synergy);
+  const xpEarned = Math.round(35 * synergy);
+  const nextXp = profile.civic_xp + xpEarned;
+
+  await db.profile.put({
+    ...profile,
+    naira: profile.naira + nairaEarned,
+    civic_xp: nextXp,
+    civic_level: computeCivicLevel(nextXp),
+    energy: Math.max(0, profile.energy - 20),
+    hunger: Math.max(0, profile.hunger - 15),
+    updated_at: new Date().toISOString()
+  });
+
+  return { ok: true, nairaEarned, xpEarned };
+}
+
 /** Take a refreshing shower in your Home Bathroom (+20 Health, +20 Energy) */
 export async function takeHomeShower(): Promise<{ ok: boolean }> {
   const profile = await db.profile.get('local_guest');
