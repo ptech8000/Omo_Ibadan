@@ -555,6 +555,91 @@ export const FIRST_HEALTH_ITEMS: MallItem[] = [
   }
 ];
 
+export interface HomeFurnitureItem {
+  id: string;
+  price: number;
+  perk: string;
+  translations: Record<LanguageCode, { name: string; desc: string }>;
+}
+
+export const IBADAN_FURNITURE: HomeFurnitureItem[] = [
+  {
+    id: 'furn_plants',
+    price: 12000,
+    perk: '+Cozy Aesthetics & +10% Rest',
+    translations: {
+      en: {
+        name: 'Indoor Palms & Ibadan Wall Art',
+        desc: 'Adds lush indoor potted plants and framed art to your 3D living room.'
+      },
+      pcm: {
+        name: 'Fine Indoor Plants & Wall Art',
+        desc: 'Decorate your 3D parlour with fine flowers and wall frame.'
+      }
+    }
+  },
+  {
+    id: 'furn_ac',
+    price: 22000,
+    perk: '+Cool Comfort & Better Sleep',
+    translations: {
+      en: {
+        name: 'Split Air Conditioner (1.5 HP)',
+        desc: 'Installs a cool split AC unit on your 3D wall — beats Ibadan heat!'
+      },
+      pcm: {
+        name: 'Original Split AC (1.5 HP)',
+        desc: 'Mount sharp AC for your 3D wall — no more Ibadan heat!'
+      }
+    }
+  },
+  {
+    id: 'furn_console',
+    price: 28000,
+    perk: '+2x TV Relaxation Bonus',
+    translations: {
+      en: {
+        name: 'Next-Gen Gaming Console',
+        desc: 'Appears on your 3D TV stand and doubles Energy & XP when relaxing at the TV.'
+      },
+      pcm: {
+        name: 'Next-Gen PlayStation Setup',
+        desc: 'Show for your 3D TV stand and double Energy & XP when you chill.'
+      }
+    }
+  },
+  {
+    id: 'furn_laptop',
+    price: 30000,
+    perk: 'Unlocks Remote Work Desk',
+    translations: {
+      en: {
+        name: 'Executive Desk & Tech Laptop',
+        desc: 'Places a study desk & glowing laptop in your 3D room for remote Ibadan tech work!'
+      },
+      pcm: {
+        name: 'Tech Desk & Laptop Setup',
+        desc: 'Put work desk & laptop inside your 3D room to hustle from house!'
+      }
+    }
+  },
+  {
+    id: 'furn_inverter',
+    price: 35000,
+    perk: '24/7 Solar Power (No NEPA Stress)',
+    translations: {
+      en: {
+        name: 'Solar Inverter & Battery Bank',
+        desc: 'Installs a glowing solar inverter unit in your 3D house — constant light!'
+      },
+      pcm: {
+        name: 'Solar Inverter & Big Battery',
+        desc: '24/7 constant light inside your 3D house — NEPA no fit disturb you!'
+      }
+    }
+  }
+];
+
 export function hasPeakHealthSynergy(profile: {
   health?: number;
   energy: number;

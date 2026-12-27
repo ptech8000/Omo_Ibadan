@@ -13,6 +13,7 @@ import {
   hasPeakHealthSynergy,
   IBADAN_CARS,
   IBADAN_FOODS,
+  IBADAN_FURNITURE,
   IBADAN_HOMES,
   IBADAN_JOBS,
   IBADAN_LIVE_EVENTS,
@@ -590,14 +591,39 @@ export async function takeHomeShower(): Promise<{ ok: boolean }> {
   return { ok: true };
 }
 
-/** Watch Ibadan Civic TV in your Living Room (+15 Energy, +15 Civic XP) */
+/** Buy furniture/appliance that physically renders inside your 3D Home */
+export async function buyHomeFurniture(furnitureId: string): Promise<{ ok: boolean; reason?: string }> {
+  const item = IBADAN_FURNITURE.find((f) => f.id === furnitureId);
+  const profile = await db.profile.get('local_guest');
+  if (!item || !profile) return { ok: false, reason: 'Item not found' };
+
+  const owned = profile.owned_furniture ?? [];
+  if (owned.includes(furnitureId)) return { ok: false, reason: 'Already installed in your home!' };
+  if (profile.naira < item.price) return { ok: false, reason: 'Not enough ₦ in wallet yet!' };
+
+  const nextXp = profile.civic_xp + 25;
+  await db.profile.put({
+    ...profile,
+    naira: profile.naira - item.price,
+    owned_furniture: [...owned, furnitureId],
+    civic_xp: nextXp,
+    civic_level: computeCivicLevel(nextXp),
+    updated_at: new Date().toISOString()
+  });
+  return { ok: true };
+}
+
+/** Watch Ibadan Civic TV in your Living Room (+15 Energy, +15 Civic XP — doubled with Gaming Console!) */
 export async function watchHomeTv(): Promise<{ ok: boolean }> {
   const profile = await db.profile.get('local_guest');
   if (!profile) return { ok: false };
-  const nextXp = profile.civic_xp + 15;
+  const hasConsole = (profile.owned_furniture ?? []).includes('furn_console');
+  const energyGain = hasConsole ? 30 : 15;
+  const xpGain = hasConsole ? 30 : 15;
+  const nextXp = profile.civic_xp + xpGain;
   await db.profile.put({
     ...profile,
-    energy: Math.min(100, profile.energy + 15),
+    energy: Math.min(100, profile.energy + energyGain),
     civic_xp: nextXp,
     civic_level: computeCivicLevel(nextXp),
     updated_at: new Date().toISOString()

@@ -14,6 +14,7 @@ interface HomeInterior3DProps {
   playerAvatar: PlayableAvatar;
   playerName: string;
   homeId: string;
+  ownedFurniture?: string[];
   activeActivity: HomeActivity;
   dpadVector: DpadVector;
   showLabels: boolean;
@@ -323,6 +324,7 @@ export function HomeInterior3D({
   playerAvatar,
   playerName,
   homeId,
+  ownedFurniture = [],
   activeActivity,
   dpadVector,
   showLabels,
@@ -332,6 +334,11 @@ export function HomeInterior3D({
   const isUpgraded = homeId !== 'home_mokola_rent';
   const isLuxury = homeId === 'home_jericho_mansion' || homeId === 'home_akobo_duplex';
   const isSleeping = activeActivity === 'sleeping';
+  const hasAc = isUpgraded || ownedFurniture.includes('furn_ac');
+  const hasConsole = ownedFurniture.includes('furn_console');
+  const hasLaptop = ownedFurniture.includes('furn_laptop');
+  const hasInverter = ownedFurniture.includes('furn_inverter');
+  const hasPlants = ownedFurniture.includes('furn_plants');
 
   const floorColor = isLuxury ? '#d6c7b2' : isUpgraded ? '#cbd5e1' : '#94a3b8';
   const wallColor = isLuxury ? '#fefce8' : '#f1f5f9';
@@ -424,11 +431,24 @@ export function HomeInterior3D({
             watching={activeActivity === 'watching_tv'}
             onClick={() => triggerSpot('tv', [-0.4, -0.1])}
           />
-          {isUpgraded && (
+          {hasAc && (
             <mesh position={[0, 2.75, -0.28]} castShadow>
               <boxGeometry args={[1.45, 0.36, 0.28]} />
               <meshStandardMaterial color="#ffffff" />
             </mesh>
+          )}
+          {/* Bought Next-Gen Gaming Console on TV Stand */}
+          {hasConsole && (
+            <group position={[0.72, 0.72, 0.28]}>
+              <mesh castShadow>
+                <boxGeometry args={[0.38, 0.16, 0.28]} />
+                <meshStandardMaterial color="#f8fafc" />
+              </mesh>
+              <mesh position={[0, 0, 0.15]}>
+                <boxGeometry args={[0.26, 0.04, 0.02]} />
+                <meshStandardMaterial color="#38bdf8" emissive="#38bdf8" emissiveIntensity={1.2} />
+              </mesh>
+            </group>
           )}
           {showLabels && activeActivity === 'idle' && (
             <Html position={[0, 2.25, 0]} center distanceFactor={10} zIndexRange={[1, 10]}>
@@ -580,6 +600,68 @@ export function HomeInterior3D({
             </Html>
           )}
         </group>
+
+        {/* --- BOUGHT 3D FURNITURE & APPLIANCES --- */}
+        {hasLaptop && (
+          <group position={[3.9, 0, 1.4]}>
+            {/* Executive Desk */}
+            <mesh position={[0, 0.48, 0]} castShadow>
+              <boxGeometry args={[1.3, 0.08, 0.8]} />
+              <meshStandardMaterial color="#78350f" />
+            </mesh>
+            <mesh position={[-0.55, 0.24, 0]} castShadow>
+              <boxGeometry args={[0.08, 0.48, 0.72]} />
+              <meshStandardMaterial color="#1e293b" />
+            </mesh>
+            <mesh position={[0.55, 0.24, 0]} castShadow>
+              <boxGeometry args={[0.08, 0.48, 0.72]} />
+              <meshStandardMaterial color="#1e293b" />
+            </mesh>
+            {/* Glowing Tech Laptop */}
+            <mesh position={[0, 0.54, 0.06]}>
+              <boxGeometry args={[0.46, 0.03, 0.32]} />
+              <meshStandardMaterial color="#cbd5e1" metalness={0.5} />
+            </mesh>
+            <mesh position={[0, 0.7, -0.09]} rotation={[-0.2, 0, 0]}>
+              <boxGeometry args={[0.46, 0.3, 0.03]} />
+              <meshStandardMaterial color="#38bdf8" emissive="#0ea5e9" emissiveIntensity={0.8} />
+            </mesh>
+          </group>
+        )}
+
+        {hasInverter && (
+          <group position={[4.75, 0, 2.8]}>
+            <mesh position={[0, 0.45, 0]} castShadow>
+              <boxGeometry args={[0.55, 0.9, 0.45]} />
+              <meshStandardMaterial color="#1e293b" />
+            </mesh>
+            <mesh position={[-0.29, 0.65, 0]}>
+              <boxGeometry args={[0.02, 0.16, 0.24]} />
+              <meshStandardMaterial color="#22c55e" emissive="#22c55e" emissiveIntensity={1.4} />
+            </mesh>
+          </group>
+        )}
+
+        {hasPlants && (
+          <group>
+            {/* Lush potted indoor palm */}
+            <group position={[1.45, 0, -3.3]}>
+              <mesh position={[0, 0.25, 0]} castShadow>
+                <cylinderGeometry args={[0.24, 0.18, 0.48, 10]} />
+                <meshStandardMaterial color="#9a3412" />
+              </mesh>
+              <mesh position={[0, 0.85, 0]} castShadow>
+                <dodecahedronGeometry args={[0.45, 1]} />
+                <meshStandardMaterial color="#16a34a" />
+              </mesh>
+            </group>
+            {/* Framed Ibadan art on left wall */}
+            <mesh position={[-5.06, 1.85, -0.2]}>
+              <boxGeometry args={[0.06, 1.1, 1.4]} />
+              <meshStandardMaterial color="#f59e0b" />
+            </mesh>
+          </group>
+        )}
 
         {/* --- 5. FRONT EXIT DOOR --- */}
         <group

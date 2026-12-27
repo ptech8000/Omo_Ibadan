@@ -21,6 +21,7 @@ import {
   hasPeakHealthSynergy,
   IBADAN_CARS,
   IBADAN_FOODS,
+  IBADAN_FURNITURE,
   IBADAN_HOMES,
   IBADAN_JOBS,
   IBADAN_LIVE_EVENTS,
@@ -28,6 +29,7 @@ import {
 } from '../../data/ibadanLife';
 import {
   buyAndEatFood,
+  buyHomeFurniture,
   buyHouse,
   buyMallOrWellnessItem,
   buyOrSelectCar,
@@ -80,6 +82,16 @@ export function MyHomeView({
       setError(res.reason ?? 'Cannot purchase');
     } else {
       onToast(`Congratulations! You bought ${name} (${formatNaira(price)}) — No more rent!`);
+    }
+  };
+
+  const handleBuyFurniture = async (furnId: string, name: string) => {
+    setError(null);
+    const res = await buyHomeFurniture(furnId);
+    if (!res.ok) {
+      setError(res.reason ?? 'Could not purchase');
+    } else {
+      onToast(`Installed ${name} in your 3D House! Walk inside to see it!`);
     }
   };
 
@@ -154,6 +166,56 @@ export function MyHomeView({
           {error}
         </div>
       )}
+
+      {/* Furniture & Appliances Shop (Physically appears in 3D Home!) */}
+      <div className="space-y-2.5">
+        <h4 className="text-sm font-bold text-white">
+          {lang === 'en'
+            ? '3D Home Furniture & Appliances (Appears Inside Your Room!)'
+            : 'Buy Furniture & Appliances (E Go Show Inside Your 3D Room!)'}
+        </h4>
+        <div className="grid gap-3 sm:grid-cols-2">
+          {IBADAN_FURNITURE.map((f) => {
+            const owned = (profile.owned_furniture ?? []).includes(f.id);
+            return (
+              <div
+                key={f.id}
+                className="flex flex-col justify-between rounded-2xl border border-slate-800 bg-slate-900 p-4"
+              >
+                <div>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-sm font-bold text-white">
+                      {f.translations[lang].name}
+                    </span>
+                    <span className="rounded-full bg-teal-500/15 px-2 py-0.5 text-[10px] font-bold text-teal-300">
+                      {f.perk}
+                    </span>
+                  </div>
+                  <p className="mt-1 text-xs text-slate-400">{f.translations[lang].desc}</p>
+                </div>
+                <div className="mt-3 flex items-center justify-between">
+                  <span className="text-sm font-extrabold text-amber-300">
+                    {formatNaira(f.price)}
+                  </span>
+                  {owned ? (
+                    <span className="inline-flex items-center gap-1 text-xs font-bold text-emerald-400">
+                      <CheckCircle2 className="h-4 w-4" /> Installed
+                    </span>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => handleBuyFurniture(f.id, f.translations[lang].name)}
+                      className="rounded-xl bg-teal-400 px-3.5 py-1.5 text-xs font-extrabold text-slate-950 hover:bg-teal-300"
+                    >
+                      Buy & Install
+                    </button>
+                  )}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
 
       {/* Real Estate Upgrade List */}
       <div className="space-y-2.5">

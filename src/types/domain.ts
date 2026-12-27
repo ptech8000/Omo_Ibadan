@@ -101,6 +101,7 @@ export interface LocalProfile {
   rent_due_day: number;
   owned_cars: string[]; // ['car_foot', ...]
   active_car_id: string;
+  owned_furniture: string[]; // ['furn_ac', 'furn_laptop', 'furn_console', 'furn_inverter', 'furn_plants']
   completed_event_ids: string[];
   created_at: string;
   updated_at: string;

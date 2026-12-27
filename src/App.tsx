@@ -474,6 +474,7 @@ export function App() {
                 playerAvatar={playerAvatar}
                 playerName={profile.display_name}
                 homeId={profile.home_id}
+                ownedFurniture={profile.owned_furniture ?? []}
                 activeActivity={homeActivity}
                 dpadVector={dpad}
                 showLabels={
