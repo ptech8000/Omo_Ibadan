@@ -7,6 +7,7 @@ import type { PlayableAvatar } from '../../data/characters';
 import type { TownBuilding } from './townBuildings';
 import { Character3D } from './Character3D';
 import type { DpadVector } from './TownCanvas3D';
+import { IbadanMicraModel } from './IbadanMicraModel';
 
 interface BuildingInterior3DProps {
   building: TownBuilding;
@@ -76,29 +77,35 @@ function ShowroomDisplayCar({
         <meshBasicMaterial color="#38bdf8" />
       </mesh>
       <group ref={ref} position={[0, 0.16, 0]}>
-        <mesh position={[0, 0.36, 0]} castShadow>
-          <boxGeometry args={[1.05, isSuv ? 0.52 : 0.42, isSuv ? 2.0 : 1.75]} />
-          <meshStandardMaterial color={bodyColor} roughness={0.3} metalness={0.35} />
-        </mesh>
-        <mesh position={[0, isSuv ? 0.8 : 0.72, -0.08]} castShadow>
-          <boxGeometry args={[0.92, isSuv ? 0.42 : 0.32, isSuv ? 1.25 : 1.0]} />
-          <meshStandardMaterial color={roofColor} roughness={0.4} />
-        </mesh>
-        <mesh position={[0, isSuv ? 0.78 : 0.7, isSuv ? 0.56 : 0.44]}>
-          <boxGeometry args={[0.82, 0.28, 0.05]} />
-          <meshStandardMaterial color="#38bdf8" metalness={0.6} roughness={0.2} />
-        </mesh>
-        {[
-          [-0.54, 0.18, 0.58],
-          [0.54, 0.18, 0.58],
-          [-0.54, 0.18, -0.58],
-          [0.54, 0.18, -0.58]
-        ].map((w, i) => (
-          <mesh key={i} position={w as [number, number, number]} rotation={[0, 0, Math.PI / 2]}>
-            <cylinderGeometry args={[0.19, 0.19, 0.14, 10]} />
-            <meshStandardMaterial color="#0f172a" />
-          </mesh>
-        ))}
+        {!isSuv ? (
+          <IbadanMicraModel scale={1.15} />
+        ) : (
+          <>
+            <mesh position={[0, 0.36, 0]} castShadow>
+              <boxGeometry args={[1.05, 0.52, 2.0]} />
+              <meshStandardMaterial color={bodyColor} roughness={0.3} metalness={0.35} />
+            </mesh>
+            <mesh position={[0, 0.8, -0.08]} castShadow>
+              <boxGeometry args={[0.92, 0.42, 1.25]} />
+              <meshStandardMaterial color={roofColor} roughness={0.4} />
+            </mesh>
+            <mesh position={[0, 0.78, 0.56]}>
+              <boxGeometry args={[0.82, 0.28, 0.05]} />
+              <meshStandardMaterial color="#38bdf8" metalness={0.6} roughness={0.2} />
+            </mesh>
+            {[
+              [-0.54, 0.18, 0.58],
+              [0.54, 0.18, 0.58],
+              [-0.54, 0.18, -0.58],
+              [0.54, 0.18, -0.58]
+            ].map((w, i) => (
+              <mesh key={i} position={w as [number, number, number]} rotation={[0, 0, Math.PI / 2]}>
+                <cylinderGeometry args={[0.19, 0.19, 0.14, 10]} />
+                <meshStandardMaterial color="#0f172a" />
+              </mesh>
+            ))}
+          </>
+        )}
       </group>
     </group>
   );

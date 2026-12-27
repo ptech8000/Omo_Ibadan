@@ -1,4 +1,5 @@
 import { Html } from '@react-three/drei';
+import { IbadanMicraModel } from './IbadanMicraModel';
 
 interface PlayerVehicle3DProps {
   carId: string;
@@ -51,56 +52,70 @@ export function PlayerVehicle3D({
         <meshBasicMaterial color="#34d399" transparent opacity={0.85} />
       </mesh>
 
-      {/* Main chassis */}
-      <mesh position={[0, 0.38, 0]} castShadow>
-        <boxGeometry args={[width, bodyH, length]} />
-        <meshStandardMaterial color={bodyColor} roughness={0.4} metalness={0.25} />
-      </mesh>
+      {isMicra ? (
+        <>
+          <IbadanMicraModel isNight={isNight} scale={1.08} />
+          {isNight && (
+            <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.05, 2.2]}>
+              <planeGeometry args={[1.6, 2.6]} />
+              <meshBasicMaterial color="#fef9c3" transparent opacity={0.24} />
+            </mesh>
+          )}
+        </>
+      ) : (
+        <>
+          {/* Main chassis */}
+          <mesh position={[0, 0.38, 0]} castShadow>
+            <boxGeometry args={[width, bodyH, length]} />
+            <meshStandardMaterial color={bodyColor} roughness={0.4} metalness={0.25} />
+          </mesh>
 
-      {/* Cabin / Roof */}
-      <mesh position={[0, 0.38 + bodyH / 2 + cabinH / 2 - 0.04, -0.08]} castShadow>
-        <boxGeometry args={[width * 0.88, cabinH, length * 0.62]} />
-        <meshStandardMaterial color={roofColor} roughness={0.5} />
-      </mesh>
+          {/* Cabin / Roof */}
+          <mesh position={[0, 0.38 + bodyH / 2 + cabinH / 2 - 0.04, -0.08]} castShadow>
+            <boxGeometry args={[width * 0.88, cabinH, length * 0.62]} />
+            <meshStandardMaterial color={roofColor} roughness={0.5} />
+          </mesh>
 
-      {/* Windshield */}
-      <mesh position={[0, 0.38 + bodyH / 2 + cabinH / 2 - 0.06, length * 0.25]}>
-        <boxGeometry args={[width * 0.78, cabinH * 0.75, 0.06]} />
-        <meshStandardMaterial color="#38bdf8" roughness={0.2} metalness={0.5} />
-      </mesh>
+          {/* Windshield */}
+          <mesh position={[0, 0.38 + bodyH / 2 + cabinH / 2 - 0.06, length * 0.25]}>
+            <boxGeometry args={[width * 0.78, cabinH * 0.75, 0.06]} />
+            <meshStandardMaterial color="#38bdf8" roughness={0.2} metalness={0.5} />
+          </mesh>
 
-      {/* Headlights (glow bright at night!) */}
-      {[-width * 0.32, width * 0.32].map((hx, i) => (
-        <mesh key={i} position={[hx, 0.4, length / 2 + 0.02]}>
-          <boxGeometry args={[0.18, 0.12, 0.05]} />
-          <meshStandardMaterial
-            color="#fef08a"
-            emissive="#fef08a"
-            emissiveIntensity={isNight ? 1.8 : 0.4}
-          />
-        </mesh>
-      ))}
+          {/* Headlights (glow bright at night!) */}
+          {[-width * 0.32, width * 0.32].map((hx, i) => (
+            <mesh key={i} position={[hx, 0.4, length / 2 + 0.02]}>
+              <boxGeometry args={[0.18, 0.12, 0.05]} />
+              <meshStandardMaterial
+                color="#fef08a"
+                emissive="#fef08a"
+                emissiveIntensity={isNight ? 1.8 : 0.4}
+              />
+            </mesh>
+          ))}
 
-      {/* Night headlight road beam cone */}
-      {isNight && (
-        <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.05, length / 2 + 1.4]}>
-          <planeGeometry args={[1.6, 2.6]} />
-          <meshBasicMaterial color="#fef9c3" transparent opacity={0.22} />
-        </mesh>
+          {/* Night headlight road beam cone */}
+          {isNight && (
+            <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.05, length / 2 + 1.4]}>
+              <planeGeometry args={[1.6, 2.6]} />
+              <meshBasicMaterial color="#fef9c3" transparent opacity={0.22} />
+            </mesh>
+          )}
+
+          {/* Wheels */}
+          {[
+            [-width / 2, 0.18, length * 0.32],
+            [width / 2, 0.18, length * 0.32],
+            [-width / 2, 0.18, -length * 0.32],
+            [width / 2, 0.18, -length * 0.32]
+          ].map((w, i) => (
+            <mesh key={i} position={w as [number, number, number]} rotation={[0, 0, Math.PI / 2]} castShadow>
+              <cylinderGeometry args={[0.19, 0.19, 0.14, 10]} />
+              <meshStandardMaterial color="#0f172a" roughness={0.9} />
+            </mesh>
+          ))}
+        </>
       )}
-
-      {/* Wheels */}
-      {[
-        [-width / 2, 0.18, length * 0.32],
-        [width / 2, 0.18, length * 0.32],
-        [-width / 2, 0.18, -length * 0.32],
-        [width / 2, 0.18, -length * 0.32]
-      ].map((w, i) => (
-        <mesh key={i} position={w as [number, number, number]} rotation={[0, 0, Math.PI / 2]} castShadow>
-          <cylinderGeometry args={[0.19, 0.19, 0.14, 10]} />
-          <meshStandardMaterial color="#0f172a" roughness={0.9} />
-        </mesh>
-      ))}
 
       {showLabel && (
         <Html position={[0, 1.65, 0]} center distanceFactor={13} zIndexRange={[1, 10]}>

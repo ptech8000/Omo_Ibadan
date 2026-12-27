@@ -7,6 +7,7 @@ import type { LanguageCode } from '../../types/domain';
 import type { TownBuilding } from './townBuildings';
 import type { LiveVehicleCollider } from './collision';
 import { CustomGlbOrFallback } from './CustomGlbModel';
+import { IbadanMicraModel } from './IbadanMicraModel';
 
 export function IbadanLandmarkMesh({
   building,
@@ -924,33 +925,7 @@ export function IbadanMicraTaxi({
 
   return (
     <group ref={ref}>
-      {/* Yellow Micra lower body */}
-      <mesh position={[0, 0.36, 0]}>
-        <boxGeometry args={[0.88, 0.42, 1.55]} />
-        <meshLambertMaterial color="#facc15" />
-      </mesh>
-      {/* Classic Ibadan maroon/wine roof cabin */}
-      <mesh position={[0, 0.68, -0.05]}>
-        <boxGeometry args={[0.78, 0.32, 0.92]} />
-        <meshLambertMaterial color="#881337" />
-      </mesh>
-      {/* Windshield */}
-      <mesh position={[0, 0.66, 0.42]}>
-        <boxGeometry args={[0.7, 0.24, 0.05]} />
-        <meshLambertMaterial color="#38bdf8" />
-      </mesh>
-      {/* Wheels */}
-      {[
-        [-0.44, 0.16, 0.46],
-        [0.44, 0.16, 0.46],
-        [-0.44, 0.16, -0.46],
-        [0.44, 0.16, -0.46]
-      ].map((w, i) => (
-        <mesh key={i} position={w as [number, number, number]} rotation={[0, 0, Math.PI / 2]}>
-          <cylinderGeometry args={[0.16, 0.16, 0.12, 8]} />
-          <meshLambertMaterial color="#0f172a" />
-        </mesh>
-      ))}
+      <IbadanMicraModel />
     </group>
   );
 }
