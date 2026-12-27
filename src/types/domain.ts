@@ -88,6 +88,7 @@ export interface LocalProfile {
   competitive_points: number;
   // Ibadan Life Simulation stats
   naira: number;
+  bank_savings: number;
   health: number; // 0-100 (0 = dead, must pay to revive at UCH Ibadan)
   energy: number; // 0-100
   hunger: number; // 0-100 (100 = full)
@@ -158,4 +159,5 @@ export type AppScreen =
   | 'life_scenario'
   | 'shopping_mall'
   | 'first_health'
-  | 'civic_arena';
+  | 'civic_arena'
+  | 'bank';

@@ -64,6 +64,7 @@ import { playCarHorn, playRewardChime, setSoundMuted } from './lib/sound';
 import { formatNaira, getCarById, hasPeakHealthSynergy, IBADAN_LIVE_EVENTS } from './data/ibadanLife';
 import {
   AutoMartView,
+  BankSavingsView,
   FirstHealthSynergyView,
   FoodBukaView,
   LiveEventsView,
@@ -124,7 +125,8 @@ type ActiveModal =
   | { type: 'life_scenario'; scenarioId?: string; isNatural?: boolean }
   | { type: 'shopping_mall' }
   | { type: 'first_health' }
-  | { type: 'civic_arena' };
+  | { type: 'civic_arena' }
+  | { type: 'bank' };
 
 function getRealWorldMinutes(): number {
   const now = new Date();
@@ -207,6 +209,24 @@ export function App() {
   };
 
   const profile = useLiveQuery(() => db.profile.get('local_guest'), []);
+
+  // Keyboard shortcut: press 'E' to enter the selected Ibadan building (or step back outside)
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key.toLowerCase() !== 'e' || activeModal || profile?.is_dead) return;
+      const tag = (e.target as HTMLElement | null)?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+      if (enteredBuilding) {
+        setEnteredBuilding(null);
+      } else if (isInsideHome) {
+        setIsInsideHome(false);
+      } else if (selectedBuilding && selectedBuilding.unlocked) {
+        openBuildingAction(selectedBuilding);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [activeModal, profile?.is_dead, enteredBuilding, isInsideHome, selectedBuilding]);
 
   // Natural real-world 24-hour Ibadan day/night cycle (synced directly to local 24h clock)
   useEffect(() => {
@@ -711,10 +731,15 @@ export function App() {
 
               {/* Money & Visual Stat Bars */}
               <div className="flex items-center gap-3 text-[11px] font-bold">
-                <span className="inline-flex items-center gap-1 rounded-lg bg-amber-500/15 px-2 py-1 text-amber-300">
+                <button
+                  type="button"
+                  onClick={() => setActiveModal({ type: 'bank' })}
+                  className="inline-flex items-center gap-1 rounded-lg bg-amber-500/15 px-2 py-1 text-amber-300 transition hover:bg-amber-500/25"
+                  title="Tap to open Ibadan Savings Bank Vault (+5% Interest)"
+                >
                   <Wallet className="h-3.5 w-3.5" />
                   {formatNaira(profile.naira)}
-                </span>
+                </button>
                 <button
                   type="button"
                   onClick={() => setActiveModal({ type: 'uch_hospital' })}
@@ -1247,6 +1272,7 @@ export function App() {
                   {activeModal.type === 'shopping_mall' && 'Ibadan Malls — Shoprite, FoodCo, Ventura & Osuntokun'}
                   {activeModal.type === 'first_health' && 'First Health Dynamic Synergy Wellness'}
                   {activeModal.type === 'civic_arena' && 'Adamasingba Stadium — Timed Civic Blitz Arena'}
+                  {activeModal.type === 'bank' && 'Ibadan Savings Bank Vault (+5% Interest)'}
                   {activeModal.type === 'profile' && 'Agodi Civic Profile & Avatar'}
                   {activeModal.type === 'help' && "Bower's Tower — Official Sources & Neutrality"}
                 </span>
@@ -1333,6 +1359,9 @@ export function App() {
               )}
               {activeModal.type === 'civic_arena' && (
                 <CivicArenaView lang={lang} questions={questions} onToast={showToast} />
+              )}
+              {activeModal.type === 'bank' && (
+                <BankSavingsView profile={profile} onToast={showToast} />
               )}
               {activeModal.type === 'profile' && (
                 <ProfileView

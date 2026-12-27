@@ -63,6 +63,7 @@ export async function initializeOfflineData(): Promise<LocalProfile> {
   const defaultLifeFields = {
     avatar_id: 'avatar_ada',
     naira: 25000,
+    bank_savings: 0,
     health: 100,
     energy: 100,
     hunger: 90,

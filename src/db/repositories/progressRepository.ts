@@ -391,6 +391,8 @@ export async function sleepAtHome(): Promise<{ ok: boolean; rentOverdue: boolean
     ...profile,
     energy: Math.max(profile.energy, home.energyRestore),
     hunger: Math.max(15, profile.hunger - 8),
+    // Ibadan Savings Vault earns +5% interest when you rest!
+    bank_savings: Math.round((profile.bank_savings ?? 0) * 1.05),
     updated_at: new Date().toISOString()
   });
 
@@ -740,6 +742,42 @@ export async function recordArenaBlitzCompletion(params: {
   }
 
   return { nairaEarned, xpEarned };
+}
+
+/** Deposit cash from Wallet into Ibadan Savings Vault (protected from street scams + 5% rest interest) */
+export async function depositToSavings(amount: number): Promise<{ ok: boolean; reason?: string }> {
+  const profile = await db.profile.get('local_guest');
+  if (!profile) return { ok: false, reason: 'No profile' };
+  const clean = Math.floor(amount);
+  if (clean <= 0) return { ok: false, reason: 'Enter a valid amount.' };
+  if (profile.naira < clean) return { ok: false, reason: 'Not enough cash in your Wallet.' };
+
+  await db.profile.put({
+    ...profile,
+    naira: profile.naira - clean,
+    bank_savings: (profile.bank_savings ?? 0) + clean,
+    updated_at: new Date().toISOString()
+  });
+  return { ok: true };
+}
+
+/** Withdraw savings back into your Wallet */
+export async function withdrawFromSavings(amount: number): Promise<{ ok: boolean; reason?: string }> {
+  const profile = await db.profile.get('local_guest');
+  if (!profile) return { ok: false, reason: 'No profile' };
+  const clean = Math.floor(amount);
+  if (clean <= 0) return { ok: false, reason: 'Enter a valid amount.' };
+  if ((profile.bank_savings ?? 0) < clean) {
+    return { ok: false, reason: 'Not enough funds in your Savings Vault.' };
+  }
+
+  await db.profile.put({
+    ...profile,
+    naira: profile.naira + clean,
+    bank_savings: (profile.bank_savings ?? 0) - clean,
+    updated_at: new Date().toISOString()
+  });
+  return { ok: true };
 }
 
 /** Claim Daily Ibadan Bonus Chest (+₦25,000 + 100 XP) once at least 3 daily goals are done */

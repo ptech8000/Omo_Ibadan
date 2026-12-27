@@ -34,9 +34,11 @@ import {
   buyMallOrWellnessItem,
   buyOrSelectCar,
   claimDailyBonusChest,
+  depositToSavings,
   payHomeRent,
   performWorkShift,
-  sleepAtHome
+  sleepAtHome,
+  withdrawFromSavings
 } from '../../db/repositories/progressRepository';
 
 interface FeedbackProps {
@@ -868,6 +870,104 @@ export function FirstHealthSynergyView({
             </div>
           </div>
         ))}
+      </div>
+    </div>
+  );
+}
+
+/** 8. IBADAN SAVINGS BANK VAULT (+5% interest on rest, protected from street scams) */
+export function BankSavingsView({
+  profile,
+  onToast
+}: { profile: LocalProfile } & FeedbackProps) {
+  const [error, setError] = useState<string | null>(null);
+  const savings = profile.bank_savings ?? 0;
+
+  const doDeposit = async (amt: number) => {
+    setError(null);
+    const res = await depositToSavings(amt);
+    if (!res.ok) setError(res.reason ?? 'Deposit failed');
+    else onToast(`Saved ${formatNaira(amt)} in your Ibadan Bank Vault!`);
+  };
+
+  const doWithdraw = async (amt: number) => {
+    setError(null);
+    const res = await withdrawFromSavings(amt);
+    if (!res.ok) setError(res.reason ?? 'Withdrawal failed');
+    else onToast(`Withdrew ${formatNaira(amt)} to your Wallet!`);
+  };
+
+  return (
+    <div className="space-y-4">
+      <div className="grid gap-3 sm:grid-cols-2">
+        <div className="rounded-3xl border border-amber-500/30 bg-amber-950/25 p-5">
+          <div className="text-xs font-semibold text-amber-200/80">Cash in Wallet</div>
+          <div className="mt-1 text-2xl font-black text-amber-300">{formatNaira(profile.naira)}</div>
+          <div className="mt-1 text-[11px] text-slate-400">Used for daily food, rent & shopping</div>
+        </div>
+        <div className="rounded-3xl border border-emerald-500/35 bg-emerald-950/30 p-5">
+          <div className="text-xs font-semibold text-emerald-200/80">Ibadan Savings Vault (+5% / rest)</div>
+          <div className="mt-1 text-2xl font-black text-emerald-300">{formatNaira(savings)}</div>
+          <div className="mt-1 text-[11px] text-emerald-200/70">100% safe from Dugbe scams & night muggings</div>
+        </div>
+      </div>
+
+      {error && (
+        <div className="rounded-xl border border-rose-500/40 bg-rose-950/50 px-4 py-2 text-xs font-semibold text-rose-200">
+          {error}
+        </div>
+      )}
+
+      <div className="grid gap-4 sm:grid-cols-2">
+        <div className="space-y-2.5 rounded-2xl border border-slate-800 bg-slate-900 p-4">
+          <div className="text-xs font-bold uppercase tracking-wider text-emerald-300">Deposit to Savings</div>
+          <div className="flex flex-wrap gap-2">
+            {[5000, 10000, 25000].map((amt) => (
+              <button
+                key={amt}
+                type="button"
+                onClick={() => doDeposit(amt)}
+                className="rounded-xl bg-emerald-500 px-3 py-2 text-xs font-extrabold text-slate-950 hover:bg-emerald-400"
+              >
+                +{formatNaira(amt)}
+              </button>
+            ))}
+            {profile.naira > 0 && (
+              <button
+                type="button"
+                onClick={() => doDeposit(profile.naira)}
+                className="rounded-xl border border-emerald-400/50 bg-emerald-500/15 px-3 py-2 text-xs font-bold text-emerald-300 hover:bg-emerald-500/25"
+              >
+                Save All
+              </button>
+            )}
+          </div>
+        </div>
+
+        <div className="space-y-2.5 rounded-2xl border border-slate-800 bg-slate-900 p-4">
+          <div className="text-xs font-bold uppercase tracking-wider text-amber-300">Withdraw to Wallet</div>
+          <div className="flex flex-wrap gap-2">
+            {[5000, 10000, 25000].map((amt) => (
+              <button
+                key={amt}
+                type="button"
+                onClick={() => doWithdraw(amt)}
+                className="rounded-xl bg-amber-400 px-3 py-2 text-xs font-extrabold text-slate-950 hover:bg-amber-300"
+              >
+                -{formatNaira(amt)}
+              </button>
+            ))}
+            {savings > 0 && (
+              <button
+                type="button"
+                onClick={() => doWithdraw(savings)}
+                className="rounded-xl border border-amber-400/50 bg-amber-500/15 px-3 py-2 text-xs font-bold text-amber-200 hover:bg-amber-500/25"
+              >
+                Withdraw All
+              </button>
+            )}
+          </div>
+        </div>
       </div>
     </div>
   );
