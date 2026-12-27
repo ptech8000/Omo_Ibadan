@@ -11,16 +11,25 @@ export function IbadanLandmarkMesh({
   building,
   lang,
   isSelected,
+  isNight = false,
+  showLabel = true,
+  playerHomeId = 'home_mokola_rent',
   onSelect
 }: {
   building: TownBuilding;
   lang: LanguageCode;
   isSelected: boolean;
+  isNight?: boolean;
+  showLabel?: boolean;
+  playerHomeId?: string;
   onSelect: () => void;
 }) {
   const [hovered, setHovered] = useState(false);
-  const scale = isSelected ? 1.05 : hovered ? 1.02 : 1;
+  const scale = isSelected ? 1.04 : hovered ? 1.015 : 1;
   const label = building.translations[lang];
+  const windowColor = isNight ? '#fde047' : '#38bdf8';
+  const windowEmissive = isNight ? '#facc15' : '#000000';
+  const windowEmissiveIntensity = isNight ? 0.85 : 0;
 
   const labelHeight =
     building.landmarkType === 'cocoa_house'
@@ -49,11 +58,17 @@ export function IbadanLandmarkMesh({
         document.body.style.cursor = 'auto';
       }}
     >
-      {/* Selection highlight pad */}
-      <mesh position={[0, 0.04, 0]}>
-        <cylinderGeometry args={[2.55, 2.75, 0.08, 16]} />
-        <meshLambertMaterial color={isSelected ? '#34d399' : '#334155'} />
+      {/* Clean concrete plaza base + subtle selection glow ring */}
+      <mesh position={[0, 0.04, 0]} receiveShadow>
+        <boxGeometry args={[4.4, 0.08, 4.0]} />
+        <meshStandardMaterial color="#cbd5e1" roughness={0.85} />
       </mesh>
+      {isSelected && (
+        <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.09, 0]}>
+          <ringGeometry args={[2.45, 2.7, 28]} />
+          <meshBasicMaterial color="#34d399" transparent opacity={0.9} />
+        </mesh>
+      )}
 
       {/* 1. COCOA HOUSE (Dugbe) — Iconic West African Skyscraper */}
       {building.landmarkType === 'cocoa_house' && (
@@ -298,25 +313,95 @@ export function IbadanLandmarkMesh({
         </group>
       )}
 
-      {/* 9. PLAYER HOME (Mokola Apartment / Owned House) */}
+      {/* 9. PLAYER HOME — Visually upgrades as you buy better Ibadan houses! */}
       {building.landmarkType === 'player_home' && (
         <group>
-          <mesh position={[0, 0.85, 0]}>
-            <boxGeometry args={[2.3, 1.6, 1.9]} />
-            <meshLambertMaterial color="#fef3c7" />
+          {/* Perimeter compound fence */}
+          <mesh position={[-1.95, 0.35, 0]} castShadow>
+            <boxGeometry args={[0.12, 0.7, 3.6]} />
+            <meshStandardMaterial color="#e2e8f0" />
           </mesh>
-          <mesh position={[0, 2.0, 0]} rotation={[0, Math.PI / 4, 0]}>
-            <coneGeometry args={[1.95, 0.85, 4]} />
-            <meshLambertMaterial color="#9a3412" />
+          <mesh position={[1.95, 0.35, 0]} castShadow>
+            <boxGeometry args={[0.12, 0.7, 3.6]} />
+            <meshStandardMaterial color="#e2e8f0" />
           </mesh>
-          <mesh position={[0, 0.52, 0.97]}>
-            <boxGeometry args={[0.5, 0.85, 0.06]} />
-            <meshLambertMaterial color="#0f766e" />
+          <mesh position={[0, 0.35, -1.75]} castShadow>
+            <boxGeometry args={[4.0, 0.7, 0.12]} />
+            <meshStandardMaterial color="#e2e8f0" />
           </mesh>
+
+          {/* Main house body (taller duplex/villa when upgraded) */}
+          <mesh
+            position={[0, playerHomeId === 'home_mokola_rent' ? 0.85 : 1.35, -0.2]}
+            castShadow
+            receiveShadow
+          >
+            <boxGeometry
+              args={[
+                playerHomeId === 'home_jericho_mansion' ? 3.0 : 2.4,
+                playerHomeId === 'home_mokola_rent' ? 1.6 : 2.55,
+                2.0
+              ]}
+            />
+            <meshStandardMaterial
+              color={
+                playerHomeId === 'home_jericho_mansion'
+                  ? '#f8fafc'
+                  : playerHomeId === 'home_akobo_duplex'
+                    ? '#fef9c3'
+                    : '#fef3c7'
+              }
+              roughness={0.75}
+            />
+          </mesh>
+
+          {/* Pitched Ibadan terracotta/brown roof */}
+          <mesh
+            position={[0, playerHomeId === 'home_mokola_rent' ? 2.0 : 2.95, -0.2]}
+            rotation={[0, Math.PI / 4, 0]}
+            castShadow
+          >
+            <coneGeometry
+              args={[playerHomeId === 'home_jericho_mansion' ? 2.45 : 2.0, 0.88, 4]}
+            />
+            <meshStandardMaterial
+              color={playerHomeId === 'home_jericho_mansion' ? '#4c1d95' : '#9a3412'}
+              roughness={0.7}
+            />
+          </mesh>
+
+          {/* Front door */}
+          <mesh position={[0, 0.55, 0.82]}>
+            <boxGeometry args={[0.52, 0.9, 0.06]} />
+            <meshStandardMaterial color="#0f766e" />
+          </mesh>
+
+          {/* Glowing night windows */}
+          {[-0.72, 0.72].map((wx) => (
+            <mesh key={wx} position={[wx, 0.95, 0.82]}>
+              <boxGeometry args={[0.45, 0.45, 0.05]} />
+              <meshStandardMaterial
+                color={windowColor}
+                emissive={windowEmissive}
+                emissiveIntensity={windowEmissiveIntensity}
+              />
+            </mesh>
+          ))}
+          {playerHomeId !== 'home_mokola_rent' && (
+            <mesh position={[0, 1.95, 0.82]}>
+              <boxGeometry args={[1.4, 0.48, 0.06]} />
+              <meshStandardMaterial
+                color={windowColor}
+                emissive={windowEmissive}
+                emissiveIntensity={windowEmissiveIntensity}
+              />
+            </mesh>
+          )}
+
           {/* Porch veranda */}
-          <mesh position={[0, 0.15, 1.25]}>
-            <boxGeometry args={[1.8, 0.2, 0.65]} />
-            <meshLambertMaterial color="#cbd5e1" />
+          <mesh position={[0, 0.14, 1.15]} receiveShadow>
+            <boxGeometry args={[1.9, 0.18, 0.7]} />
+            <meshStandardMaterial color="#cbd5e1" />
           </mesh>
         </group>
       )}
@@ -442,23 +527,25 @@ export function IbadanLandmarkMesh({
         </group>
       )}
 
-      {/* Floating landmark badge */}
-      <Html position={[0, labelHeight, 0]} center distanceFactor={16}>
-        <button
-          type="button"
-          onClick={onSelect}
-          className={`flex items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-1 text-[11px] font-bold shadow-lg transition ${
-            isSelected
-              ? 'border-emerald-300 bg-emerald-500 text-slate-950'
-              : building.unlocked
-                ? 'border-white/25 bg-slate-950/90 text-white hover:bg-slate-800'
-                : 'border-slate-600 bg-slate-900/85 text-slate-300'
-          }`}
-        >
-          {!building.unlocked && <Lock className="h-3 w-3 text-slate-400" />}
-          <span>{label.name}</span>
-        </button>
-      </Html>
+      {/* Floating landmark badge — cleanly layered behind HUD & hidden when modals are open */}
+      {showLabel && (
+        <Html position={[0, labelHeight, 0]} center distanceFactor={17} zIndexRange={[1, 10]}>
+          <button
+            type="button"
+            onClick={onSelect}
+            className={`flex items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-1 text-[11px] font-bold shadow-lg transition ${
+              isSelected
+                ? 'border-emerald-300 bg-emerald-500 text-slate-950'
+                : building.unlocked
+                  ? 'border-white/25 bg-slate-950/90 text-white hover:bg-slate-800'
+                  : 'border-slate-600 bg-slate-900/85 text-slate-300'
+            }`}
+          >
+            {!building.unlocked && <Lock className="h-3 w-3 text-slate-400" />}
+            <span>{label.name}</span>
+          </button>
+        </Html>
+      )}
     </group>
   );
 }
@@ -466,26 +553,37 @@ export function IbadanLandmarkMesh({
 /** Signature Ibadan brown-roof neighborhood houses around the city perimeter */
 export function IbadanBrownRoofCluster({
   position,
-  rotationY = 0
+  rotationY = 0,
+  isNight = false
 }: {
   position: [number, number, number];
   rotationY?: number;
+  isNight?: boolean;
 }) {
   return (
     <group position={position} rotation={[0, rotationY, 0]}>
       {[
-        { x: 0, z: 0, w: 1.5, h: 1.0, d: 1.3, wall: '#e7e5e4', roof: '#9a3412' },
-        { x: 1.8, z: 0.4, w: 1.3, h: 0.85, d: 1.2, wall: '#fef3c7', roof: '#7c2d12' },
-        { x: -1.6, z: 0.5, w: 1.2, h: 0.95, d: 1.1, wall: '#d6d3d1', roof: '#b45309' }
+        { x: 0, z: 0, w: 1.5, h: 1.05, d: 1.3, wall: '#e7e5e4', roof: '#9a3412' },
+        { x: 1.8, z: 0.4, w: 1.3, h: 0.9, d: 1.2, wall: '#fef3c7', roof: '#7c2d12' },
+        { x: -1.6, z: 0.5, w: 1.2, h: 1.0, d: 1.1, wall: '#d6d3d1', roof: '#b45309' }
       ].map((h, i) => (
         <group key={i} position={[h.x, 0, h.z]}>
-          <mesh position={[0, h.h / 2, 0]}>
+          <mesh position={[0, h.h / 2, 0]} castShadow receiveShadow>
             <boxGeometry args={[h.w, h.h, h.d]} />
-            <meshLambertMaterial color={h.wall} />
+            <meshStandardMaterial color={h.wall} roughness={0.8} />
           </mesh>
-          <mesh position={[0, h.h + 0.3, 0]} rotation={[0, Math.PI / 4, 0]}>
+          {/* Glowing house window at night */}
+          <mesh position={[0, h.h * 0.52, h.d / 2 + 0.02]}>
+            <boxGeometry args={[0.38, 0.3, 0.03]} />
+            <meshStandardMaterial
+              color={isNight ? '#fde047' : '#38bdf8'}
+              emissive={isNight ? '#facc15' : '#000000'}
+              emissiveIntensity={isNight ? 0.8 : 0}
+            />
+          </mesh>
+          <mesh position={[0, h.h + 0.3, 0]} rotation={[0, Math.PI / 4, 0]} castShadow>
             <coneGeometry args={[h.w * 0.82, 0.62, 4]} />
-            <meshLambertMaterial color={h.roof} />
+            <meshStandardMaterial color={h.roof} roughness={0.75} />
           </mesh>
         </group>
       ))}

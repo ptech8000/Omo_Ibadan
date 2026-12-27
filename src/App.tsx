@@ -372,7 +372,13 @@ export function App() {
                 lang={lang}
                 playerAvatar={playerAvatar}
                 playerName={profile.display_name}
+                playerHomeId={profile.home_id}
                 speedMultiplier={activeCar.walkSpeedMultiplier}
+                showLabels={
+                  activeModal === null &&
+                  !profile.is_dead &&
+                  profile.onboarding_completed
+                }
                 selectedBuildingId={selectedBuilding?.id ?? null}
                 selectedNpcId={selectedNpc?.id ?? null}
                 externalWalkTarget={walkTarget}
@@ -400,7 +406,7 @@ export function App() {
       </div>
 
       {/* TOP LAGOS-LIFE STYLE GAME HUD */}
-      <header className="pointer-events-none fixed inset-x-0 top-0 z-20 p-2.5 sm:p-4">
+      <header className="pointer-events-none fixed inset-x-0 top-0 z-30 p-2.5 sm:p-4">
         <div className="mx-auto flex max-w-6xl flex-col gap-2">
           <div className="flex flex-wrap items-center justify-between gap-2">
             {/* Player Stats HUD Pill (Avatar, Wallet ₦, Energy, Hunger, Day) */}
@@ -563,7 +569,7 @@ export function App() {
           </div>
 
           {/* WHOLE-OF-IBADAN LANDMARK FAST-TRAVEL BAR */}
-          <div className="pointer-events-auto flex items-center gap-1.5 overflow-x-auto pb-1">
+          <div className="no-scrollbar pointer-events-auto flex items-center gap-1.5 overflow-x-auto pb-1">
             {TOWN_BUILDINGS.map((bldg) => {
               const active = selectedBuilding?.id === bldg.id;
               return (
@@ -587,7 +593,7 @@ export function App() {
       </header>
 
       {/* BOTTOM HUD: TOUCH D-PAD + LIVE DIALOGUE / LANDMARK CARD */}
-      <div className="pointer-events-none fixed inset-x-0 bottom-0 z-20 p-3 sm:p-4">
+      <div className="pointer-events-none fixed inset-x-0 bottom-0 z-30 p-3 sm:p-4">
         <div className="mx-auto flex max-w-6xl items-end justify-between gap-3">
           {shouldUse3D && (
             <div className="pointer-events-auto grid grid-cols-3 gap-1 rounded-2xl border border-slate-700/80 bg-slate-950/75 p-1.5 backdrop-blur-md">
@@ -721,7 +727,7 @@ export function App() {
 
       {/* IN-WORLD OVERLAY MODAL */}
       {activeModal && (
-        <div className="fixed inset-0 z-40 flex items-center justify-center bg-slate-950/75 p-3 backdrop-blur-md sm:p-6">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/75 p-3 backdrop-blur-md sm:p-6">
           <div className="flex max-h-[90vh] w-full max-w-3xl flex-col overflow-hidden rounded-3xl border border-emerald-500/30 bg-slate-950 shadow-2xl">
             <div className="flex items-center justify-between border-b border-slate-800 px-5 py-3.5">
               <div className="flex items-center gap-2">

@@ -18,9 +18,11 @@ import {
   KekeNapep
 } from './IbadanLandmarks3D';
 import {
+  getNaturalLighting,
   IbadanSkyAndWeather3D,
   type IbadanWeather
 } from './IbadanSkyAndWeather3D';
+import { IbadanRoadsAndTerrain3D } from './IbadanRoadsAndTerrain3D';
 import {
   resolvePlayerCollisions,
   type LiveVehicleCollider
@@ -35,7 +37,9 @@ interface TownCanvas3DProps {
   lang: LanguageCode;
   playerAvatar: PlayableAvatar;
   playerName: string;
+  playerHomeId: string;
   speedMultiplier?: number;
+  showLabels?: boolean;
   selectedBuildingId: string | null;
   selectedNpcId: string | null;
   externalWalkTarget: [number, number] | null;
@@ -50,46 +54,17 @@ interface TownCanvas3DProps {
 function StylizedTree({ position }: { position: [number, number, number] }) {
   return (
     <group position={position}>
-      <mesh position={[0, 0.5, 0]}>
-        <cylinderGeometry args={[0.1, 0.15, 1.0, 6]} />
-        <meshLambertMaterial color="#78350f" />
+      <mesh position={[0, 0.55, 0]} castShadow>
+        <cylinderGeometry args={[0.11, 0.16, 1.1, 7]} />
+        <meshStandardMaterial color="#78350f" roughness={0.9} />
       </mesh>
-      <mesh position={[0, 1.25, 0]}>
-        <dodecahedronGeometry args={[0.62, 0]} />
-        <meshLambertMaterial color="#15803d" />
+      <mesh position={[0, 1.45, 0]} castShadow>
+        <dodecahedronGeometry args={[0.68, 1]} />
+        <meshStandardMaterial color="#15803d" roughness={0.85} />
       </mesh>
-    </group>
-  );
-}
-
-function RingRoadRoundabout() {
-  return (
-    <group position={[0, 0, 0]}>
-      {/* Roundabout island */}
-      <mesh position={[0, 0.12, 0]}>
-        <cylinderGeometry args={[2.1, 2.35, 0.24, 20]} />
-        <meshLambertMaterial color="#15803d" />
-      </mesh>
-      <mesh position={[0, 0.25, 0]}>
-        <cylinderGeometry args={[1.1, 1.25, 0.14, 16]} />
-        <meshLambertMaterial color="#cbd5e1" />
-      </mesh>
-      {/* Flagpole */}
-      <mesh position={[0, 1.8, 0]}>
-        <cylinderGeometry args={[0.045, 0.06, 3.2, 8]} />
-        <meshLambertMaterial color="#e2e8f0" />
-      </mesh>
-      <mesh position={[0.22, 3.0, 0]}>
-        <boxGeometry args={[0.36, 0.56, 0.04]} />
-        <meshLambertMaterial color="#059669" />
-      </mesh>
-      <mesh position={[0.58, 3.0, 0]}>
-        <boxGeometry args={[0.36, 0.56, 0.04]} />
-        <meshLambertMaterial color="#ffffff" />
-      </mesh>
-      <mesh position={[0.94, 3.0, 0]}>
-        <boxGeometry args={[0.36, 0.56, 0.04]} />
-        <meshLambertMaterial color="#059669" />
+      <mesh position={[0.25, 1.8, 0.15]} castShadow>
+        <dodecahedronGeometry args={[0.42, 1]} />
+        <meshStandardMaterial color="#22c55e" roughness={0.85} />
       </mesh>
     </group>
   );
@@ -98,6 +73,7 @@ function RingRoadRoundabout() {
 function PlayerWalker({
   avatar,
   playerName,
+  showLabel,
   speedMultiplier = 1,
   targetPos,
   dpadVector,
@@ -107,6 +83,7 @@ function PlayerWalker({
 }: {
   avatar: PlayableAvatar;
   playerName: string;
+  showLabel: boolean;
   speedMultiplier?: number;
   targetPos: [number, number] | null;
   dpadVector: DpadVector;
@@ -198,7 +175,6 @@ function PlayerWalker({
         group.rotation.y = Math.atan2(dx, dz);
       }
 
-      // Smoothly move camera + orbit target with the player (Lagos Life style follow-cam)
       if (controlsRef.current) {
         controlsRef.current.target.x += actualDx;
         controlsRef.current.target.z += actualDz;
@@ -212,7 +188,6 @@ function PlayerWalker({
       }
     }
 
-    // Stop tap-to-walk if blocked right against a wall/car so character doesn't run in place
     if (localTargetRef.current && resolved.blocked && !actuallyMoved) {
       localTargetRef.current = null;
     }
@@ -225,10 +200,11 @@ function PlayerWalker({
   });
 
   return (
-    <group ref={groupRef} position={[0, 0, 3.4]}>
+    <group ref={groupRef} position={[0, 0.08, 4.6]}>
       <Character3D
         appearance={avatar.appearance}
-        label={`${playerName}`}
+        label={playerName}
+        showLabel={showLabel}
         isPlayer
         isMoving={isMoving}
       />
@@ -240,7 +216,9 @@ export function TownCanvas3D({
   lang,
   playerAvatar,
   playerName,
+  playerHomeId,
   speedMultiplier = 1,
+  showLabels = true,
   selectedBuildingId,
   selectedNpcId,
   externalWalkTarget,
@@ -254,6 +232,7 @@ export function TownCanvas3D({
   const [walkTarget, setWalkTarget] = useState<[number, number] | null>(null);
   const controlsRef = useRef<OrbitControlsImpl | null>(null);
   const vehiclesRef = useRef<LiveVehicleCollider[]>([]);
+  const { isNight } = getNaturalLighting(gameMinutes, weather);
 
   useEffect(() => {
     if (externalWalkTarget) {
@@ -275,16 +254,17 @@ export function TownCanvas3D({
   return (
     <div className="relative h-full w-full overflow-hidden bg-slate-950">
       <Canvas
+        shadows
         dpr={[1, 1.5]}
-        camera={{ position: [0, 9.2, 14.5], fov: 46 }}
+        camera={{ position: [0, 7.2, 12.6], fov: 43 }}
         gl={{ antialias: true, powerPreference: 'low-power' }}
       >
         <IbadanSkyAndWeather3D gameMinutes={gameMinutes} weather={weather} />
 
-        {/* Clickable Ibadan ground plane (laterite-warm green terrain) */}
+        {/* Invisible click-to-walk receiver plane */}
         <mesh
           rotation={[-Math.PI / 2, 0, 0]}
-          position={[0, 0, 0]}
+          position={[0, 0.095, 0]}
           onClick={(e) => {
             e.stopPropagation();
             const pt = e.point;
@@ -295,53 +275,31 @@ export function TownCanvas3D({
           }}
         >
           <circleGeometry args={[28, 36]} />
-          <meshLambertMaterial color="#166534" />
+          <meshBasicMaterial transparent opacity={0} />
         </mesh>
 
-        {/* Main Ibadan Cross-City Boulevards (Dugbe-Bodija & Mapo-Agodi) */}
-        <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.02, 0]}>
-          <planeGeometry args={[3.4, 38]} />
-          <meshLambertMaterial color="#334155" />
-        </mesh>
-        <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.02, 0]}>
-          <planeGeometry args={[38, 3.4]} />
-          <meshLambertMaterial color="#334155" />
-        </mesh>
-
-        {/* Dashed lane markings */}
-        {[-12, -8, -4, 4, 8, 12].map((pos) => (
-          <group key={pos}>
-            <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.03, pos]}>
-              <planeGeometry args={[0.14, 1.4]} />
-              <meshBasicMaterial color="#fde047" />
-            </mesh>
-            <mesh rotation={[-Math.PI / 2, 0, 0]} position={[pos, 0.03, 0]}>
-              <planeGeometry args={[1.4, 0.14]} />
-              <meshBasicMaterial color="#fde047" />
-            </mesh>
-          </group>
-        ))}
+        {/* Rich Ibadan Roads, Sidewalks, Crosswalks, Ring Road & Monument Roundabout */}
+        <IbadanRoadsAndTerrain3D />
 
         {/* Tap-to-walk glowing marker */}
         {walkTarget && (
-          <mesh rotation={[-Math.PI / 2, 0, 0]} position={[walkTarget[0], 0.05, walkTarget[1]]}>
-            <ringGeometry args={[0.24, 0.4, 18]} />
-            <meshBasicMaterial color="#34d399" transparent opacity={0.85} />
+          <mesh rotation={[-Math.PI / 2, 0, 0]} position={[walkTarget[0], 0.11, walkTarget[1]]}>
+            <ringGeometry args={[0.24, 0.42, 18]} />
+            <meshBasicMaterial color="#34d399" transparent opacity={0.9} />
           </mesh>
         )}
 
-        <RingRoadRoundabout />
-
         {/* Live Animated Ibadan Traffic (Solid Colliders — Micra Taxis & Keke Napep) */}
-        <IbadanMicraTaxi id="micra_1" axis="x" laneOffset={0.85} speed={3.8} range={14.5} vehiclesRef={vehiclesRef} />
-        <IbadanMicraTaxi id="micra_2" axis="x" laneOffset={-0.85} speed={-3.4} range={14.5} vehiclesRef={vehiclesRef} />
-        <KekeNapep id="keke_1" axis="z" laneOffset={0.85} speed={2.9} range={14} vehiclesRef={vehiclesRef} />
-        <IbadanMicraTaxi id="micra_3" axis="z" laneOffset={-0.85} speed={-3.5} range={14} vehiclesRef={vehiclesRef} />
+        <IbadanMicraTaxi id="micra_1" axis="x" laneOffset={0.85} speed={3.8} range={16.5} vehiclesRef={vehiclesRef} />
+        <IbadanMicraTaxi id="micra_2" axis="x" laneOffset={-0.85} speed={-3.4} range={16.5} vehiclesRef={vehiclesRef} />
+        <KekeNapep id="keke_1" axis="z" laneOffset={0.85} speed={2.9} range={16} vehiclesRef={vehiclesRef} />
+        <IbadanMicraTaxi id="micra_3" axis="z" laneOffset={-0.85} speed={-3.5} range={16.5} vehiclesRef={vehiclesRef} />
 
         {/* Playable User Character */}
         <PlayerWalker
           avatar={playerAvatar}
           playerName={playerName}
+          showLabel={showLabels}
           speedMultiplier={speedMultiplier}
           targetPos={walkTarget}
           dpadVector={dpadVector}
@@ -352,34 +310,38 @@ export function TownCanvas3D({
 
         {/* 6 Interactive Ibadan NPCs */}
         {TOWN_NPCS.map((npc) => (
-          <group key={npc.id} position={npc.position} rotation={[0, npc.rotationY, 0]}>
+          <group key={npc.id} position={[npc.position[0], 0.06, npc.position[2]]} rotation={[0, npc.rotationY, 0]}>
             <Character3D
               appearance={npc.appearance}
               label={npc.name}
+              showLabel={showLabels}
               isSelected={selectedNpcId === npc.id}
               onClick={() => handleNpcTap(npc)}
             />
           </group>
         ))}
 
-        {/* 8 Iconic Ibadan Landmarks */}
+        {/* 15 Iconic Ibadan Landmarks & Upgraded Player Home */}
         {TOWN_BUILDINGS.map((bldg) => (
           <IbadanLandmarkMesh
             key={bldg.id}
             building={bldg}
             lang={lang}
             isSelected={selectedBuildingId === bldg.id}
+            isNight={isNight}
+            showLabel={showLabels}
+            playerHomeId={playerHomeId}
             onSelect={() => handleBuildingTap(bldg)}
           />
         ))}
 
         {/* Signature Ibadan Brown-Roof Neighborhood Clusters */}
-        <IbadanBrownRoofCluster position={[-15.5, 0, -5.0]} rotationY={0.3} />
-        <IbadanBrownRoofCluster position={[15.5, 0, -4.5]} rotationY={-0.4} />
-        <IbadanBrownRoofCluster position={[-15.0, 0, 7.5]} rotationY={0.8} />
-        <IbadanBrownRoofCluster position={[15.2, 0, 7.2]} rotationY={-0.7} />
-        <IbadanBrownRoofCluster position={[-5.5, 0, -15.5]} rotationY={0.1} />
-        <IbadanBrownRoofCluster position={[5.8, 0, -15.5]} rotationY={-0.2} />
+        <IbadanBrownRoofCluster position={[-15.5, 0, -5.0]} rotationY={0.3} isNight={isNight} />
+        <IbadanBrownRoofCluster position={[15.5, 0, -4.5]} rotationY={-0.4} isNight={isNight} />
+        <IbadanBrownRoofCluster position={[-15.0, 0, 7.5]} rotationY={0.8} isNight={isNight} />
+        <IbadanBrownRoofCluster position={[15.2, 0, 7.2]} rotationY={-0.7} isNight={isNight} />
+        <IbadanBrownRoofCluster position={[-5.5, 0, -15.5]} rotationY={0.1} isNight={isNight} />
+        <IbadanBrownRoofCluster position={[5.8, 0, -15.5]} rotationY={-0.2} isNight={isNight} />
 
         {/* Trees around Ibadan */}
         <StylizedTree position={[-5.2, 0, -4.5]} />
@@ -391,12 +353,12 @@ export function TownCanvas3D({
 
         <OrbitControls
           ref={controlsRef}
-          target={[0, 0.8, 3.4]}
+          target={[0, 1.0, 4.6]}
           enablePan={false}
-          minDistance={6.5}
-          maxDistance={20}
-          minPolarAngle={Math.PI / 7}
-          maxPolarAngle={Math.PI / 2.35}
+          minDistance={6.0}
+          maxDistance={22}
+          minPolarAngle={Math.PI / 6.5}
+          maxPolarAngle={Math.PI / 2.25}
         />
       </Canvas>
     </div>

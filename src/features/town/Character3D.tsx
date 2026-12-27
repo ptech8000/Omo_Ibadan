@@ -7,6 +7,7 @@ import type { CharacterAppearance } from '../../data/characters';
 interface Character3DProps {
   appearance: CharacterAppearance;
   label?: string;
+  showLabel?: boolean;
   isPlayer?: boolean;
   isMoving?: boolean;
   isSelected?: boolean;
@@ -16,6 +17,7 @@ interface Character3DProps {
 export function Character3D({
   appearance,
   label,
+  showLabel = true,
   isPlayer = false,
   isMoving = false,
   isSelected = false,
@@ -185,8 +187,8 @@ export function Character3D({
         </group>
       </group>
 
-      {label && (
-        <Html position={[0, 1.75, 0]} center distanceFactor={12}>
+      {label && showLabel && (
+        <Html position={[0, 1.82, 0]} center distanceFactor={13} zIndexRange={[1, 10]}>
           <button
             type="button"
             onClick={onClick}
