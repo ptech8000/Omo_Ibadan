@@ -53,6 +53,7 @@ interface TownCanvas3DProps {
   scenarioResolved?: boolean;
   onSelectScenario?: () => void;
   externalWalkTarget: [number, number] | null;
+  teleportTarget?: [number, number] | null;
   dpadVector: DpadVector;
   gameMinutes: number;
   weather: IbadanWeather;
@@ -135,6 +136,7 @@ function PlayerWalker({
   showLabel,
   speedMultiplier = 1,
   targetPos,
+  teleportPos,
   dpadVector,
   controlsRef,
   vehiclesRef,
@@ -147,6 +149,7 @@ function PlayerWalker({
   showLabel: boolean;
   speedMultiplier?: number;
   targetPos: [number, number] | null;
+  teleportPos?: [number, number] | null;
   dpadVector: DpadVector;
   controlsRef: React.RefObject<OrbitControlsImpl | null>;
   vehiclesRef: React.RefObject<LiveVehicleCollider[]>;
@@ -162,6 +165,14 @@ function PlayerWalker({
   useEffect(() => {
     localTargetRef.current = targetPos;
   }, [targetPos]);
+
+  const pendingTeleportRef = useRef<[number, number] | null>(null);
+  useEffect(() => {
+    if (teleportPos) {
+      pendingTeleportRef.current = teleportPos;
+      localTargetRef.current = null;
+    }
+  }, [teleportPos]);
 
   useEffect(() => {
     const onDown = (e: KeyboardEvent) => {
@@ -185,6 +196,23 @@ function PlayerWalker({
   useFrame(({ camera, clock }, delta) => {
     const group = groupRef.current;
     if (!group) return;
+
+    if (pendingTeleportRef.current) {
+      const [tx, tz] = pendingTeleportRef.current;
+      pendingTeleportRef.current = null;
+      const dxJump = tx - group.position.x;
+      const dzJump = tz - group.position.z;
+      group.position.x = tx;
+      group.position.z = tz;
+      if (controlsRef.current) {
+        controlsRef.current.target.x += dxJump;
+        controlsRef.current.target.z += dzJump;
+        camera.position.x += dxJump;
+        camera.position.z += dzJump;
+      }
+      onPlayerMove?.([tx, tz]);
+      return;
+    }
 
     const speed = 4.6 * speedMultiplier;
     let dx = 0;
@@ -296,6 +324,7 @@ export function TownCanvas3D({
   scenarioResolved = false,
   onSelectScenario,
   externalWalkTarget,
+  teleportTarget = null,
   dpadVector,
   gameMinutes,
   weather,
@@ -378,6 +407,7 @@ export function TownCanvas3D({
           showLabel={showLabels}
           speedMultiplier={speedMultiplier}
           targetPos={walkTarget}
+          teleportPos={teleportTarget}
           dpadVector={dpadVector}
           controlsRef={controlsRef}
           vehiclesRef={vehiclesRef}

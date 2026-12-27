@@ -18,6 +18,7 @@ import {
   MapPin,
   Moon,
   ShieldAlert,
+  Smartphone,
   Sparkles,
   Sun,
   User,
@@ -78,6 +79,7 @@ import {
   UchHospitalView
 } from './features/life/SurvivalModals';
 import { CivicArenaView } from './features/arena/CivicArenaView';
+import { IbadanPhoneModal } from './features/life/IbadanPhoneModal';
 
 const TownCanvas3D = lazy(() =>
   import('./features/town/TownCanvas3D').then((m) => ({ default: m.TownCanvas3D }))
@@ -178,6 +180,8 @@ export function App() {
   const [selectedNpc, setSelectedNpc] = useState<TownNPC | null>(TOWN_NPCS[5]);
   const [selectedBuilding, setSelectedBuilding] = useState<TownBuilding | null>(null);
   const [walkTarget, setWalkTarget] = useState<[number, number] | null>(null);
+  const [teleportTarget, setTeleportTarget] = useState<[number, number] | null>(null);
+  const [phoneOpen, setPhoneOpen] = useState(false);
   const [playerPos, setPlayerPos] = useState<[number, number]>([0, 4.6]);
   const [dpad, setDpad] = useState<DpadVector>({ x: 0, z: 0 });
   const [gameMinutes, setGameMinutes] = useState<number>(() => getRealWorldMinutes());
@@ -593,6 +597,7 @@ export function App() {
                 dpadVector={dpad}
                 showLabels={
                   activeModal === null &&
+                  !phoneOpen &&
                   !profile.is_dead &&
                   profile.onboarding_completed
                 }
@@ -615,6 +620,7 @@ export function App() {
                 dpadVector={dpad}
                 showLabels={
                   activeModal === null &&
+                  !phoneOpen &&
                   !profile.is_dead &&
                   profile.onboarding_completed
                 }
@@ -666,6 +672,7 @@ export function App() {
                     if (liveScenario) setWalkTarget([...liveScenario.walkPoint]);
                   }}
                   externalWalkTarget={walkTarget}
+                  teleportTarget={teleportTarget}
                   dpadVector={dpad}
                   gameMinutes={gameMinutes}
                   weather={weather}
@@ -799,6 +806,16 @@ export function App() {
             <div className="pointer-events-auto flex flex-wrap items-center gap-1.5">
               <button
                 type="button"
+                onClick={() => setPhoneOpen(true)}
+                className="inline-flex items-center gap-1 rounded-xl border border-emerald-400/60 bg-emerald-950/90 px-2.5 py-2 text-[11px] font-extrabold text-emerald-300 backdrop-blur-md hover:border-emerald-300"
+                title="Open Ibadan Smartphone (Ride-Hailing, Delivery, Bank & News)"
+              >
+                <Smartphone className="h-3.5 w-3.5" />
+                <span>Phone</span>
+              </button>
+
+              <button
+                type="button"
                 onClick={() => setActiveModal({ type: 'my_home' })}
                 className={`inline-flex items-center gap-1 rounded-xl border px-2.5 py-2 text-[11px] font-bold backdrop-blur-md ${
                   rentDueNow
@@ -915,6 +932,16 @@ export function App() {
               >
                 <span>← Step Outside to 3D Ibadan</span>
               </button>
+              <button
+                type="button"
+                onClick={() => setPhoneOpen(true)}
+                className="inline-flex items-center gap-1 rounded-xl border border-emerald-400/60 bg-emerald-950/90 px-2.5 py-2 text-[11px] font-extrabold text-emerald-300 backdrop-blur-md hover:border-emerald-300"
+                title="Open Ibadan Smartphone (Ride-Hailing, Delivery, Bank & News)"
+              >
+                <Smartphone className="h-3.5 w-3.5" />
+                <span>Phone</span>
+              </button>
+
               <button
                 type="button"
                 onClick={() => setActiveModal({ type: 'my_home' })}
@@ -1251,6 +1278,27 @@ export function App() {
           )}
         </div>
       </div>
+
+      {/* Ibadan Smartphone Overlay (Bolt/Micra Ride, Food Delivery, Banking, Live News) */}
+      {phoneOpen && (
+        <IbadanPhoneModal
+          profile={profile}
+          weather={weather}
+          onClose={() => setPhoneOpen(false)}
+          onOpenBank={() => setActiveModal({ type: 'bank' })}
+          onToast={showToast}
+          onRideTo={(bldg) => {
+            setIsInsideHome(false);
+            setEnteredBuilding(null);
+            setLiveScenario(null);
+            setSelectedNpc(null);
+            setSelectedBuilding(bldg);
+            setTeleportTarget([bldg.walkPoint[0], bldg.walkPoint[1]]);
+            playCarHorn();
+            showToast(`Arrived at ${bldg.translations[lang].name}!`);
+          }}
+        />
+      )}
 
       {/* IN-WORLD OVERLAY MODAL */}
       {activeModal && (
