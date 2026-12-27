@@ -22,6 +22,8 @@ import {
   Sun,
   User,
   Utensils,
+  Volume2,
+  VolumeX,
   Wallet,
   X,
   Zap
@@ -51,6 +53,7 @@ import type { IbadanWeather } from './features/town/IbadanSkyAndWeather3D';
 import { IbadanMiniMap } from './features/town/IbadanMiniMap';
 import { getGoogleMapsUrl } from './features/town/ibadanGeo';
 import type { RoomInteractableId } from './features/town/HomeInterior3D';
+import { playCarHorn, playRewardChime, setSoundMuted } from './lib/sound';
 import { formatNaira, getCarById, hasPeakHealthSynergy, IBADAN_LIVE_EVENTS } from './data/ibadanLife';
 import {
   AutoMartView,
@@ -161,6 +164,7 @@ export function App() {
   weatherRef.current = weather;
   const [activeModal, setActiveModal] = useState<ActiveModal>(null);
   const [isInsideHome, setIsInsideHome] = useState(false);
+  const [soundMuted, setMutedState] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
 
   useEffect(() => {
@@ -168,6 +172,9 @@ export function App() {
   }, []);
 
   const showToast = (msg: string) => {
+    if (msg.includes('Earned') || msg.includes('Congratulations') || msg.includes('Bonus') || msg.includes('Revived')) {
+      playRewardChime();
+    }
     setToast(msg);
     setTimeout(() => setToast((curr) => (curr === msg ? null : curr)), 4000);
   };
@@ -457,6 +464,7 @@ export function App() {
                   playerAvatar={playerAvatar}
                   playerName={profile.display_name}
                   playerHomeId={profile.home_id}
+                  activeCarId={profile.active_car_id}
                   speedMultiplier={activeCar.walkSpeedMultiplier}
                   showLabels={
                     activeModal === null &&
@@ -637,6 +645,19 @@ export function App() {
 
               <button
                 type="button"
+                onClick={() => {
+                  const next = !soundMuted;
+                  setMutedState(next);
+                  setSoundMuted(next);
+                }}
+                className="rounded-xl border border-slate-700/90 bg-slate-950/85 p-2 text-slate-200 backdrop-blur-md"
+                title={soundMuted ? 'Unmute Sound Effects' : 'Mute Sound Effects'}
+              >
+                {soundMuted ? <VolumeX className="h-4 w-4 text-slate-400" /> : <Volume2 className="h-4 w-4 text-emerald-300" />}
+              </button>
+
+              <button
+                type="button"
                 onClick={toggleGraphics}
                 className="rounded-xl border border-slate-700/90 bg-slate-950/85 p-2 text-emerald-300 backdrop-blur-md"
                 title="Switch 3D / 2D Lite"
@@ -730,9 +751,19 @@ export function App() {
               >
                 <ArrowLeft className="h-4 w-4" />
               </button>
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-500/15 text-[9px] font-bold text-emerald-300">
-                {activeCar.walkSpeedMultiplier > 1 ? `${activeCar.walkSpeedMultiplier}x` : 'WALK'}
-              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  if (profile.active_car_id !== 'car_foot') {
+                    playCarHorn();
+                    showToast('Peep! Peep! Clear road for Ibadan!');
+                  }
+                }}
+                className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-500/15 text-[9px] font-bold text-emerald-300 active:bg-amber-400 active:text-slate-950"
+                title={profile.active_car_id !== 'car_foot' ? 'Tap for Car Horn!' : 'Walk'}
+              >
+                {profile.active_car_id !== 'car_foot' ? 'HORN' : 'WALK'}
+              </button>
               <button
                 type="button"
                 aria-label="Walk East"

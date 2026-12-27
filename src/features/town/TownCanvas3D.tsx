@@ -11,6 +11,7 @@ import {
   type TownNPC
 } from '../../data/characters';
 import { Character3D } from './Character3D';
+import { PlayerVehicle3D } from './PlayerVehicle3D';
 import {
   IbadanBrownRoofCluster,
   IbadanLandmarkMesh,
@@ -40,6 +41,7 @@ interface TownCanvas3DProps {
   playerAvatar: PlayableAvatar;
   playerName: string;
   playerHomeId: string;
+  activeCarId: string;
   speedMultiplier?: number;
   showLabels?: boolean;
   selectedBuildingId: string | null;
@@ -75,6 +77,8 @@ function StylizedTree({ position }: { position: [number, number, number] }) {
 function PlayerWalker({
   avatar,
   playerName,
+  activeCarId,
+  isNight,
   showLabel,
   speedMultiplier = 1,
   targetPos,
@@ -85,6 +89,8 @@ function PlayerWalker({
 }: {
   avatar: PlayableAvatar;
   playerName: string;
+  activeCarId: string;
+  isNight: boolean;
   showLabel: boolean;
   speedMultiplier?: number;
   targetPos: [number, number] | null;
@@ -203,13 +209,22 @@ function PlayerWalker({
 
   return (
     <group ref={groupRef} position={[0, 0.08, 4.6]}>
-      <Character3D
-        appearance={avatar.appearance}
-        label={playerName}
-        showLabel={showLabel}
-        isPlayer
-        isMoving={isMoving}
-      />
+      {activeCarId !== 'car_foot' ? (
+        <PlayerVehicle3D
+          carId={activeCarId}
+          label={playerName}
+          showLabel={showLabel}
+          isNight={isNight}
+        />
+      ) : (
+        <Character3D
+          appearance={avatar.appearance}
+          label={playerName}
+          showLabel={showLabel}
+          isPlayer
+          isMoving={isMoving}
+        />
+      )}
     </group>
   );
 }
@@ -219,6 +234,7 @@ export function TownCanvas3D({
   playerAvatar,
   playerName,
   playerHomeId,
+  activeCarId,
   speedMultiplier = 1,
   showLabels = true,
   selectedBuildingId,
@@ -297,10 +313,12 @@ export function TownCanvas3D({
         <KekeNapep id="keke_1" axis="z" laneOffset={0.85} speed={2.9} range={16} vehiclesRef={vehiclesRef} />
         <IbadanMicraTaxi id="micra_3" axis="z" laneOffset={-0.85} speed={-3.5} range={16.5} vehiclesRef={vehiclesRef} />
 
-        {/* Playable User Character */}
+        {/* Playable User Character or Equipped 3D Ibadan Vehicle */}
         <PlayerWalker
           avatar={playerAvatar}
           playerName={playerName}
+          activeCarId={activeCarId}
+          isNight={isNight}
           showLabel={showLabels}
           speedMultiplier={speedMultiplier}
           targetPos={walkTarget}
