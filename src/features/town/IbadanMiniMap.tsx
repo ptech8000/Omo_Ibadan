@@ -25,7 +25,15 @@ export function IbadanMiniMap({
   return (
     <div className="pointer-events-auto hidden overflow-hidden rounded-2xl border border-slate-700/90 bg-slate-950/90 p-2 shadow-2xl backdrop-blur-md md:block">
       <div className="mb-1 flex items-center justify-between px-1 text-[10px] font-bold text-slate-300">
-        <span>IBADAN MAP</span>
+        <a
+          href="https://www.google.com/maps/place/Ibadan,+Oyo/@7.3870801,3.822658,12z"
+          target="_blank"
+          rel="noreferrer"
+          className="hover:text-sky-300 hover:underline"
+          title="Open Ibadan, Oyo on Google Maps"
+        >
+          IBADAN MAP ↗
+        </a>
         <span className="text-emerald-400">N ↑</span>
       </div>
       <svg viewBox="0 0 140 140" className="h-32 w-32 rounded-xl bg-emerald-950/80">

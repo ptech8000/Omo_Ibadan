@@ -49,6 +49,7 @@ import {
 import type { DpadVector } from './features/town/TownCanvas3D';
 import type { IbadanWeather } from './features/town/IbadanSkyAndWeather3D';
 import { IbadanMiniMap } from './features/town/IbadanMiniMap';
+import { getGoogleMapsUrl } from './features/town/ibadanGeo';
 import type { RoomInteractableId } from './features/town/HomeInterior3D';
 import { formatNaira, getCarById, hasPeakHealthSynergy, IBADAN_LIVE_EVENTS } from './data/ibadanLife';
 import {
@@ -816,6 +817,16 @@ export function App() {
                     <p className="mt-1 text-xs text-slate-300">
                       {selectedBuilding.translations[lang].subtitle}
                     </p>
+                    <a
+                      href={getGoogleMapsUrl(selectedBuilding.lat, selectedBuilding.lng)}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="mt-1 inline-flex items-center gap-1 text-[10px] font-semibold text-sky-300 hover:underline"
+                    >
+                      <span>
+                        GPS: {selectedBuilding.lat.toFixed(4)}°N, {selectedBuilding.lng.toFixed(4)}°E • View on Google Maps ↗
+                      </span>
+                    </a>
                   </div>
 
                   {selectedBuilding.unlocked && selectedBuilding.targetScreen ? (

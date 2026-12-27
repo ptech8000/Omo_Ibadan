@@ -26,6 +26,8 @@ export type IbadanLandmarkType =
 export interface TownBuilding {
   id: string;
   landmarkType: IbadanLandmarkType;
+  lat: number;
+  lng: number;
   position: [number, number, number];
   walkPoint: [number, number];
   color: string;
@@ -53,6 +55,8 @@ export const TOWN_BUILDINGS: TownBuilding[] = [
   {
     id: 'bldg_player_home',
     landmarkType: 'player_home',
+    lat: 7.411,
+    lng: 3.8915,
     position: [-6.0, 0, -6.0],
     walkPoint: [-4.0, -4.2],
     color: '#14b8a6',
@@ -77,6 +81,8 @@ export const TOWN_BUILDINGS: TownBuilding[] = [
   {
     id: 'bldg_uch_hospital',
     landmarkType: 'uch_hospital',
+    lat: 7.4021,
+    lng: 3.9016,
     position: [6.0, 0, -6.0],
     walkPoint: [4.0, -4.2],
     color: '#ef4444',
@@ -101,6 +107,8 @@ export const TOWN_BUILDINGS: TownBuilding[] = [
   {
     id: 'bldg_adamasingba',
     landmarkType: 'adamasingba_stadium',
+    lat: 7.399,
+    lng: 3.884,
     position: [-6.2, 0, 6.2],
     walkPoint: [-4.2, 4.4],
     color: '#f43f5e',
@@ -125,6 +133,8 @@ export const TOWN_BUILDINGS: TownBuilding[] = [
   {
     id: 'bldg_bowers_tower',
     landmarkType: 'bowers_tower',
+    lat: 7.3863,
+    lng: 3.9006,
     position: [6.2, 0, 6.2],
     walkPoint: [4.2, 4.4],
     color: '#e2e8f0',
@@ -151,6 +161,8 @@ export const TOWN_BUILDINGS: TownBuilding[] = [
   {
     id: 'bldg_ui_gate',
     landmarkType: 'ui_gate',
+    lat: 7.4433,
+    lng: 3.9003,
     position: [-5.5, 0, -19.5],
     walkPoint: [-3.5, -16.5],
     color: '#10b981',
@@ -176,6 +188,8 @@ export const TOWN_BUILDINGS: TownBuilding[] = [
   {
     id: 'bldg_item7go',
     landmarkType: 'item7go',
+    lat: 7.439,
+    lng: 3.9065,
     position: [5.5, 0, -19.5],
     walkPoint: [3.5, -16.5],
     color: '#f97316',
@@ -200,6 +214,8 @@ export const TOWN_BUILDINGS: TownBuilding[] = [
   {
     id: 'bldg_ventura',
     landmarkType: 'ventura_mall',
+    lat: 7.4342,
+    lng: 3.8975,
     position: [-14.5, 0, -14.5],
     walkPoint: [-11.8, -12.0],
     color: '#0ea5e9',
@@ -224,6 +240,8 @@ export const TOWN_BUILDINGS: TownBuilding[] = [
   {
     id: 'bldg_bodija_market',
     landmarkType: 'bodija_market',
+    lat: 7.4348,
+    lng: 3.9135,
     position: [14.5, 0, -14.5],
     walkPoint: [11.8, -12.0],
     color: '#ef4444',
@@ -249,6 +267,8 @@ export const TOWN_BUILDINGS: TownBuilding[] = [
   {
     id: 'bldg_osuntokun',
     landmarkType: 'osuntokun_strip',
+    lat: 7.4258,
+    lng: 3.911,
     position: [20.0, 0, -10.5],
     walkPoint: [16.8, -10.2],
     color: '#a855f7',
@@ -273,6 +293,8 @@ export const TOWN_BUILDINGS: TownBuilding[] = [
   {
     id: 'bldg_first_health',
     landmarkType: 'first_health',
+    lat: 7.4285,
+    lng: 3.918,
     position: [20.0, 0, -17.5],
     walkPoint: [16.8, -15.5],
     color: '#10b981',
@@ -297,6 +319,8 @@ export const TOWN_BUILDINGS: TownBuilding[] = [
   {
     id: 'bldg_amala_buka',
     landmarkType: 'amala_buka',
+    lat: 7.419,
+    lng: 3.907,
     position: [6.0, 0, -13.5],
     walkPoint: [3.8, -11.5],
     color: '#f97316',
@@ -323,6 +347,8 @@ export const TOWN_BUILDINGS: TownBuilding[] = [
   {
     id: 'bldg_agodi_gardens',
     landmarkType: 'agodi_gardens',
+    lat: 7.4071,
+    lng: 3.9102,
     position: [14.5, 0, -5.2],
     walkPoint: [11.8, -3.5],
     color: '#22c55e',
@@ -347,6 +373,8 @@ export const TOWN_BUILDINGS: TownBuilding[] = [
   {
     id: 'bldg_foodco',
     landmarkType: 'foodco',
+    lat: 7.3965,
+    lng: 3.9175,
     position: [15.0, 0, 5.5],
     walkPoint: [12.0, 3.8],
     color: '#dc2626',
@@ -371,6 +399,8 @@ export const TOWN_BUILDINGS: TownBuilding[] = [
   {
     id: 'bldg_iwo_road',
     landmarkType: 'iwo_road_events',
+    lat: 7.4045,
+    lng: 3.9385,
     position: [20.5, 0, 0],
     walkPoint: [17.2, 0],
     color: '#ec4899',
@@ -397,6 +427,8 @@ export const TOWN_BUILDINGS: TownBuilding[] = [
   {
     id: 'bldg_cocoa_house',
     landmarkType: 'cocoa_house',
+    lat: 7.3877,
+    lng: 3.8789,
     position: [-14.5, 0, 5.2],
     walkPoint: [-11.8, 3.6],
     color: '#d97706',
@@ -422,6 +454,8 @@ export const TOWN_BUILDINGS: TownBuilding[] = [
   {
     id: 'bldg_jericho_estate',
     landmarkType: 'jericho_estate',
+    lat: 7.397,
+    lng: 3.8685,
     position: [-15.0, 0, -5.2],
     walkPoint: [-12.0, -3.5],
     color: '#8b5cf6',
@@ -446,6 +480,8 @@ export const TOWN_BUILDINGS: TownBuilding[] = [
   {
     id: 'bldg_oluyole_work',
     landmarkType: 'oluyole_work',
+    lat: 7.359,
+    lng: 3.855,
     position: [-20.5, 0, 12.0],
     walkPoint: [-17.2, 10.8],
     color: '#3b82f6',
@@ -472,6 +508,8 @@ export const TOWN_BUILDINGS: TownBuilding[] = [
   {
     id: 'bldg_mapo_hall',
     landmarkType: 'mapo_hall',
+    lat: 7.3765,
+    lng: 3.895,
     position: [13.5, 0, 13.8],
     walkPoint: [10.8, 11.2],
     color: '#f8fafc',
@@ -497,6 +535,8 @@ export const TOWN_BUILDINGS: TownBuilding[] = [
   {
     id: 'bldg_shoprite',
     landmarkType: 'shoprite_palms',
+    lat: 7.367,
+    lng: 3.868,
     position: [-14.0, 0, 14.5],
     walkPoint: [-11.2, 11.8],
     color: '#e11d48',
@@ -521,6 +561,8 @@ export const TOWN_BUILDINGS: TownBuilding[] = [
   {
     id: 'bldg_auto_mart',
     landmarkType: 'auto_mart',
+    lat: 7.365,
+    lng: 3.8785,
     position: [-5.8, 0, 14.2],
     walkPoint: [-3.8, 12.2],
     color: '#eab308',
@@ -545,6 +587,8 @@ export const TOWN_BUILDINGS: TownBuilding[] = [
   {
     id: 'bldg_polling',
     landmarkType: 'polling_unit',
+    lat: 7.345,
+    lng: 3.8825,
     position: [5.5, 0, 19.5],
     walkPoint: [3.4, 16.8],
     color: '#f59e0b',
