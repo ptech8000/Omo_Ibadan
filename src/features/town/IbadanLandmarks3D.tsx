@@ -732,29 +732,174 @@ export function IbadanLandmarkMesh({
         </group>
       )}
 
-      {/* 23. OYO STATE SECRETARIAT (Agodi Civic Complex) */}
+      {/* 23. OYO STATE SECRETARIAT (Grand Multi-Wing Agodi Civic Complex + Columns + Flags) */}
       {building.landmarkType === 'oyo_secretariat' && (
         <group>
-          <mesh position={[0, 1.15, 0]} castShadow receiveShadow>
-            <boxGeometry args={[3.5, 2.2, 1.9]} />
-            <meshStandardMaterial color="#f8fafc" />
+          {/* Elevated Concrete Plinth & Grand Entrance Steps */}
+          <mesh position={[0, 0.14, 0.1]} castShadow receiveShadow>
+            <boxGeometry args={[4.4, 0.28, 2.5]} />
+            <meshStandardMaterial color="#cbd5e1" roughness={0.8} />
           </mesh>
-          <mesh position={[0, 2.35, 0]} castShadow>
-            <boxGeometry args={[3.7, 0.28, 2.1]} />
-            <meshStandardMaterial color="#059669" />
+          {/* Central 3-Story Secretariat Block */}
+          <mesh position={[0, 1.55, 0]} castShadow receiveShadow>
+            <boxGeometry args={[2.1, 2.6, 1.9]} />
+            <meshStandardMaterial color="#f8fafc" roughness={0.5} />
           </mesh>
-          <mesh position={[0, 1.15, 0.98]}>
-            <boxGeometry args={[2.8, 0.9, 0.05]} />
-            <meshStandardMaterial
-              color={windowColor}
-              emissive={windowEmissive}
-              emissiveIntensity={windowEmissiveIntensity}
-            />
+          {/* Left & Right 2-Story Ministry Wings */}
+          {[-1.55, 1.55].map((wx, i) => (
+            <group key={i} position={[wx, 1.12, 0.05]}>
+              <mesh castShadow receiveShadow>
+                <boxGeometry args={[1.15, 1.72, 1.65]} />
+                <meshStandardMaterial color="#f1f5f9" roughness={0.55} />
+              </mesh>
+              <mesh position={[0, 0.94, 0]} castShadow>
+                <boxGeometry args={[1.28, 0.22, 1.78]} />
+                <meshStandardMaterial color="#059669" roughness={0.5} />
+              </mesh>
+              {/* Front & Back Ministry Glass Window Bands */}
+              {[0.84, -0.84].map((wz, j) => (
+                <mesh key={j} position={[0, 0.1, wz]}>
+                  <boxGeometry args={[0.82, 0.95, 0.04]} />
+                  <meshStandardMaterial
+                    color={windowColor}
+                    emissive={windowEmissive}
+                    emissiveIntensity={windowEmissiveIntensity}
+                  />
+                </mesh>
+              ))}
+            </group>
+          ))}
+          {/* Iconic Emerald-Green & Gold Oyo Secretariat Roof */}
+          <mesh position={[0, 2.95, 0]} castShadow>
+            <boxGeometry args={[2.35, 0.3, 2.15]} />
+            <meshStandardMaterial color="#047857" roughness={0.45} />
           </mesh>
+          <mesh position={[0, 3.16, 0]} castShadow>
+            <boxGeometry args={[1.5, 0.16, 1.4]} />
+            <meshStandardMaterial color="#facc15" metalness={0.4} roughness={0.35} />
+          </mesh>
+          {/* 4 Classical White Front Columns */}
+          {[-0.78, -0.28, 0.28, 0.78].map((cx, i) => (
+            <mesh key={i} position={[cx, 1.42, 1.04]} castShadow>
+              <cylinderGeometry args={[0.075, 0.085, 2.35, 10]} />
+              <meshStandardMaterial color="#ffffff" roughness={0.4} />
+            </mesh>
+          ))}
+          {/* Front & Back Central Glass Facades */}
+          {[0.96, -0.96].map((fz, i) => (
+            <mesh key={i} position={[0, 1.65, fz]}>
+              <boxGeometry args={[1.65, 1.6, 0.05]} />
+              <meshStandardMaterial
+                color={windowColor}
+                emissive={windowEmissive}
+                emissiveIntensity={windowEmissiveIntensity}
+              />
+            </mesh>
+          ))}
+          {/* Twin Nigerian Flagpoles in Front Courtyard */}
+          {[-1.25, 1.25].map((fx, i) => (
+            <group key={i} position={[fx, 0, 1.38]}>
+              <mesh position={[0, 1.45, 0]}>
+                <cylinderGeometry args={[0.03, 0.04, 2.9, 8]} />
+                <meshStandardMaterial color="#e2e8f0" metalness={0.6} />
+              </mesh>
+              <mesh position={[0.22, 2.65, 0]}>
+                <boxGeometry args={[0.42, 0.24, 0.03]} />
+                <meshStandardMaterial color="#059669" />
+              </mesh>
+              <mesh position={[0.22, 2.65, 0.018]}>
+                <boxGeometry args={[0.14, 0.24, 0.01]} />
+                <meshStandardMaterial color="#ffffff" />
+              </mesh>
+            </group>
+          ))}
         </group>
       )}
 
-      {/* 24. AKOBO / BASORUN HUB */}
+      {/* 24. OYO STATE GOVERNMENT HOUSE (Stately Agodi GRA Governor's Mansion & Gatehouse) */}
+      {building.landmarkType === 'government_house' && (
+        <group>
+          {/* Manicured Courtyard Platform & Red Carpet Steps */}
+          <mesh position={[0, 0.14, 0.2]} castShadow receiveShadow>
+            <boxGeometry args={[4.4, 0.28, 3.0]} />
+            <meshStandardMaterial color="#e2e8f0" roughness={0.75} />
+          </mesh>
+          <mesh position={[0, 0.29, 1.15]}>
+            <boxGeometry args={[0.95, 0.04, 1.1]} />
+            <meshStandardMaterial color="#b91c1c" roughness={0.85} />
+          </mesh>
+          {/* Main Stately 2-Story White Governor's Mansion */}
+          <mesh position={[0, 1.35, -0.15]} castShadow receiveShadow>
+            <boxGeometry args={[3.6, 2.2, 2.0]} />
+            <meshStandardMaterial color="#fffbeb" roughness={0.5} />
+          </mesh>
+          {/* Stepped Emerald-Green Royal Hip Roof + Gold Finial */}
+          <mesh position={[0, 2.8, -0.15]} rotation={[0, Math.PI / 4, 0]} castShadow>
+            <coneGeometry args={[2.75, 0.95, 4]} />
+            <meshStandardMaterial color="#065f46" roughness={0.5} />
+          </mesh>
+          <mesh position={[0, 3.35, -0.15]}>
+            <sphereGeometry args={[0.14, 10, 10]} />
+            <meshStandardMaterial color="#fbbf24" metalness={0.7} roughness={0.25} />
+          </mesh>
+          {/* Grand Front Portico & 4 Classical Columns */}
+          <mesh position={[0, 2.22, 0.95]} castShadow>
+            <boxGeometry args={[1.95, 0.26, 0.65]} />
+            <meshStandardMaterial color="#047857" roughness={0.45} />
+          </mesh>
+          {[-0.75, -0.28, 0.28, 0.75].map((cx, i) => (
+            <mesh key={i} position={[cx, 1.2, 1.08]} castShadow>
+              <cylinderGeometry args={[0.08, 0.095, 1.95, 10]} />
+              <meshStandardMaterial color="#ffffff" roughness={0.35} />
+            </mesh>
+          ))}
+          {/* Warm Palace Windows (Front & Back) */}
+          {[0.86, -1.16].map((wz, j) => (
+            <group key={j} position={[0, 1.35, wz]}>
+              {[-1.2, 0, 1.2].map((wx, k) => (
+                <mesh key={k} position={[wx, 0.1, 0]}>
+                  <boxGeometry args={[0.68, 1.15, 0.05]} />
+                  <meshStandardMaterial
+                    color={windowColor}
+                    emissive={windowEmissive}
+                    emissiveIntensity={windowEmissiveIntensity}
+                  />
+                </mesh>
+              ))}
+            </group>
+          ))}
+          {/* Ceremonial Gold-Topped Gate Pillars */}
+          {[-1.45, 1.45].map((gx, i) => (
+            <group key={i} position={[gx, 0.65, 1.65]}>
+              <mesh castShadow>
+                <boxGeometry args={[0.32, 1.05, 0.32]} />
+                <meshStandardMaterial color="#f8fafc" />
+              </mesh>
+              <mesh position={[0, 0.62, 0]}>
+                <sphereGeometry args={[0.14, 8, 8]} />
+                <meshStandardMaterial color="#f59e0b" metalness={0.7} roughness={0.3} />
+              </mesh>
+            </group>
+          ))}
+          {/* Tall Nigerian Flagpole */}
+          <group position={[0, 0, 1.68]}>
+            <mesh position={[0, 1.75, 0]}>
+              <cylinderGeometry args={[0.035, 0.045, 3.5, 8]} />
+              <meshStandardMaterial color="#e2e8f0" metalness={0.65} />
+            </mesh>
+            <mesh position={[0.28, 3.22, 0]}>
+              <boxGeometry args={[0.54, 0.3, 0.03]} />
+              <meshStandardMaterial color="#059669" />
+            </mesh>
+            <mesh position={[0.28, 3.22, 0.018]}>
+              <boxGeometry args={[0.18, 0.3, 0.01]} />
+              <meshStandardMaterial color="#ffffff" />
+            </mesh>
+          </group>
+        </group>
+      )}
+
+      {/* 25. AKOBO / BASORUN HUB */}
       {building.landmarkType === 'akobo_hub' && (
         <group>
           <mesh position={[0, 1.05, 0]} castShadow receiveShadow>

@@ -24,6 +24,7 @@ export type IbadanLandmarkType =
   | 'first_health'
   | 'heritage_mall'
   | 'oyo_secretariat'
+  | 'government_house'
   | 'akobo_hub';
 
 export interface TownBuilding {
@@ -104,6 +105,60 @@ export const TOWN_BUILDINGS: TownBuilding[] = [
         area: 'Queen Elizabeth Rd',
         subtitle: 'Hospital Checkup (₦4,000) & Emergency Revive Centre',
         cta: 'Enter UCH Clinic'
+      }
+    }
+  },
+  {
+    id: 'bldg_secretariat',
+    landmarkType: 'oyo_secretariat',
+    lat: 7.4095,
+    lng: 3.9045,
+    position: [11.2, 0, -5.8],
+    walkPoint: [8.8, -4.4],
+    color: '#059669',
+    roofColor: '#064e3b',
+    unlocked: true,
+    targetScreen: 'academy',
+    academyCategory: 'governance',
+    translations: {
+      en: {
+        name: 'Oyo State Secretariat',
+        area: 'Agodi (East)',
+        subtitle: 'Oyo State Government Complex — Public Budgets, Ministries & Civic Duties',
+        cta: 'Enter Secretariat'
+      },
+      pcm: {
+        name: 'Oyo State Secretariat',
+        area: 'Agodi (East)',
+        subtitle: 'Oyo State Secretariat Complex — Public Budget & Civic Duty',
+        cta: 'Enter Secretariat'
+      }
+    }
+  },
+  {
+    id: 'bldg_government_house',
+    landmarkType: 'government_house',
+    lat: 7.4055,
+    lng: 3.9145,
+    position: [20.2, 0, 6.2],
+    walkPoint: [17.4, 5.4],
+    color: '#10b981',
+    roofColor: '#047857',
+    unlocked: true,
+    targetScreen: 'academy',
+    academyCategory: 'governance',
+    translations: {
+      en: {
+        name: 'Oyo Government House',
+        area: 'Agodi GRA (East)',
+        subtitle: 'Official Oyo State Governor’s Residence — Leadership, Constitution & Governance',
+        cta: 'Enter Government House'
+      },
+      pcm: {
+        name: 'Oyo Government House',
+        area: 'Agodi GRA (East)',
+        subtitle: 'Agodi GRA Government House — Leadership & Governance Hub',
+        cta: 'Enter Govt House'
       }
     }
   },
@@ -636,33 +691,6 @@ export const TOWN_BUILDINGS: TownBuilding[] = [
         area: 'Dugbe Central (West)',
         subtitle: 'Modern Dugbe mall near Cocoa House — cinema, shops & chill',
         cta: 'Enter Heritage Mall'
-      }
-    }
-  },
-  {
-    id: 'bldg_secretariat',
-    landmarkType: 'oyo_secretariat',
-    lat: 7.4095,
-    lng: 3.9045,
-    position: [11.2, 0, -5.8],
-    walkPoint: [8.8, -4.4],
-    color: '#059669',
-    roofColor: '#064e3b',
-    unlocked: true,
-    targetScreen: 'academy',
-    academyCategory: 'governance',
-    translations: {
-      en: {
-        name: 'Oyo State Secretariat',
-        area: 'Agodi (East)',
-        subtitle: 'State Government Complex — Public Budgets & Civic Duties',
-        cta: 'Enter Secretariat'
-      },
-      pcm: {
-        name: 'Oyo State Secretariat',
-        area: 'Agodi (East)',
-        subtitle: 'State Government Complex — Public Budget & Civic Duty',
-        cta: 'Enter Secretariat'
       }
     }
   },
