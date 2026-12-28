@@ -25,14 +25,14 @@ export const BROWN_ROOF_POSITIONS: [number, number, number][] = [
 ];
 
 export const TREE_POSITIONS: [number, number, number][] = [
-  [-3.2, 0, -9.2],
-  [3.2, 0, -9.2],
-  [-9.2, 0, -3.2],
-  [9.2, 0, -3.2],
-  [-9.2, 0, 3.2],
-  [9.2, 0, 3.2],
-  [-3.2, 0, 9.2],
-  [3.2, 0, 9.2]
+  [-3.2, 0, -7.8],
+  [3.2, 0, -7.8],
+  [-7.8, 0, -3.2],
+  [7.8, 0, -3.2],
+  [-7.8, 0, 3.2],
+  [7.8, 0, 3.2],
+  [-3.2, 0, 7.8],
+  [3.2, 0, 7.8]
 ];
 
 export const LAMP_POSITIONS: [number, number, number][] = [

@@ -33,8 +33,8 @@ export const IBADAN_REAL_LIFE_SCENARIOS: RealLifeScenario[] = [
     id: 'scn_gen_fumes',
     area: 'Mokola / Sango',
     tag: 'HOME SAFETY',
-    position: [-6.6, 0, -2.6],
-    walkPoint: [-4.4, -2.6],
+    position: [-14.2, 0, -9.8],
+    walkPoint: [-12.2, -9.8],
     translations: {
       en: {
         title: 'Midnight Blackout & Generator Fumes',
@@ -170,8 +170,8 @@ export const IBADAN_REAL_LIFE_SCENARIOS: RealLifeScenario[] = [
     id: 'scn_malaria',
     area: 'Bodija / UCH',
     tag: 'HEALTH ALERT',
-    position: [6.4, 0, -2.5],
-    walkPoint: [4.2, -2.5],
+    position: [14.8, 0, -10.0],
+    walkPoint: [12.6, -10.0],
     translations: {
       en: {
         title: 'Sudden Fever & Shivering',
@@ -288,8 +288,8 @@ export const IBADAN_REAL_LIFE_SCENARIOS: RealLifeScenario[] = [
     id: 'scn_dugbe_scam',
     area: 'Dugbe / Cocoa House',
     tag: 'MONEY SCAM',
-    position: [-14.2, 0, 1.8],
-    walkPoint: [-11.8, 1.8],
+    position: [-18.0, 0, 8.6],
+    walkPoint: [-15.6, 8.6],
     translations: {
       en: {
         title: '“Double Your Money” Pitch at Dugbe',
