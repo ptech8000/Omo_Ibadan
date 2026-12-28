@@ -378,10 +378,21 @@ function IndoorPlayer({
               ? '💻 Remote Tech Work...'
               : playerName;
 
+  const indoorAnim =
+    activeActivity === 'sleeping'
+      ? 'sleep'
+      : activeActivity === 'watching_tv' || activeActivity === 'working_remote'
+        ? 'sit'
+        : isMoving
+          ? 'walk'
+          : 'idle';
+
   return (
     <group ref={groupRef} position={[0.8, 0.05, 1.8]}>
       <Character3D
         appearance={avatar.appearance}
+        modelId={avatar.id}
+        animState={indoorAnim}
         label={activityBadge}
         showLabel={showLabel}
         isPlayer

@@ -3,9 +3,15 @@ import { useFrame } from '@react-three/fiber';
 import { Html } from '@react-three/drei';
 import type { Group } from 'three';
 import type { CharacterAppearance } from '../../data/characters';
+import {
+  CustomCharacterGlbOrFallback,
+  type CharacterAnimState
+} from './CustomGlbModel';
 
 interface Character3DProps {
   appearance: CharacterAppearance;
+  modelId?: string;
+  animState?: CharacterAnimState;
   label?: string;
   showLabel?: boolean;
   isPlayer?: boolean;
@@ -16,6 +22,8 @@ interface Character3DProps {
 
 export function Character3D({
   appearance,
+  modelId,
+  animState,
   label,
   showLabel = true,
   isPlayer = false,
@@ -23,6 +31,12 @@ export function Character3D({
   isSelected = false,
   onClick
 }: Character3DProps) {
+  const effectiveAnim: CharacterAnimState = animState ?? (isMoving ? 'walk' : 'idle');
+  const glbCandidates = [
+    ...(modelId ? [`characters/${modelId}`, modelId] : []),
+    ...(isPlayer ? ['characters/player', 'player'] : []),
+    'characters/human'
+  ];
   const bodyRef = useRef<Group>(null);
   const leftLegRef = useRef<Group>(null);
   const rightLegRef = useRef<Group>(null);
@@ -73,7 +87,12 @@ export function Character3D({
         <meshBasicMaterial color="#020617" transparent opacity={0.32} />
       </mesh>
 
-      <group ref={bodyRef}>
+      <CustomCharacterGlbOrFallback
+        candidates={glbCandidates}
+        animState={effectiveAnim}
+        targetHeight={1.62}
+        fallback={
+          <group ref={bodyRef}>
         {/* Left Leg + Sneaker */}
         <group ref={leftLegRef} position={[-0.12, 0.42, 0]}>
           <mesh position={[0, -0.18, 0]} castShadow>
@@ -217,6 +236,8 @@ export function Character3D({
           )}
         </group>
       </group>
+        }
+      />
 
       {label && showLabel && (
         <Html position={[0, 1.82, 0]} center distanceFactor={13} zIndexRange={[1, 10]}>

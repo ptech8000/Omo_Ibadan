@@ -1,3 +1,5 @@
+import { CustomGlbOrFallback } from './CustomGlbModel';
+
 interface IbadanMicraModelProps {
   isNight?: boolean;
   scale?: number;
@@ -5,14 +7,17 @@ interface IbadanMicraModelProps {
 
 /**
  * Authentic Stylized 3D Ibadan Nissan Micra (K11 Hatchback) Taxi:
- * - Signature Oyo State Commercial Livery: Bright Taxi Yellow body + Maroon/Wine roof & stripes
- * - Rounded compact hatchback silhouette with sloped hood & angled rear hatch
- * - Glowing roof TAXI light, side mirrors, front grille, Nigerian license plate,
- *   oval headlights, red taillights, and 4 wheels with silver hubcaps!
+ * Automatically loads `public/models/cars/micra.glb` (or `car_micra.glb`) if provided,
+ * falling back seamlessly to the built-in Oyo State yellow-and-maroon K11 Micra!
  */
 export function IbadanMicraModel({ isNight = false, scale = 1 }: IbadanMicraModelProps) {
   return (
-    <group scale={scale}>
+    <CustomGlbOrFallback
+      candidates={['cars/car_micra', 'cars/micra', 'micra']}
+      targetLength={1.82}
+      scale={scale}
+      fallback={
+        <group scale={scale}>
       {/* Front & Rear Black Bumpers */}
       <mesh position={[0, 0.24, 0.86]} castShadow>
         <boxGeometry args={[0.94, 0.16, 0.14]} />
@@ -150,5 +155,7 @@ export function IbadanMicraModel({ isNight = false, scale = 1 }: IbadanMicraMode
         </group>
       ))}
     </group>
+      }
+    />
   );
 }

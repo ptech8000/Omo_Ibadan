@@ -72,13 +72,15 @@ export function IbadanLandmarkMesh({
         </mesh>
       )}
 
-      {/* 1. COCOA HOUSE (Dugbe) — Real-Life Inspired 26-Story Skyscraper with Concrete Fins */}
-      {building.landmarkType === 'cocoa_house' && (
-        <CustomGlbOrFallback
-          landmarkType="cocoa_house"
-          fallback={
-            <group>
-              {/* Dugbe podium base */}
+      <CustomGlbOrFallback
+        landmarkType={building.landmarkType}
+        targetHeight={Math.max(2.6, labelHeight - 0.6)}
+        fallback={
+          <>
+            {/* 1. COCOA HOUSE (Dugbe) — Real-Life Inspired 26-Story Skyscraper with Concrete Fins */}
+            {building.landmarkType === 'cocoa_house' && (
+              <group>
+                {/* Dugbe podium base */}
               <mesh position={[0, 0.5, 0]} castShadow receiveShadow>
                 <boxGeometry args={[3.2, 1.0, 2.5]} />
                 <meshStandardMaterial color="#d6d3d1" roughness={0.8} />
@@ -122,8 +124,6 @@ export function IbadanLandmarkMesh({
                 <meshStandardMaterial color="#f59e0b" />
               </mesh>
             </group>
-          }
-        />
       )}
 
       {/* 2. MAPO HALL (Oja Oba Hill) — Hilltop Colonial Hall with White Pillars */}
@@ -920,6 +920,9 @@ export function IbadanLandmarkMesh({
           </mesh>
         </group>
       )}
+          </>
+        }
+      />
 
       {/* Floating landmark badge — cleanly layered behind HUD & hidden when modals are open */}
       {showLabel && (

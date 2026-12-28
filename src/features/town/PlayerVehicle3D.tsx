@@ -1,5 +1,6 @@
 import { Html } from '@react-three/drei';
 import { IbadanMicraModel } from './IbadanMicraModel';
+import { CustomGlbOrFallback } from './CustomGlbModel';
 
 interface PlayerVehicle3DProps {
   carId: string;
@@ -63,8 +64,12 @@ export function PlayerVehicle3D({
           )}
         </>
       ) : (
-        <>
-          {/* Main chassis */}
+        <CustomGlbOrFallback
+          candidates={[`cars/${carId}`, carId]}
+          targetLength={length}
+          fallback={
+            <>
+              {/* Main chassis */}
           <mesh position={[0, 0.38, 0]} castShadow>
             <boxGeometry args={[width, bodyH, length]} />
             <meshStandardMaterial color={bodyColor} roughness={0.4} metalness={0.25} />
@@ -114,7 +119,9 @@ export function PlayerVehicle3D({
               <meshStandardMaterial color="#0f172a" roughness={0.9} />
             </mesh>
           ))}
-        </>
+            </>
+          }
+        />
       )}
 
       {showLabel && (

@@ -321,6 +321,7 @@ function PlayerWalker({
       ) : (
         <Character3D
           appearance={avatar.appearance}
+          modelId={avatar.id}
           label={playerName}
           showLabel={showLabel}
           isPlayer
@@ -446,6 +447,7 @@ export function TownCanvas3D({
           <group key={npc.id} position={[npc.position[0], 0.06, npc.position[2]]} rotation={[0, npc.rotationY, 0]}>
             <Character3D
               appearance={npc.appearance}
+              modelId={npc.id}
               label={npc.name}
               showLabel={showLabels}
               isSelected={selectedNpcId === npc.id}
