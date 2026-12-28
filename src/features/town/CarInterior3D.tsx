@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import * as THREE from 'three';
 import { Canvas, useFrame } from '@react-three/fiber';
 import { Html, OrbitControls } from '@react-three/drei';
 import type { Group, Mesh } from 'three';
@@ -1185,12 +1186,17 @@ export function CarInterior3D({
   return (
     <div className="relative h-full w-full overflow-hidden bg-slate-950">
       <Canvas
-        dpr={[1, 1.5]}
+        dpr={[1, 1.75]}
         camera={{
           position: [carId === 'car_keke' ? 0 : -0.32, 0.98, 0.56],
           fov: 62
         }}
-        gl={{ antialias: true, powerPreference: 'low-power' }}
+        gl={{
+          antialias: true,
+          toneMapping: THREE.ACESFilmicToneMapping,
+          toneMappingExposure: 1.06,
+          powerPreference: 'low-power'
+        }}
       >
         <CarCabinScene
           carId={carId}

@@ -67,74 +67,105 @@ export function Character3D({
         />
       </mesh>
 
+      {/* Soft ground contact shadow disc */}
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.025, 0]}>
+        <circleGeometry args={[0.3, 16]} />
+        <meshBasicMaterial color="#020617" transparent opacity={0.32} />
+      </mesh>
+
       <group ref={bodyRef}>
-        {/* Left Leg */}
+        {/* Left Leg + Sneaker */}
         <group ref={leftLegRef} position={[-0.12, 0.42, 0]}>
-          <mesh position={[0, -0.2, 0]}>
-            <boxGeometry args={[0.14, 0.42, 0.16]} />
-            <meshLambertMaterial color={appearance.pantsColor} />
+          <mesh position={[0, -0.18, 0]} castShadow>
+            <capsuleGeometry args={[0.072, 0.24, 6, 10]} />
+            <meshStandardMaterial color={appearance.pantsColor} roughness={0.8} />
+          </mesh>
+          <mesh position={[0, -0.38, 0.04]} castShadow>
+            <boxGeometry args={[0.13, 0.08, 0.2]} />
+            <meshStandardMaterial color="#0f172a" roughness={0.6} />
           </mesh>
         </group>
 
-        {/* Right Leg */}
+        {/* Right Leg + Sneaker */}
         <group ref={rightLegRef} position={[0.12, 0.42, 0]}>
-          <mesh position={[0, -0.2, 0]}>
-            <boxGeometry args={[0.14, 0.42, 0.16]} />
-            <meshLambertMaterial color={appearance.pantsColor} />
+          <mesh position={[0, -0.18, 0]} castShadow>
+            <capsuleGeometry args={[0.072, 0.24, 6, 10]} />
+            <meshStandardMaterial color={appearance.pantsColor} roughness={0.8} />
+          </mesh>
+          <mesh position={[0, -0.38, 0.04]} castShadow>
+            <boxGeometry args={[0.13, 0.08, 0.2]} />
+            <meshStandardMaterial color="#0f172a" roughness={0.6} />
           </mesh>
         </group>
 
-        {/* Torso / Outfit */}
-        <mesh position={[0, 0.72, 0]}>
-          <boxGeometry args={[0.42, 0.52, 0.26]} />
-          <meshLambertMaterial color={appearance.outfitColor} />
+        {/* Torso / Outfit + Rounded Shoulders + Neck */}
+        <mesh position={[0, 0.72, 0]} castShadow>
+          <boxGeometry args={[0.42, 0.52, 0.25]} />
+          <meshStandardMaterial color={appearance.outfitColor} roughness={0.72} />
+        </mesh>
+        <mesh position={[0, 0.96, 0]} rotation={[0, 0, Math.PI / 2]} castShadow>
+          <capsuleGeometry args={[0.12, 0.28, 6, 10]} />
+          <meshStandardMaterial color={appearance.outfitColor} roughness={0.72} />
+        </mesh>
+        <mesh position={[0, 1.04, 0]} castShadow>
+          <cylinderGeometry args={[0.075, 0.085, 0.12, 10]} />
+          <meshStandardMaterial color={appearance.skinColor} roughness={0.65} />
         </mesh>
 
         {/* Ankara / Sash Accent Strip */}
-        <mesh position={[0, 0.72, 0.135]}>
+        <mesh position={[0, 0.72, 0.132]}>
           <boxGeometry args={[0.14, 0.46, 0.02]} />
-          <meshLambertMaterial color={appearance.accentColor} />
+          <meshStandardMaterial color={appearance.accentColor} roughness={0.6} />
         </mesh>
 
         {/* Left Arm */}
         <group ref={leftArmRef} position={[-0.29, 0.9, 0]}>
-          <mesh position={[0, -0.18, 0]}>
-            <boxGeometry args={[0.12, 0.4, 0.14]} />
-            <meshLambertMaterial color={appearance.outfitColor} />
+          <mesh position={[0, -0.17, 0]} castShadow>
+            <capsuleGeometry args={[0.062, 0.26, 6, 10]} />
+            <meshStandardMaterial color={appearance.outfitColor} roughness={0.72} />
           </mesh>
-          <mesh position={[0, -0.4, 0]}>
-            <sphereGeometry args={[0.065, 8, 8]} />
-            <meshLambertMaterial color={appearance.skinColor} />
+          <mesh position={[0, -0.38, 0]} castShadow>
+            <sphereGeometry args={[0.065, 10, 10]} />
+            <meshStandardMaterial color={appearance.skinColor} roughness={0.65} />
           </mesh>
         </group>
 
         {/* Right Arm */}
         <group ref={rightArmRef} position={[0.29, 0.9, 0]}>
-          <mesh position={[0, -0.18, 0]}>
-            <boxGeometry args={[0.12, 0.4, 0.14]} />
-            <meshLambertMaterial color={appearance.outfitColor} />
+          <mesh position={[0, -0.17, 0]} castShadow>
+            <capsuleGeometry args={[0.062, 0.26, 6, 10]} />
+            <meshStandardMaterial color={appearance.outfitColor} roughness={0.72} />
           </mesh>
-          <mesh position={[0, -0.4, 0]}>
-            <sphereGeometry args={[0.065, 8, 8]} />
-            <meshLambertMaterial color={appearance.skinColor} />
+          <mesh position={[0, -0.38, 0]} castShadow>
+            <sphereGeometry args={[0.065, 10, 10]} />
+            <meshStandardMaterial color={appearance.skinColor} roughness={0.65} />
           </mesh>
         </group>
 
-        {/* Head */}
-        <group position={[0, 1.2, 0]}>
-          <mesh>
-            <sphereGeometry args={[0.24, 14, 14]} />
-            <meshLambertMaterial color={appearance.skinColor} />
+        {/* Head with realistic eyes & warm smile */}
+        <group position={[0, 1.22, 0]}>
+          <mesh castShadow>
+            <sphereGeometry args={[0.23, 16, 16]} />
+            <meshStandardMaterial color={appearance.skinColor} roughness={0.6} />
           </mesh>
 
-          {/* Eyes */}
-          <mesh position={[-0.08, 0.03, 0.21]}>
-            <sphereGeometry args={[0.03, 8, 8]} />
-            <meshBasicMaterial color="#0f172a" />
-          </mesh>
-          <mesh position={[0.08, 0.03, 0.21]}>
-            <sphereGeometry args={[0.03, 8, 8]} />
-            <meshBasicMaterial color="#0f172a" />
+          {/* Eyes (White sclera + dark pupil) */}
+          {[-0.075, 0.075].map((ex, i) => (
+            <group key={i} position={[ex, 0.03, 0.198]}>
+              <mesh>
+                <sphereGeometry args={[0.036, 8, 8]} />
+                <meshStandardMaterial color="#f8fafc" roughness={0.2} />
+              </mesh>
+              <mesh position={[0, 0, 0.022]}>
+                <sphereGeometry args={[0.021, 8, 8]} />
+                <meshBasicMaterial color="#0f172a" />
+              </mesh>
+            </group>
+          ))}
+          {/* Warm Smile */}
+          <mesh position={[0, -0.075, 0.215]}>
+            <boxGeometry args={[0.09, 0.018, 0.015]} />
+            <meshBasicMaterial color="#3f1d0b" />
           </mesh>
 
           {/* Headgear / Hairstyles */}

@@ -1,10 +1,26 @@
 import { useMemo } from 'react';
+import { getIbadanTextures } from './proceduralTextures';
 
 /**
  * Rich Ibadan city terrain, raised concrete sidewalks, asphalt boulevards,
- * outer Ring Road loop, zebra crosswalks, and central landscaped roundabout.
+ * outer Ring Road loop, zebra crosswalks, distant Ibadan 7-Hills horizon,
+ * and central landscaped roundabout with procedural PBR textures.
  */
 export function IbadanRoadsAndTerrain3D() {
+  const textures = useMemo(() => getIbadanTextures(), []);
+  const hills = useMemo(
+    () => [
+      { pos: [-34, 2.6, -24] as [number, number, number], r: 12, h: 6.2 },
+      { pos: [-12, 3.1, -36] as [number, number, number], r: 14, h: 7.4 },
+      { pos: [18, 2.8, -34] as [number, number, number], r: 13, h: 6.8 },
+      { pos: [36, 2.5, -14] as [number, number, number], r: 12, h: 5.8 },
+      { pos: [35, 3.0, 18] as [number, number, number], r: 14, h: 7.0 },
+      { pos: [10, 2.4, 37] as [number, number, number], r: 13, h: 5.6 },
+      { pos: [-24, 2.9, 32] as [number, number, number], r: 14, h: 6.8 },
+      { pos: [-37, 2.4, 6] as [number, number, number], r: 12, h: 5.8 }
+    ],
+    []
+  );
   const dashPositions = useMemo(
     () => [-17, -14.5, -12, -9.5, -7, -4.8, 4.8, 7, 9.5, 12, 14.5, 17],
     []
@@ -24,66 +40,77 @@ export function IbadanRoadsAndTerrain3D() {
     <group>
       {/* Warm Nigerian red-laterite outer earth border */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.05, 0]} receiveShadow>
-        <circleGeometry args={[44, 48]} />
-        <meshStandardMaterial color="#8c4a27" roughness={0.95} />
+        <circleGeometry args={[46, 56]} />
+        <meshStandardMaterial map={textures.laterite} roughness={0.96} />
       </mesh>
+
+      {/* Distant Rolling Ibadan 7-Hills Horizon (Mapo, Oke-Are, Oke-Ado ridges) */}
+      {hills.map((hill, idx) => (
+        <mesh key={idx} position={hill.pos} receiveShadow>
+          <coneGeometry args={[hill.r, hill.h, 12]} />
+          <meshStandardMaterial
+            color={idx % 2 === 0 ? '#2b5e38' : '#35663f'}
+            roughness={0.95}
+          />
+        </mesh>
+      ))}
 
       {/* Lush Ibadan green terrain */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.01, 0]} receiveShadow>
-        <circleGeometry args={[35.5, 48]} />
-        <meshStandardMaterial color="#2e6f3a" roughness={0.92} />
+        <circleGeometry args={[35.5, 56]} />
+        <meshStandardMaterial map={textures.grass} roughness={0.94} />
       </mesh>
 
       {/* Raised Concrete Sidewalks along the main cross-city boulevards */}
       <mesh position={[0, 0.04, 0]} receiveShadow>
         <boxGeometry args={[4.8, 0.08, 48]} />
-        <meshStandardMaterial color="#94a3b8" roughness={0.85} />
+        <meshStandardMaterial map={textures.sidewalk} roughness={0.86} />
       </mesh>
       <mesh position={[0, 0.04, 0]} receiveShadow>
         <boxGeometry args={[48, 0.08, 4.8]} />
-        <meshStandardMaterial color="#94a3b8" roughness={0.85} />
+        <meshStandardMaterial map={textures.sidewalk} roughness={0.86} />
       </mesh>
 
       {/* Raised Concrete Sidewalks along the Outer Ring Road Loop */}
       <mesh position={[0, 0.035, -10.2]} receiveShadow>
         <boxGeometry args={[23.8, 0.07, 3.2]} />
-        <meshStandardMaterial color="#94a3b8" roughness={0.85} />
+        <meshStandardMaterial map={textures.sidewalk} roughness={0.86} />
       </mesh>
       <mesh position={[0, 0.035, 10.2]} receiveShadow>
         <boxGeometry args={[23.8, 0.07, 3.2]} />
-        <meshStandardMaterial color="#94a3b8" roughness={0.85} />
+        <meshStandardMaterial map={textures.sidewalk} roughness={0.86} />
       </mesh>
       <mesh position={[-10.2, 0.035, 0]} receiveShadow>
         <boxGeometry args={[3.2, 0.07, 23.8]} />
-        <meshStandardMaterial color="#94a3b8" roughness={0.85} />
+        <meshStandardMaterial map={textures.sidewalk} roughness={0.86} />
       </mesh>
       <mesh position={[10.2, 0.035, 0]} receiveShadow>
         <boxGeometry args={[3.2, 0.07, 23.8]} />
-        <meshStandardMaterial color="#94a3b8" roughness={0.85} />
+        <meshStandardMaterial map={textures.sidewalk} roughness={0.86} />
       </mesh>
 
       {/* Main Asphalt Boulevards (Dugbe-Bodija & Mapo-Agodi) */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.085, 0]} receiveShadow>
         <planeGeometry args={[3.5, 48]} />
-        <meshStandardMaterial color="#1e293b" roughness={0.88} />
+        <meshStandardMaterial map={textures.asphalt} roughness={0.88} />
       </mesh>
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.085, 0]} receiveShadow>
         <planeGeometry args={[48, 3.5]} />
-        <meshStandardMaterial color="#1e293b" roughness={0.88} />
+        <meshStandardMaterial map={textures.asphalt} roughness={0.88} />
       </mesh>
 
       {/* Outer Ring Road Asphalt Loop */}
       {ringLoopSides.map((r, i) => (
         <mesh key={i} rotation={[-Math.PI / 2, 0, 0]} position={[r.pos[0], 0.076, r.pos[2]]} receiveShadow>
           <planeGeometry args={r.size} />
-          <meshStandardMaterial color="#273449" roughness={0.88} />
+          <meshStandardMaterial map={textures.asphalt} roughness={0.88} />
         </mesh>
       ))}
 
       {/* Central Roundabout Asphalt Ring */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.088, 0]} receiveShadow>
-        <ringGeometry args={[2.1, 4.1, 32]} />
-        <meshStandardMaterial color="#1e293b" roughness={0.88} />
+        <ringGeometry args={[2.1, 4.1, 36]} />
+        <meshStandardMaterial map={textures.asphalt} roughness={0.88} />
       </mesh>
       {/* Roundabout white guide ring */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.092, 0]}>

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import * as THREE from 'three';
 import { Canvas, useFrame } from '@react-three/fiber';
 import { OrbitControls } from '@react-three/drei';
 import type { Group } from 'three';
@@ -113,17 +114,36 @@ function StrollingPedestrian({
 function StylizedTree({ position }: { position: [number, number, number] }) {
   return (
     <group position={position}>
-      <mesh position={[0, 0.55, 0]} castShadow>
-        <cylinderGeometry args={[0.11, 0.16, 1.1, 7]} />
-        <meshStandardMaterial color="#78350f" roughness={0.9} />
+      {/* Soft canopy shadow pool on grass */}
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.03, 0]}>
+        <circleGeometry args={[0.92, 14]} />
+        <meshBasicMaterial color="#052e16" transparent opacity={0.28} />
       </mesh>
-      <mesh position={[0, 1.45, 0]} castShadow>
-        <dodecahedronGeometry args={[0.68, 1]} />
-        <meshStandardMaterial color="#15803d" roughness={0.85} />
+      {/* Root flare + tapered bark trunk */}
+      <mesh position={[0, 0.14, 0]} castShadow receiveShadow>
+        <cylinderGeometry args={[0.16, 0.25, 0.28, 8]} />
+        <meshStandardMaterial color="#5c2d0c" roughness={0.95} />
       </mesh>
-      <mesh position={[0.25, 1.8, 0.15]} castShadow>
-        <dodecahedronGeometry args={[0.42, 1]} />
-        <meshStandardMaterial color="#22c55e" roughness={0.85} />
+      <mesh position={[0, 0.72, 0]} castShadow receiveShadow>
+        <cylinderGeometry args={[0.09, 0.16, 1.15, 8]} />
+        <meshStandardMaterial color="#6b3410" roughness={0.92} />
+      </mesh>
+      {/* Multi-layered organic tropical canopy */}
+      <mesh position={[0, 1.48, 0]} castShadow receiveShadow>
+        <dodecahedronGeometry args={[0.7, 1]} />
+        <meshStandardMaterial color="#166534" roughness={0.88} />
+      </mesh>
+      <mesh position={[0.38, 1.38, 0.22]} castShadow>
+        <dodecahedronGeometry args={[0.46, 1]} />
+        <meshStandardMaterial color="#15803d" roughness={0.86} />
+      </mesh>
+      <mesh position={[-0.36, 1.42, -0.22]} castShadow>
+        <dodecahedronGeometry args={[0.48, 1]} />
+        <meshStandardMaterial color="#14532d" roughness={0.88} />
+      </mesh>
+      <mesh position={[0.14, 1.92, 0.08]} castShadow>
+        <dodecahedronGeometry args={[0.44, 1]} />
+        <meshStandardMaterial color="#22c55e" roughness={0.82} />
       </mesh>
     </group>
   );
@@ -360,9 +380,14 @@ export function TownCanvas3D({
     <div className="relative h-full w-full overflow-hidden bg-slate-950">
       <Canvas
         shadows
-        dpr={[1, 1.5]}
+        dpr={[1, 1.75]}
         camera={{ position: [0, 7.2, 12.6], fov: 43 }}
-        gl={{ antialias: true, powerPreference: 'low-power' }}
+        gl={{
+          antialias: true,
+          toneMapping: THREE.ACESFilmicToneMapping,
+          toneMappingExposure: 1.06,
+          powerPreference: 'low-power'
+        }}
       >
         <IbadanSkyAndWeather3D gameMinutes={gameMinutes} weather={weather} />
 

@@ -165,6 +165,13 @@ function IbadanStreetLamps({ lampsOn }: { lampsOn: boolean }) {
             <sphereGeometry args={[0.1, 8, 8]} />
             <meshBasicMaterial color={lampsOn ? '#fef08a' : '#94a3b8'} />
           </mesh>
+          {/* Soft warm streetlight pool on road at dusk/night */}
+          {lampsOn && (
+            <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0.72, 0.1, 0]}>
+              <circleGeometry args={[1.45, 16]} />
+              <meshBasicMaterial color="#fef08a" transparent opacity={0.14} />
+            </mesh>
+          )}
         </group>
       ))}
     </group>
@@ -260,12 +267,13 @@ export function IbadanSkyAndWeather3D({
         position={light.sunPos}
         intensity={light.dirIntensity}
         color={light.dirColor}
-        shadow-mapSize={[1024, 1024]}
-        shadow-camera-left={-22}
-        shadow-camera-right={22}
-        shadow-camera-top={22}
-        shadow-camera-bottom={-22}
-        shadow-bias={-0.0005}
+        shadow-mapSize={[2048, 2048]}
+        shadow-camera-left={-26}
+        shadow-camera-right={26}
+        shadow-camera-top={26}
+        shadow-camera-bottom={-26}
+        shadow-bias={-0.0004}
+        shadow-normalBias={0.03}
       />
 
       {/* Warm central intersection glow at night so roads & cars look vibrant */}
