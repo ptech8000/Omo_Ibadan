@@ -518,10 +518,14 @@ export function App() {
         const res = await sleepAtHome();
         setHomeActivity('idle');
         if (res.ok) {
+          const passiveNote =
+            res.passiveIncome > 0
+              ? ` Earned +${formatNaira(res.passiveIncome)} from your Ibadan businesses!`
+              : '';
           showToast(
             res.rentOverdue
-              ? 'Rested in bed! Energy restored — remember your rent is due!'
-              : 'Rested well in bed! Your Energy is fully restored.'
+              ? `Rested in bed! Energy restored — rent is due!${passiveNote}`
+              : `Rested well in bed! Energy restored.${passiveNote}`
           );
         }
       }, 3400);

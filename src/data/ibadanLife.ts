@@ -640,6 +640,86 @@ export const IBADAN_FURNITURE: HomeFurnitureItem[] = [
   }
 ];
 
+export interface IbadanBusinessItem {
+  id: string;
+  area: string;
+  price: number;
+  passiveIncome: number;
+  xpBonus: number;
+  translations: Record<LanguageCode, { name: string; desc: string }>;
+}
+
+export const IBADAN_BUSINESSES: IbadanBusinessItem[] = [
+  {
+    id: 'biz_pos',
+    area: 'Sango / UI Gate',
+    price: 55000,
+    passiveIncome: 6500,
+    xpBonus: 5,
+    translations: {
+      en: {
+        name: 'POS & Mobile Money Kiosk',
+        desc: 'Busy UI Gate POS stand paying +₦6,500 passive profit every time you rest.'
+      },
+      pcm: {
+        name: 'POS & Transfer Shop (UI Gate)',
+        desc: 'Sharp POS stand dey bring +₦6,500 profit every time you rest.'
+      }
+    }
+  },
+  {
+    id: 'biz_amala',
+    area: 'Bodija Market',
+    price: 110000,
+    passiveIncome: 14000,
+    xpBonus: 10,
+    translations: {
+      en: {
+        name: 'Bodija Amala & Bole Joint',
+        desc: 'Popular lunch spot paying +₦14,000 passive profit every rest.'
+      },
+      pcm: {
+        name: 'Bodija Amala & Bole Spot',
+        desc: 'Sweet food joint dey pay +₦14,000 passive profit every rest.'
+      }
+    }
+  },
+  {
+    id: 'biz_micra_fleet',
+    area: 'Iwo Road – Challenge',
+    price: 190000,
+    passiveIncome: 25000,
+    xpBonus: 15,
+    translations: {
+      en: {
+        name: 'Ibadan Micra Taxi Fleet',
+        desc: '2 commercial Micras plying Ring Road — +₦25,000 passive profit every rest!'
+      },
+      pcm: {
+        name: 'Ibadan Micra Taxi Fleet',
+        desc: '2 yellow Micra dey run Ring Road — +₦25,000 profit every rest!'
+      }
+    }
+  },
+  {
+    id: 'biz_tech_studio',
+    area: 'Cocoa House, Dugbe',
+    price: 320000,
+    passiveIncome: 45000,
+    xpBonus: 30,
+    translations: {
+      en: {
+        name: 'Dugbe Civic Tech & Media Studio',
+        desc: 'Top Ibadan studio — +₦45,000 passive income & +30 Civic XP every rest!'
+      },
+      pcm: {
+        name: 'Dugbe Tech & Media Studio',
+        desc: 'Big Ibadan studio — +₦45,000 profit & +30 Civic XP every rest!'
+      }
+    }
+  }
+];
+
 export function hasPeakHealthSynergy(profile: {
   health?: number;
   energy: number;

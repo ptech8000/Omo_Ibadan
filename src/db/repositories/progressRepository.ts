@@ -11,6 +11,7 @@ import {
   getCarById,
   getHomeById,
   hasPeakHealthSynergy,
+  IBADAN_BUSINESSES,
   IBADAN_CARS,
   IBADAN_FOODS,
   IBADAN_FURNITURE,
@@ -379,24 +380,61 @@ export async function buyAndEatFood(foodId: string): Promise<{ ok: boolean; reas
   return { ok: true };
 }
 
-/** Sleep/rest at home: restores energy without artificially skipping real 24-hour calendar days */
-export async function sleepAtHome(): Promise<{ ok: boolean; rentOverdue: boolean }> {
+/** Sleep/rest at home: restores energy, pays +5% Bank Vault interest & Ibadan Business passive income! */
+export async function sleepAtHome(): Promise<{
+  ok: boolean;
+  rentOverdue: boolean;
+  passiveIncome: number;
+}> {
   const profile = await db.profile.get('local_guest');
-  if (!profile) return { ok: false, rentOverdue: false };
+  if (!profile) return { ok: false, rentOverdue: false, passiveIncome: 0 };
 
   const home = getHomeById(profile.home_id);
   const rentOverdue = profile.is_renting && profile.day_number >= profile.rent_due_day;
+  const ownedBiz = profile.owned_businesses ?? [];
+  const bizIncome = IBADAN_BUSINESSES.filter((b) => ownedBiz.includes(b.id)).reduce(
+    (sum, b) => sum + b.passiveIncome,
+    0
+  );
+  const bizXp = IBADAN_BUSINESSES.filter((b) => ownedBiz.includes(b.id)).reduce(
+    (sum, b) => sum + b.xpBonus,
+    0
+  );
+  const nextXp = profile.civic_xp + bizXp;
 
   await db.profile.put({
     ...profile,
+    naira: profile.naira + bizIncome,
+    civic_xp: nextXp,
+    civic_level: computeCivicLevel(nextXp),
     energy: Math.max(profile.energy, home.energyRestore),
     hunger: Math.max(15, profile.hunger - 8),
-    // Ibadan Savings Vault earns +5% interest when you rest!
     bank_savings: Math.round((profile.bank_savings ?? 0) * 1.05),
     updated_at: new Date().toISOString()
   });
 
-  return { ok: true, rentOverdue };
+  return { ok: true, rentOverdue, passiveIncome: bizIncome };
+}
+
+/** Buy an Ibadan Side-Business for automatic passive income */
+export async function buyIbadanBusiness(businessId: string): Promise<{ ok: boolean; reason?: string }> {
+  const biz = IBADAN_BUSINESSES.find((b) => b.id === businessId);
+  const profile = await db.profile.get('local_guest');
+  if (!biz || !profile) return { ok: false, reason: 'Business not found' };
+  const owned = profile.owned_businesses ?? [];
+  if (owned.includes(businessId)) return { ok: false, reason: 'You already own this business!' };
+  if (profile.naira < biz.price) return { ok: false, reason: 'Not enough ₦ in wallet yet!' };
+
+  const nextXp = profile.civic_xp + 40;
+  await db.profile.put({
+    ...profile,
+    naira: profile.naira - biz.price,
+    owned_businesses: [...owned, businessId],
+    civic_xp: nextXp,
+    civic_level: computeCivicLevel(nextXp),
+    updated_at: new Date().toISOString()
+  });
+  return { ok: true };
 }
 
 /** Pay rent for rented Ibadan apartment */

@@ -103,6 +103,7 @@ export interface LocalProfile {
   owned_cars: string[]; // ['car_foot', ...]
   active_car_id: string;
   owned_furniture: string[]; // ['furn_ac', 'furn_laptop', 'furn_console', 'furn_inverter', 'furn_plants']
+  owned_businesses: string[]; // ['biz_pos', 'biz_amala', 'biz_micra_fleet', 'biz_tech_studio']
   completed_event_ids: string[];
   daily_date_key?: string;
   daily_worked?: boolean;

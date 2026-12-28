@@ -78,6 +78,7 @@ export async function initializeOfflineData(): Promise<LocalProfile> {
     owned_cars: ['car_foot'],
     active_car_id: 'car_foot',
     owned_furniture: [] as string[],
+    owned_businesses: [] as string[],
     completed_event_ids: [] as string[]
   };
 
@@ -88,6 +89,7 @@ export async function initializeOfflineData(): Promise<LocalProfile> {
         avatar_id: existingProfile.avatar_id || 'avatar_ada',
         owned_cars: existingProfile.owned_cars?.length ? existingProfile.owned_cars : ['car_foot'],
         owned_furniture: existingProfile.owned_furniture ?? [],
+        owned_businesses: existingProfile.owned_businesses ?? [],
         completed_event_ids: existingProfile.completed_event_ids ?? []
       }
     : {

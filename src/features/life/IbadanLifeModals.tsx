@@ -19,6 +19,7 @@ import {
   getCarById,
   getHomeById,
   hasPeakHealthSynergy,
+  IBADAN_BUSINESSES,
   IBADAN_CARS,
   IBADAN_FOODS,
   IBADAN_FURNITURE,
@@ -31,6 +32,7 @@ import {
   buyAndEatFood,
   buyHomeFurniture,
   buyHouse,
+  buyIbadanBusiness,
   buyMallOrWellnessItem,
   buyOrSelectCar,
   claimDailyBonusChest,
@@ -293,6 +295,22 @@ export function WorkHubView({
     }
   };
 
+  const handleBuyBusiness = async (bizId: string, name: string) => {
+    setError(null);
+    const res = await buyIbadanBusiness(bizId);
+    if (!res.ok) {
+      setError(res.reason ?? 'Could not purchase business');
+    } else {
+      onToast(`Congrats! You now own ${name} — earns passive ₦ every time you rest!`);
+    }
+  };
+
+  const ownedBiz = profile.owned_businesses ?? [];
+  const totalPassive = IBADAN_BUSINESSES.filter((b) => ownedBiz.includes(b.id)).reduce(
+    (s, b) => s + b.passiveIncome,
+    0
+  );
+
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-slate-800 bg-slate-900 p-4">
@@ -365,6 +383,61 @@ export function WorkHubView({
             </div>
           );
         })}
+      </div>
+
+      {/* Ibadan Side-Businesses & Passive Income */}
+      <div className="space-y-2.5 border-t border-slate-800 pt-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h4 className="text-sm font-bold text-white">
+            Ibadan Side-Businesses (Passive Income Every Rest)
+          </h4>
+          {totalPassive > 0 && (
+            <span className="rounded-full bg-emerald-500/20 px-2.5 py-0.5 text-xs font-extrabold text-emerald-300">
+              +{formatNaira(totalPassive)} / rest
+            </span>
+          )}
+        </div>
+        <div className="grid gap-3 sm:grid-cols-2">
+          {IBADAN_BUSINESSES.map((biz) => {
+            const owned = ownedBiz.includes(biz.id);
+            return (
+              <div
+                key={biz.id}
+                className="flex flex-col justify-between rounded-2xl border border-slate-800 bg-slate-900 p-4"
+              >
+                <div>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-sm font-bold text-white">
+                      {biz.translations[lang].name}
+                    </span>
+                    <span className="rounded-full bg-slate-800 px-2 py-0.5 text-[10px] text-slate-300">
+                      {biz.area}
+                    </span>
+                  </div>
+                  <p className="mt-1 text-xs text-slate-400">{biz.translations[lang].desc}</p>
+                </div>
+                <div className="mt-3 flex items-center justify-between">
+                  <span className="text-sm font-extrabold text-amber-300">
+                    {formatNaira(biz.price)}
+                  </span>
+                  {owned ? (
+                    <span className="inline-flex items-center gap-1 text-xs font-bold text-emerald-400">
+                      <CheckCircle2 className="h-4 w-4" /> Owned (+{formatNaira(biz.passiveIncome)})
+                    </span>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => handleBuyBusiness(biz.id, biz.translations[lang].name)}
+                      className="rounded-xl bg-emerald-500 px-3.5 py-1.5 text-xs font-extrabold text-slate-950 hover:bg-emerald-400"
+                    >
+                      Buy Business
+                    </button>
+                  )}
+                </div>
+              </div>
+            );
+          })}
+        </div>
       </div>
     </div>
   );
