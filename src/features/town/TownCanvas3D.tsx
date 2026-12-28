@@ -13,7 +13,7 @@ import {
 } from '../../data/characters';
 import { Character3D } from './Character3D';
 import { PlayerVehicle3D } from './PlayerVehicle3D';
-import { LiveScenario3D } from './LiveScenario3D';
+import { LiveScenario3D, type ScenarioOutcomeState } from './LiveScenario3D';
 import type { RealLifeScenario } from '../../data/ibadanScenarios';
 import {
   IbadanBrownRoofCluster,
@@ -51,6 +51,7 @@ interface TownCanvas3DProps {
   selectedNpcId: string | null;
   activeScenario?: RealLifeScenario | null;
   scenarioResolved?: boolean;
+  scenarioOutcome?: ScenarioOutcomeState;
   onSelectScenario?: () => void;
   externalWalkTarget: [number, number] | null;
   teleportTarget?: [number, number] | null;
@@ -322,6 +323,7 @@ export function TownCanvas3D({
   selectedNpcId,
   activeScenario = null,
   scenarioResolved = false,
+  scenarioOutcome = 'active',
   onSelectScenario,
   externalWalkTarget,
   teleportTarget = null,
@@ -510,6 +512,7 @@ export function TownCanvas3D({
             lang={lang}
             showLabel={showLabels}
             resolved={scenarioResolved}
+            outcomeState={scenarioOutcome}
             onSelect={() => {
               setWalkTarget(activeScenario.walkPoint);
               onSelectScenario?.();

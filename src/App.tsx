@@ -712,6 +712,13 @@ export function App() {
                   selectedNpcId={selectedNpc?.id ?? null}
                   activeScenario={liveScenario}
                   scenarioResolved={liveScenarioPicked !== null}
+                  scenarioOutcome={
+                    !liveScenarioPicked
+                      ? 'active'
+                      : liveScenarioPicked.healthDelta < 0 || liveScenarioPicked.nairaDelta <= -8000
+                        ? 'risky_resolved'
+                        : 'safe_resolved'
+                  }
                   onSelectScenario={() => {
                     if (liveScenario) setWalkTarget([...liveScenario.walkPoint]);
                   }}
@@ -1256,8 +1263,9 @@ export function App() {
               <div className="rounded-3xl border border-rose-500/50 bg-slate-950/92 p-3.5 shadow-2xl backdrop-blur-md sm:p-4">
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
-                    <span className="rounded-full bg-rose-500/20 px-2 py-0.5 text-[10px] font-extrabold text-rose-300">
-                      ⚡ {liveScenario.tag}
+                    <span className="inline-flex items-center gap-1 rounded-full bg-rose-500/20 px-2 py-0.5 text-[10px] font-extrabold text-rose-300">
+                      <span className="h-1.5 w-1.5 animate-ping rounded-full bg-rose-400" />
+                      LIVE SCENE • {liveScenario.tag}
                     </span>
                     <span className="text-[11px] font-semibold text-slate-400">
                       {liveScenario.area}
@@ -1297,20 +1305,65 @@ export function App() {
                     ))}
                   </div>
                 ) : (
-                  <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-emerald-500/30 bg-emerald-950/40 p-3">
-                    <p className="flex-1 text-xs font-medium text-emerald-100">
-                      {liveScenarioPicked.translations[lang].outcome}
-                    </p>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setLiveScenario(null);
-                        setLiveScenarioPicked(null);
-                      }}
-                      className="rounded-xl bg-emerald-500 px-3.5 py-1.5 text-xs font-extrabold text-slate-950 hover:bg-emerald-400"
-                    >
-                      Continue
-                    </button>
+                  <div
+                    className={`mt-3 space-y-2.5 rounded-2xl border p-3 ${
+                      liveScenarioPicked.healthDelta < 0
+                        ? 'border-rose-500/40 bg-rose-950/40'
+                        : 'border-emerald-500/40 bg-emerald-950/40'
+                    }`}
+                  >
+                    <div className="flex flex-wrap items-center gap-1.5 text-[10px] font-extrabold">
+                      {liveScenarioPicked.healthDelta !== 0 && (
+                        <span
+                          className={`rounded-full px-2 py-0.5 ${
+                            liveScenarioPicked.healthDelta > 0
+                              ? 'bg-emerald-500/20 text-emerald-300'
+                              : 'bg-rose-500/25 text-rose-300'
+                          }`}
+                        >
+                          ❤️ {liveScenarioPicked.healthDelta > 0 ? '+' : ''}
+                          {liveScenarioPicked.healthDelta}% Health
+                        </span>
+                      )}
+                      {liveScenarioPicked.nairaDelta !== 0 && (
+                        <span
+                          className={`rounded-full px-2 py-0.5 ${
+                            liveScenarioPicked.nairaDelta > 0
+                              ? 'bg-amber-500/20 text-amber-300'
+                              : 'bg-orange-500/20 text-orange-200'
+                          }`}
+                        >
+                          {liveScenarioPicked.nairaDelta > 0 ? '+' : '-'}
+                          {formatNaira(Math.abs(liveScenarioPicked.nairaDelta))}
+                        </span>
+                      )}
+                      {liveScenarioPicked.energyDelta !== 0 && (
+                        <span className="rounded-full bg-sky-500/20 px-2 py-0.5 text-sky-300">
+                          ⚡ {liveScenarioPicked.energyDelta > 0 ? '+' : ''}
+                          {liveScenarioPicked.energyDelta}%
+                        </span>
+                      )}
+                      {liveScenarioPicked.xpDelta > 0 && (
+                        <span className="rounded-full bg-purple-500/20 px-2 py-0.5 text-purple-200">
+                          ✨ +{liveScenarioPicked.xpDelta} XP
+                        </span>
+                      )}
+                    </div>
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <p className="flex-1 text-xs font-medium text-slate-100">
+                        {liveScenarioPicked.translations[lang].outcome}
+                      </p>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setLiveScenario(null);
+                          setLiveScenarioPicked(null);
+                        }}
+                        className="rounded-xl bg-emerald-500 px-3.5 py-1.5 text-xs font-extrabold text-slate-950 hover:bg-emerald-400"
+                      >
+                        Continue
+                      </button>
+                    </div>
                   </div>
                 )}
               </div>
