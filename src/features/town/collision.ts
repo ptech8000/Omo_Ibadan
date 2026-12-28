@@ -16,12 +16,12 @@ export interface LiveVehicleCollider {
 }
 
 export const BROWN_ROOF_POSITIONS: [number, number, number][] = [
-  [-21.5, 0, -5.0],
-  [21.5, 0, 7.5],
-  [-21.0, 0, 2.5],
-  [18.5, 0, 17.5],
-  [-13.5, 0, -21.0],
-  [13.5, 0, -21.0]
+  [-24.5, 0, -9.5],
+  [26.5, 0, 12.0],
+  [-26.0, 0, -1.5],
+  [18.5, 0, 19.5],
+  [-13.5, 0, -23.0],
+  [13.5, 0, -23.0]
 ];
 
 export const TREE_POSITIONS: [number, number, number][] = [
