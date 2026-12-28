@@ -1,5 +1,6 @@
 import { useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
+import { Environment, Lightformer, Sky } from '@react-three/drei';
 import * as THREE from 'three';
 
 export type IbadanWeather = 'clear' | 'rain' | 'harmattan';
@@ -252,9 +253,50 @@ export function IbadanSkyAndWeather3D({
   return (
     <>
       <color attach="background" args={[light.skyColor]} />
-      <fog attach="fog" args={[light.fogColor, 32, 72]} />
+      <fog attach="fog" args={[light.fogColor, 34, 78]} />
 
-      <ambientLight intensity={light.ambientIntensity} />
+      {/* Realistic Atmospheric Sky Scattering during Day & Golden Hour */}
+      {!light.isNight && weather !== 'rain' && (
+        <Sky
+          distance={450}
+          sunPosition={light.sunPos}
+          inclination={0.5}
+          azimuth={0.25}
+          turbidity={weather === 'harmattan' ? 14 : light.isGolden ? 9 : 4.5}
+          rayleigh={light.isGolden ? 2.4 : 1.1}
+          mieCoefficient={0.005}
+          mieDirectionalG={0.8}
+        />
+      )}
+
+      {/* 100% Offline Procedural HDRI Environment for Realistic Glass, Car & Metal Reflections */}
+      <Environment resolution={128} frames={1} environmentIntensity={light.isNight ? 0.35 : 0.72}>
+        <Lightformer
+          form="ring"
+          intensity={light.isNight ? 0.8 : 2.2}
+          color={light.isNight ? '#60a5fa' : light.isGolden ? '#fdba74' : '#ffffff'}
+          position={[0, 12, 0]}
+          rotation={[Math.PI / 2, 0, 0]}
+          scale={20}
+        />
+        <Lightformer
+          form="circle"
+          intensity={light.isNight ? 0.5 : 3.2}
+          color={light.isGolden ? '#fb923c' : '#fef9c3'}
+          position={light.sunPos}
+          scale={8}
+        />
+        <Lightformer
+          form="rect"
+          intensity={0.75}
+          color={light.isNight ? '#1e293b' : '#8b4523'}
+          position={[0, -6, 0]}
+          rotation={[-Math.PI / 2, 0, 0]}
+          scale={[30, 30, 1]}
+        />
+      </Environment>
+
+      <ambientLight intensity={light.ambientIntensity * 0.65} />
       <hemisphereLight
         args={[
           light.isNight ? '#3b82f6' : light.isGolden ? '#fdba74' : '#e0f2fe',

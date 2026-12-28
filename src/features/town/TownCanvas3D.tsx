@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { Canvas, useFrame } from '@react-three/fiber';
 import { OrbitControls } from '@react-three/drei';
+import { Bloom, EffectComposer, ToneMapping, Vignette } from '@react-three/postprocessing';
+import { ToneMappingMode } from 'postprocessing';
 import type { Group } from 'three';
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
 import type { LanguageCode } from '../../types/domain';
@@ -571,6 +573,17 @@ export function TownCanvas3D({
           minPolarAngle={Math.PI / 6.5}
           maxPolarAngle={Math.PI / 2.25}
         />
+
+        {/* Post-Processing: Soft Emissive Bloom (Headlights, Streetlamps, Sirens), Vignette & ACES Filmic */}
+        <EffectComposer multisampling={2}>
+          <Bloom
+            mipmapBlur
+            luminanceThreshold={0.92}
+            intensity={isNight ? 0.72 : 0.26}
+          />
+          <Vignette eskil={false} offset={0.24} darkness={isNight ? 0.45 : 0.22} />
+          <ToneMapping mode={ToneMappingMode.ACES_FILMIC} />
+        </EffectComposer>
       </Canvas>
     </div>
   );

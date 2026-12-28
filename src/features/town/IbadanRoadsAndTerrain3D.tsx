@@ -92,25 +92,45 @@ export function IbadanRoadsAndTerrain3D() {
       {/* Main Asphalt Boulevards (Dugbe-Bodija & Mapo-Agodi) */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.085, 0]} receiveShadow>
         <planeGeometry args={[3.5, 48]} />
-        <meshStandardMaterial map={textures.asphalt} roughness={0.88} />
+        <meshStandardMaterial
+          map={textures.asphalt}
+          bumpMap={textures.asphaltBump}
+          bumpScale={0.04}
+          roughness={0.86}
+        />
       </mesh>
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.085, 0]} receiveShadow>
         <planeGeometry args={[48, 3.5]} />
-        <meshStandardMaterial map={textures.asphalt} roughness={0.88} />
+        <meshStandardMaterial
+          map={textures.asphalt}
+          bumpMap={textures.asphaltBump}
+          bumpScale={0.04}
+          roughness={0.86}
+        />
       </mesh>
 
       {/* Outer Ring Road Asphalt Loop */}
       {ringLoopSides.map((r, i) => (
         <mesh key={i} rotation={[-Math.PI / 2, 0, 0]} position={[r.pos[0], 0.076, r.pos[2]]} receiveShadow>
           <planeGeometry args={r.size} />
-          <meshStandardMaterial map={textures.asphalt} roughness={0.88} />
+          <meshStandardMaterial
+            map={textures.asphalt}
+            bumpMap={textures.asphaltBump}
+            bumpScale={0.04}
+            roughness={0.86}
+          />
         </mesh>
       ))}
 
       {/* Central Roundabout Asphalt Ring */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.088, 0]} receiveShadow>
         <ringGeometry args={[2.1, 4.1, 36]} />
-        <meshStandardMaterial map={textures.asphalt} roughness={0.88} />
+        <meshStandardMaterial
+          map={textures.asphalt}
+          bumpMap={textures.asphaltBump}
+          bumpScale={0.04}
+          roughness={0.86}
+        />
       </mesh>
       {/* Roundabout white guide ring */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.092, 0]}>

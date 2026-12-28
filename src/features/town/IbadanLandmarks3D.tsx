@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { Html } from '@react-three/drei';
 import { Lock } from 'lucide-react';
@@ -8,6 +8,7 @@ import type { TownBuilding } from './townBuildings';
 import type { LiveVehicleCollider } from './collision';
 import { CustomGlbOrFallback } from './CustomGlbModel';
 import { IbadanMicraModel } from './IbadanMicraModel';
+import { getIbadanTextures } from './proceduralTextures';
 
 export function IbadanLandmarkMesh({
   building,
@@ -957,6 +958,7 @@ export function IbadanBrownRoofCluster({
   rotationY?: number;
   isNight?: boolean;
 }) {
+  const textures = useMemo(() => getIbadanTextures(), []);
   return (
     <group position={position} rotation={[0, rotationY, 0]}>
       {[
@@ -967,7 +969,7 @@ export function IbadanBrownRoofCluster({
         <group key={i} position={[h.x, 0, h.z]}>
           <mesh position={[0, h.h / 2, 0]} castShadow receiveShadow>
             <boxGeometry args={[h.w, h.h, h.d]} />
-            <meshStandardMaterial color={h.wall} roughness={0.8} />
+            <meshStandardMaterial map={textures.stucco} color={h.wall} roughness={0.86} />
           </mesh>
           {/* Glowing house window at night */}
           <mesh position={[0, h.h * 0.52, h.d / 2 + 0.02]}>
@@ -980,7 +982,14 @@ export function IbadanBrownRoofCluster({
           </mesh>
           <mesh position={[0, h.h + 0.3, 0]} rotation={[0, Math.PI / 4, 0]} castShadow>
             <coneGeometry args={[h.w * 0.82, 0.62, 4]} />
-            <meshStandardMaterial color={h.roof} roughness={0.75} />
+            <meshStandardMaterial
+              map={textures.brownRoof}
+              bumpMap={textures.brownRoofBump}
+              bumpScale={0.06}
+              color={h.roof}
+              roughness={0.72}
+              metalness={0.18}
+            />
           </mesh>
         </group>
       ))}
