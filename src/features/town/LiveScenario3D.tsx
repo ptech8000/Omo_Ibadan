@@ -121,17 +121,17 @@ function SpeechBubble({
 }) {
   const palette =
     tone === 'emerald'
-      ? 'border-emerald-400/80 bg-emerald-950/92 text-emerald-100'
+      ? 'border-emerald-400 bg-slate-950/95 text-emerald-200'
       : tone === 'rose'
-        ? 'border-rose-400/80 bg-rose-950/92 text-rose-100'
+        ? 'border-rose-400 bg-slate-950/95 text-rose-200'
         : tone === 'sky'
-          ? 'border-sky-400/80 bg-sky-950/92 text-sky-100'
-          : 'border-amber-300/80 bg-slate-950/92 text-amber-100';
+          ? 'border-sky-400 bg-slate-950/95 text-sky-200'
+          : 'border-amber-300 bg-slate-950/95 text-amber-200';
 
   return (
-    <Html position={position} center distanceFactor={11} zIndexRange={[1, 10]}>
+    <Html position={position} center distanceFactor={11} zIndexRange={[1, 8]}>
       <div
-        className={`whitespace-nowrap rounded-2xl border px-2.5 py-1 text-[10px] font-extrabold shadow-xl ${palette}`}
+        className={`whitespace-nowrap rounded-2xl border px-2.5 py-1 text-[10px] font-extrabold shadow-2xl ${palette}`}
       >
         “{text}”
       </div>
@@ -603,7 +603,7 @@ export function LiveScenario3D({
       {/* Pulsing ground event ring */}
       <group ref={ringRef}>
         <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.11, 0]}>
-          <ringGeometry args={[1.4, 1.68, 28]} />
+          <ringGeometry args={[1.15, 1.38, 28]} />
           <meshBasicMaterial color={ringColor} transparent opacity={0.85} />
         </mesh>
       </group>
@@ -871,7 +871,7 @@ export function LiveScenario3D({
       )}
 
       {showLabel && (
-        <Html position={[0, 2.75, 0]} center distanceFactor={14} zIndexRange={[1, 10]}>
+        <Html position={[0, 3.35, 0]} center distanceFactor={14} zIndexRange={[2, 10]}>
           <button
             type="button"
             onClick={onSelect}
