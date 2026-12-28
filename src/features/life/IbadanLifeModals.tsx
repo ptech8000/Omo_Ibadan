@@ -516,8 +516,9 @@ export function FoodBukaView({
 /** 4. RING ROAD AUTO MART — Buy & Equip Ibadan Rides */
 export function AutoMartView({
   profile,
-  onToast
-}: { profile: LocalProfile } & FeedbackProps) {
+  onToast,
+  onInspectCar
+}: { profile: LocalProfile; onInspectCar?: (carId: string) => void } & FeedbackProps) {
   const lang = profile.preferred_language;
   const [error, setError] = useState<string | null>(null);
   const owned = profile.owned_cars ?? ['car_foot'];
@@ -584,24 +585,35 @@ export function AutoMartView({
                 </div>
                 <p className="mt-1 text-xs text-slate-400">{car.translations[lang].desc}</p>
               </div>
-              <div className="mt-4 flex items-center justify-between">
+              <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
                 <span className="text-sm font-extrabold text-amber-300">
                   {car.price === 0 ? 'Free' : formatNaira(car.price)}
                 </span>
-                <button
-                  type="button"
-                  disabled={isActive}
-                  onClick={() => handleCar(car.id, car.translations[lang].name, isOwned)}
-                  className={`rounded-xl px-4 py-1.5 text-xs font-extrabold ${
-                    isActive
-                      ? 'bg-emerald-500/20 text-emerald-300'
-                      : isOwned
-                        ? 'bg-slate-700 text-white hover:bg-slate-600'
-                        : 'bg-amber-400 text-slate-950 hover:bg-amber-300'
-                  }`}
-                >
-                  {isActive ? 'Equipped' : isOwned ? 'Use Ride' : 'Buy Ride'}
-                </button>
+                <div className="flex items-center gap-1.5">
+                  {onInspectCar && car.id !== 'car_foot' && (
+                    <button
+                      type="button"
+                      onClick={() => onInspectCar(car.id)}
+                      className="rounded-xl border border-sky-400/50 bg-sky-950/60 px-3 py-1.5 text-xs font-extrabold text-sky-300 hover:bg-sky-900/70"
+                    >
+                      👁️ 3D Interior
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    disabled={isActive}
+                    onClick={() => handleCar(car.id, car.translations[lang].name, isOwned)}
+                    className={`rounded-xl px-4 py-1.5 text-xs font-extrabold ${
+                      isActive
+                        ? 'bg-emerald-500/20 text-emerald-300'
+                        : isOwned
+                          ? 'bg-slate-700 text-white hover:bg-slate-600'
+                          : 'bg-amber-400 text-slate-950 hover:bg-amber-300'
+                    }`}
+                  >
+                    {isActive ? 'Equipped' : isOwned ? 'Use Ride' : 'Buy Ride'}
+                  </button>
+                </div>
               </div>
             </div>
           );

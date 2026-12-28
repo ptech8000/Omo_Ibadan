@@ -63,7 +63,7 @@ import { IbadanMiniMap } from './features/town/IbadanMiniMap';
 import { getGoogleMapsUrl } from './features/town/ibadanGeo';
 import type { HomeActivity, RoomInteractableId } from './features/town/HomeInterior3D';
 import { playCarHorn, playRewardChime, setSoundMuted } from './lib/sound';
-import { formatNaira, getCarById, hasPeakHealthSynergy, IBADAN_LIVE_EVENTS } from './data/ibadanLife';
+import { formatNaira, getCarById, hasPeakHealthSynergy, IBADAN_CARS, IBADAN_LIVE_EVENTS } from './data/ibadanLife';
 import {
   AutoMartView,
   BankSavingsView,
@@ -90,6 +90,9 @@ const HomeInterior3D = lazy(() =>
 );
 const BuildingInterior3D = lazy(() =>
   import('./features/town/BuildingInterior3D').then((m) => ({ default: m.BuildingInterior3D }))
+);
+const CarInterior3D = lazy(() =>
+  import('./features/town/CarInterior3D').then((m) => ({ default: m.CarInterior3D }))
 );
 
 class WebGLErrorBoundary extends Component<
@@ -196,6 +199,7 @@ export function App() {
   const [activeModal, setActiveModal] = useState<ActiveModal>(null);
   const [isInsideHome, setIsInsideHome] = useState(false);
   const [enteredBuilding, setEnteredBuilding] = useState<TownBuilding | null>(null);
+  const [insideCarId, setInsideCarId] = useState<string | null>(null);
   const [homeActivity, setHomeActivity] = useState<HomeActivity>('idle');
   const [liveScenario, setLiveScenario] = useState<RealLifeScenario | null>(null);
   const [liveScenarioPicked, setLiveScenarioPicked] = useState<ScenarioChoice | null>(null);
@@ -641,6 +645,36 @@ export function App() {
                 }}
               />
             </Suspense>
+          ) : insideCarId ? (
+            <Suspense
+              fallback={
+                <div className="flex h-full items-center justify-center bg-slate-950 text-sm font-semibold text-emerald-300">
+                  Stepping inside vehicle cabin...
+                </div>
+              }
+            >
+              <CarInterior3D
+                carId={insideCarId}
+                carName={getCarById(insideCarId).translations[lang].name}
+                gameMinutes={gameMinutes}
+                weather={weather}
+                dpadVector={dpad}
+                showLabels={
+                  activeModal === null &&
+                  !phoneOpen &&
+                  !profile.is_dead &&
+                  profile.onboarding_completed
+                }
+                onHonk={() => {
+                  playCarHorn();
+                  showToast('Peep! Peep! Clear road for Ibadan!');
+                }}
+                onExit={() => {
+                  startTransition(() => setInsideCarId(null));
+                  showToast('Stepped back out to 3D Ibadan streets!');
+                }}
+              />
+            </Suspense>
           ) : (
             <WebGLErrorBoundary
               fallback={
@@ -1031,8 +1065,52 @@ export function App() {
                 <span>✨ Open Counter ({enteredBuilding.translations[lang].name})</span>
               </button>
             </div>
+          ) : insideCarId ? (
+            <div className="no-scrollbar pointer-events-auto flex items-center gap-1.5 overflow-x-auto pb-1">
+              <button
+                type="button"
+                onClick={() => startTransition(() => setInsideCarId(null))}
+                className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-emerald-400 bg-emerald-500 px-3.5 py-1 text-xs font-extrabold text-slate-950 shadow-lg hover:bg-emerald-400"
+              >
+                <span>← Exit Car to 3D Ibadan</span>
+              </button>
+              {IBADAN_CARS.filter((c) => c.id !== 'car_foot').map((car) => {
+                const active = insideCarId === car.id;
+                return (
+                  <button
+                    key={car.id}
+                    type="button"
+                    onClick={() => startTransition(() => setInsideCarId(car.id))}
+                    className={`inline-flex shrink-0 items-center gap-1 rounded-full border px-3 py-1 text-[11px] font-bold backdrop-blur-md transition ${
+                      active
+                        ? 'border-amber-300 bg-amber-400 text-slate-950 shadow-lg'
+                        : 'border-slate-700/80 bg-slate-950/80 text-slate-200 hover:border-amber-400/60'
+                    }`}
+                  >
+                    <Car className="h-3 w-3" />
+                    <span>{car.translations[lang].name}</span>
+                  </button>
+                );
+              })}
+            </div>
           ) : (
             <div className="no-scrollbar pointer-events-auto flex items-center gap-1.5 overflow-x-auto pb-1">
+              {profile.active_car_id !== 'car_foot' && (
+                <button
+                  type="button"
+                  onClick={() =>
+                    startTransition(() => {
+                      setIsInsideHome(false);
+                      setEnteredBuilding(null);
+                      setInsideCarId(profile.active_car_id);
+                    })
+                  }
+                  className="inline-flex shrink-0 items-center gap-1 rounded-full border border-amber-300 bg-amber-400 px-3 py-1 text-[11px] font-extrabold text-slate-950 shadow-lg hover:bg-amber-300"
+                >
+                  <Car className="h-3 w-3" />
+                  <span>Sit Inside {activeCar.translations[lang].name}</span>
+                </button>
+              )}
               {TOWN_BUILDINGS.map((bldg) => {
                 const active = selectedBuilding?.id === bldg.id;
                 return (
@@ -1172,7 +1250,7 @@ export function App() {
           )}
 
           {/* Active In-World Live 3D Scenario, NPC Dialogue, or Landmark Card */}
-          {!isInsideHome && !enteredBuilding && (
+          {!isInsideHome && !enteredBuilding && !insideCarId && (
             <div className="pointer-events-auto min-w-0 flex-1 max-w-xl">
             {liveScenario && (
               <div className="rounded-3xl border border-rose-500/50 bg-slate-950/92 p-3.5 shadow-2xl backdrop-blur-md sm:p-4">
@@ -1332,7 +1410,7 @@ export function App() {
           )}
 
           {/* Google-Maps-style Live Ibadan Radar Mini-Map */}
-          {shouldUse3D && !isInsideHome && !enteredBuilding && (
+          {shouldUse3D && !isInsideHome && !enteredBuilding && !insideCarId && (
             <IbadanMiniMap
               lang={lang}
               playerPos={playerPos}
@@ -1436,7 +1514,25 @@ export function App() {
                 <FoodBukaView profile={profile} onToast={showToast} />
               )}
               {activeModal.type === 'auto_mart' && (
-                <AutoMartView profile={profile} onToast={showToast} />
+                <AutoMartView
+                  profile={profile}
+                  onToast={showToast}
+                  onInspectCar={
+                    shouldUse3D
+                      ? (carId) => {
+                          setActiveModal(null);
+                          startTransition(() => {
+                            setIsInsideHome(false);
+                            setEnteredBuilding(null);
+                            setInsideCarId(carId);
+                          });
+                          showToast(
+                            `Inspecting 3D interior of ${getCarById(carId).translations[lang].name}!`
+                          );
+                        }
+                      : undefined
+                  }
+                />
               )}
               {activeModal.type === 'live_events' && (
                 <LiveEventsView
